@@ -1,0 +1,9 @@
+{
+  "name": "@kavren/circuits",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "scripts": { "test": "node --test test/*.test.ts" },
+  "dependencies": { "viem": "2.58.4" }
+}

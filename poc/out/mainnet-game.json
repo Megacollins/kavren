@@ -3,9 +3,9 @@
     "processor": "0x78e0e9f8898161792b34118c966a5674c3960f49",
     "pgn": "1. Nc3 Nc6 2. Nf3 Nf6 3. d4 d5 4. Nxd5 Nxd5 5. Be3 Be6 6. c4 f6 7. cxd5 Bxd5 8. Bf4 Be6 9. Qd3 Nxd4 10. Nxd4 c5 *",
     "evalMs": {
-      "min": 485,
-      "median": 992,
-      "max": 1453
+      "min": 903,
+      "median": 1296,
+      "max": 2157
     }
   },
   "decisions": [
@@ -342,7 +342,7 @@
       "chosen": "b1c3",
       "tied": 2,
       "source": "chain",
-      "chainMs": 992,
+      "chainMs": 1317,
       "localMatchesChain": true
     },
     {
@@ -678,7 +678,7 @@
       "chosen": "b8c6",
       "tied": 2,
       "source": "chain",
-      "chainMs": 750,
+      "chainMs": 1296,
       "localMatchesChain": true
     },
     {
@@ -1046,7 +1046,7 @@
       "chosen": "g1f3",
       "tied": 1,
       "source": "chain",
-      "chainMs": 968,
+      "chainMs": 1632,
       "localMatchesChain": true
     },
     {
@@ -1414,7 +1414,7 @@
       "chosen": "g8f6",
       "tied": 1,
       "source": "chain",
-      "chainMs": 920,
+      "chainMs": 1262,
       "localMatchesChain": true
     },
     {
@@ -1814,7 +1814,7 @@
       "chosen": "d2d4",
       "tied": 4,
       "source": "chain",
-      "chainMs": 1442,
+      "chainMs": 1863,
       "localMatchesChain": true
     },
     {
@@ -2214,7 +2214,7 @@
       "chosen": "d7d5",
       "tied": 4,
       "source": "chain",
-      "chainMs": 1453,
+      "chainMs": 2157,
       "localMatchesChain": true
     },
     {
@@ -2710,7 +2710,7 @@
       "chosen": "c3d5",
       "tied": 1,
       "source": "chain",
-      "chainMs": 1166,
+      "chainMs": 1179,
       "localMatchesChain": true
     },
     {
@@ -3238,7 +3238,7 @@
       "chosen": "f6d5",
       "tied": 1,
       "source": "chain",
-      "chainMs": 1224,
+      "chainMs": 925,
       "localMatchesChain": true
     },
     {
@@ -3686,7 +3686,7 @@
       "chosen": "c1e3",
       "tied": 1,
       "source": "chain",
-      "chainMs": 1229,
+      "chainMs": 1473,
       "localMatchesChain": true
     },
     {
@@ -4230,7 +4230,7 @@
       "chosen": "c8e6",
       "tied": 2,
       "source": "chain",
-      "chainMs": 954,
+      "chainMs": 952,
       "localMatchesChain": true
     },
     {
@@ -4694,7 +4694,7 @@
       "chosen": "c2c4",
       "tied": 4,
       "source": "chain",
-      "chainMs": 922,
+      "chainMs": 915,
       "localMatchesChain": true
     },
     {
@@ -5254,7 +5254,7 @@
       "chosen": "f7f6",
       "tied": 5,
       "source": "chain",
-      "chainMs": 1257,
+      "chainMs": 1081,
       "localMatchesChain": true
     },
     {
@@ -5766,7 +5766,7 @@
       "chosen": "c4d5",
       "tied": 1,
       "source": "chain",
-      "chainMs": 867,
+      "chainMs": 956,
       "localMatchesChain": true
     },
     {
@@ -6294,7 +6294,7 @@
       "chosen": "e6d5",
       "tied": 2,
       "source": "chain",
-      "chainMs": 485,
+      "chainMs": 1315,
       "localMatchesChain": true
     },
     {
@@ -6774,7 +6774,7 @@
       "chosen": "e3f4",
       "tied": 2,
       "source": "chain",
-      "chainMs": 1268,
+      "chainMs": 903,
       "localMatchesChain": true
     },
     {
@@ -7318,7 +7318,7 @@
       "chosen": "d5e6",
       "tied": 6,
       "source": "chain",
-      "chainMs": 862,
+      "chainMs": 932,
       "localMatchesChain": true
     },
     {
@@ -7910,7 +7910,7 @@
       "chosen": "d1d3",
       "tied": 6,
       "source": "chain",
-      "chainMs": 981,
+      "chainMs": 2025,
       "localMatchesChain": true
     },
     {
@@ -8502,7 +8502,7 @@
       "chosen": "c6d4",
       "tied": 1,
       "source": "chain",
-      "chainMs": 1014,
+      "chainMs": 1004,
       "localMatchesChain": true
     },
     {
@@ -9286,7 +9286,7 @@
       "chosen": "f3d4",
       "tied": 1,
       "source": "chain",
-      "chainMs": 946,
+      "chainMs": 1391,
       "localMatchesChain": true
     },
     {
@@ -9830,7 +9830,7 @@
       "chosen": "c7c5",
       "tied": 5,
       "source": "chain",
-      "chainMs": 1407,
+      "chainMs": 1491,
       "localMatchesChain": true
     }
   ]

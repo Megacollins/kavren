@@ -1,0 +1,10 @@
+{
+  "name": "kavren",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "dev": "npm run dev -w @kavren/web",
+    "build": "npm run build -w @kavren/web"
+  }
+}

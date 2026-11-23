@@ -1,0 +1,7 @@
+export const PLAY = {
+  pool: { name: '8-Ball Pool', rules: 'Standard 8-ball: pocket your group (solids or stripes), then the 8. Scratching or pocketing the 8 early loses.' },
+  chess: { name: 'Chess', rules: 'Standard FIDE rules with clocks. Checkmate wins; stalemate, repetition, the fifty-move rule and insufficient material draw.' },
+  checkers: { name: 'Checkers', rules: 'English draughts on 8×8. Captures are mandatory, multi-jumps continue, and a man reaching the far row becomes a king.' },
+  ludo: { name: 'Ludo', rules: 'Roll a six to leave the yard, race your four tokens round the board and home. Landing on an opponent sends it back.' },
+} as const;
+export type PlayId = keyof typeof PLAY;

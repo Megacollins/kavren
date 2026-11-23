@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   KAVREN design tokens
+   A games club at night: ink surfaces, bone type, felt green as the
+   brand field, brass reserved for the one action that matters.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #0b0d0c;
+  --color-ink-2: #111412;
+  --color-surface: #151916;
+  --color-raised: #1c211d;
+  --color-line: #262c27;
+  --color-line-strong: #36403a;
+
+  --color-bone: #ece7dc;
+  --color-bone-2: #c9c3b6;
+  --color-muted: #8f8d84;
+
+  --color-felt: #1d5a43;
+  --color-felt-deep: #123a2b;
+  --color-felt-light: #2b7a5c;
+  --color-brass: #d4a24c;
+  --color-brass-bright: #e6b964;
+  --color-ember: #d9654f;
+  --color-win: #6fcf97;
+
+  /* board woods for checkers / chess squares */
+  --color-square-light: #d9cfbd;
+  --color-square-dark: #2f5d4a;
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --radius-card: 14px;
+  --radius-pill: 999px;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-rise: rise 600ms var(--ease-out-soft) both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  :root { color-scheme: dark; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'tnum';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--color-brass); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-brass); outline-offset: 3px; border-radius: 6px; }
+  section[id] { scroll-margin-top: 84px; }
+}
+
+@layer components {
+  /* Display type: Archivo at its widest width axis for the wordmark and headlines. */
+  .display {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 125;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  /* Felt: a subtle woven texture built from gradients, no images. */
+  .felt {
+    background-color: var(--color-felt);
+    background-image:
+      radial-gradient(120% 90% at 50% 40%, rgb(255 255 255 / 0.06), transparent 60%),
+      repeating-linear-gradient(45deg, rgb(0 0 0 / 0.04) 0 2px, transparent 2px 4px);
+  }
+  .hairline { border-color: var(--color-line); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
