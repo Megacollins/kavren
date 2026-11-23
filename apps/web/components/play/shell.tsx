@@ -46,13 +46,13 @@ export function StatusLine({ children, tone = 'neutral' }: { children: React.Rea
   );
 }
 
-export function GameLayout({ title, board, side }: { title: string; board: React.ReactNode; side: React.ReactNode }) {
+export function GameLayout({ title, board, side, wide = false }: { title: string; board: React.ReactNode; side: React.ReactNode; wide?: boolean }) {
   return (
     <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
       <p className="eyebrow">Play</p>
       <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{title}</h1>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-9rem))]">{board}</div>
+        <div className={wide ? "w-full min-w-0" : "mx-auto w-full min-w-0 max-w-[min(100%,calc(100dvh-9rem))]"}>{board}</div>
         <aside className="space-y-4">{side}</aside>
       </div>
     </section>

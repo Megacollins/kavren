@@ -201,3 +201,118 @@ export const PERSONALITIES: Personality[] = [
     scorer: { features: LUDO_V1, weights: [5, 9, 4, 7, 4, -5, 5, 1] },
   },
 ];
+
+// ---------------- pool, layout v1 ----------------
+// Candidates are geometric shot ideas (ghost-ball aiming at each pocket for each legal target, plus
+// a soft safety on each target). Features describe the geometry; they never peek at the physics
+// result, so a circuit chooses like a player reading the table, not like an oracle.
+import { poolTargets, canPlace as poolCanPlace, encodePool, TABLE, BALL_R, POCKETS, HEAD_STRING_X, type PoolState, type Ball } from '@kavren/engine';
+
+export const POOL_V1 = ['clearPath', 'easyCut', 'mediumCut', 'shortPot', 'firm', 'eightBall', 'longShot', 'safety'];
+
+function segClear(ax: number, ay: number, bx: number, by: number, balls: readonly Ball[], skip: number[]) {
+  const dx = bx - ax, dy = by - ay;
+  const L2 = dx * dx + dy * dy || 1e-12;
+  return balls.every((b) => {
+    if (!b.on || skip.includes(b.n)) return true;
+    let t = ((b.x - ax) * dx + (b.y - ay) * dy) / L2;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const px = ax + t * dx - b.x, py = ay + t * dy - b.y;
+    return px * px + py * py >= 4 * BALL_R * BALL_R * 0.98;
+  });
+}
+
+const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
+
+export function poolCandidates(s: PoolState): Candidate[] {
+  const balls = s.balls;
+  const out: Candidate[] = [];
+  if (!s.broken) {
+    const apex = balls.find((b) => b.n === 1)!;
+    const place = { x: HEAD_STRING_X - 0.1, y: TABLE.W / 2 + 0.03 };
+    const text = encodePool({ place, shot: { dx: apex.x - place.x, dy: apex.y - place.y, power: 1, side: 0, vert: 0.1 } });
+    return [{ action: text, label: 'break', features: [1, 0, 0, 0, 1, 0, 0, 0] }];
+  }
+  const targets = poolTargets(s);
+  const cue0 = balls.find((b) => b.n === 0)!;
+  for (const t of targets) {
+    const T = balls.find((b) => b.n === t)!;
+    POCKETS.forEach(([px, py], pi) => {
+      const ex = px - T.x, ey = py - T.y;
+      const d2 = Math.sqrt(ex * ex + ey * ey);
+      const nx = ex / d2, ny = ey / d2;
+      const side = pi === 1 || pi === 4;
+      if (side && Math.abs(ny) < 0.55) return; // too shallow for a side pocket
+      const gx = T.x - 2 * BALL_R * nx, gy = T.y - 2 * BALL_R * ny;
+      let cx = cue0.x, cy = cue0.y;
+      let place: { x: number; y: number } | null = null;
+      if (s.ballInHand) {
+        // Put the cue ball behind the ghost ball for a straight shot.
+        const spot = [0.3, 0.22, 0.15].map((k) => ({ x: gx - k * nx, y: gy - k * ny })).find((p) => poolCanPlace(balls, p.x, p.y));
+        if (!spot) return;
+        place = spot;
+        cx = spot.x; cy = spot.y;
+      }
+      const ax = gx - cx, ay = gy - cy;
+      const d1 = Math.sqrt(ax * ax + ay * ay);
+      if (d1 < 1e-6) return;
+      const cos = (ax * nx + ay * ny) / d1;
+      if (cos < 0.12) return;
+      const clear = segClear(cx, cy, gx, gy, balls, [0, t]) && segClear(T.x, T.y, px, py, balls, [0, t]) ? 1 : 0;
+      const need = (d1 + d2 / cos) * 0.2 + 0.14;
+      for (const firm of [0, 1]) {
+        const power = clamp(firm ? need * 1.5 : need, 0.12, firm ? 0.95 : 0.7);
+        const vert = cos > 0.95 ? -0.25 : 0; // a touch of draw on straight shots to avoid following in
+        out.push({
+          action: encodePool({ place, shot: { dx: ax, dy: ay, power, side: 0, vert } }),
+          label: `${t} → ${['top-left', 'top-side', 'top-right', 'bottom-left', 'bottom-side', 'bottom-right'][pi]}${firm ? ' (firm)' : ''}`,
+          features: [clear, cos > 0.87 ? 1 : 0, cos > 0.5 ? 1 : 0, d2 < 0.5 ? 1 : 0, firm, t === 8 ? 1 : 0, d1 > 1.4 ? 1 : 0, 0],
+        });
+      }
+    });
+    // Safety: roll softly into the target so a cushion is reached and nothing is left easy.
+    let sx = cue0.x, sy = cue0.y, place: { x: number; y: number } | null = null;
+    if (s.ballInHand) {
+      const spot = [0.25, 0.35].map((k) => ({ x: T.x - k, y: T.y })).find((p) => poolCanPlace(balls, p.x, p.y));
+      if (!spot) continue;
+      place = spot; sx = spot.x; sy = spot.y;
+    }
+    const clearSafe = segClear(sx, sy, T.x, T.y, balls, [0, t]) ? 1 : 0;
+    out.push({
+      action: encodePool({ place, shot: { dx: T.x - sx, dy: T.y - sy, power: 0.3, side: 0, vert: 0 } }),
+      label: `${t} safety`,
+      features: [clearSafe, 0, 0, 0, 0, t === 8 ? 1 : 0, 0, 1],
+    });
+  }
+  return out.sort((a, b) => (a.action < b.action ? -1 : 1));
+}
+
+/** A player's hand is not perfect: deterministic aim error of up to ~1.3 degrees, from the match seed. */
+export function withAimError(action: string, seed: string, shotNo: number): string {
+  const m = /^(s:[^;]+);(-?\d+),(-?\d+);(.*)$/.exec(action);
+  if (!m) return action;
+  let h = 0x811c9dc5;
+  const key = `${seed}:aim:${shotNo}`;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193) >>> 0;
+  const e = ((h % 2001) - 1000) / 1000 * 0.022; // radians, small-angle (up to ~1.3 degrees)
+  const dx = Number(m[2]), dy = Number(m[3]);
+  return `${m[1]};${Math.round(dx - e * dy)},${Math.round(dy + e * dx)};${m[4]}`;
+}
+
+PERSONALITIES.push(
+  {
+    key: 'pool-aggressor', name: 'Aggressor', game: 'pool',
+    blurb: 'Goes for pots, hits firmly, rarely plays safe.',
+    scorer: { features: POOL_V1, weights: [8, 3, 2, 2, 3, 15, 0, -6] },
+  },
+  {
+    key: 'pool-guardian', name: 'Guardian', game: 'pool',
+    blurb: 'Takes only the clean pots and plays safe otherwise.',
+    scorer: { features: POOL_V1, weights: [10, 6, 3, 3, -2, 15, -3, 2] },
+  },
+  {
+    key: 'pool-balanced', name: 'Balanced', game: 'pool',
+    blurb: 'Pots what is on, with sensible pace.',
+    scorer: { features: POOL_V1, weights: [9, 4, 3, 2, 0, 15, -1, -2] },
+  },
+);
