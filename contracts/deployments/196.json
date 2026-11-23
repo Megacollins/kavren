@@ -1,0 +1,10 @@
+{
+  "chainId": 196,
+  "contract": "KavrenTournaments",
+  "address": "0x50827ac5376454271c14acccc1407ae2406d73e6",
+  "tx": "0x3043d574c264c43fc035a23f928fc0d2c8aac1f99ccc90c92d6aae6bd43d5686",
+  "block": 76708617,
+  "admin": "0x7d6c05edac00af30054659ad65e10481be3f4997",
+  "organizer": "0x6246394B8Daac113962b6aC667918c3D3b5bE871",
+  "deployedAt": "2026-11-23T23:47:30.962Z"
+}
