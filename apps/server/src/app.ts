@@ -5,6 +5,8 @@ import { IllegalAction } from '@kavren/engine';
 import { openDb } from './db.ts';
 import { Store, GAMES, cleanName, type Game, type User } from './store.ts';
 import { Lobby } from './rooms.ts';
+import { Tournaments } from './tournaments.ts';
+import { timingSafeEqual } from 'node:crypto';
 
 export async function startServer(port = Number(process.env.PORT ?? 3241)) {
   const origins = (process.env.WEB_ORIGIN ?? 'http://localhost:3240').split(',');
@@ -15,6 +17,15 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
   const io = new Server(http, { cors: { origin: origins }, pingInterval: 10_000, pingTimeout: 8_000 });
   const lobby = new Lobby(io, store);
   const sweeper = setInterval(() => lobby.sweep(), 5_000);
+  const tournaments = Tournaments.fromEnv(db, lobby);
+  if (tournaments) await tournaments.init();
+  const adminToken = process.env.ADMIN_TOKEN ?? '';
+  const isAdmin = (req: IncomingMessage) => {
+    const got = Buffer.from((req.headers.authorization ?? '').replace(/^Bearer /, ''));
+    const want = Buffer.from(adminToken);
+    return adminToken.length >= 24 && got.length === want.length && timingSafeEqual(got, want);
+  };
+  const big = (v: unknown) => JSON.parse(JSON.stringify(v, (_, x) => (typeof x === 'bigint' ? x.toString() : x)));
 
   function send(res: ServerResponse, status: number, body: unknown, req?: IncomingMessage) {
     const origin = req?.headers.origin;
@@ -47,6 +58,56 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
       return void res.end();
     }
     if (p === '/health') return send(res, 200, { ok: true }, req);
+    // ----- tournaments -----
+    if (p === '/api/tournaments/config') return send(res, 200, tournaments ? { enabled: true, contract: tournaments.address, organizer: tournaments.organizer, chainId: 196 } : { enabled: false }, req);
+    if (p.startsWith('/api/tournaments') || p.startsWith('/api/admin/tournaments')) {
+      if (!tournaments) return send(res, 503, { error: 'Tournaments are not configured on this server.' }, req);
+      try {
+        if (p === '/api/tournaments' && req.method === 'GET') return send(res, 200, await tournaments.list(), req);
+        let t = /^\/api\/tournaments\/(\d+)$/.exec(p);
+        if (t && req.method === 'GET') {
+          const x = await tournaments.get(Number(t[1]));
+          return x ? send(res, 200, big(x), req) : send(res, 404, { error: 'no such tournament' }, req);
+        }
+        t = /^\/api\/tournaments\/(\d+)\/records\/(\d+)\/(\d+)$/.exec(p);
+        if (t && req.method === 'GET') {
+          const pre = await tournaments.record(Number(t[1]), Number(t[2]), Number(t[3]));
+          if (!pre) return send(res, 404, { error: 'no record' }, req);
+          const origin = req.headers.origin;
+          res.writeHead(200, { 'content-type': 'application/json', ...(origin && origins.includes(origin) ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {}) });
+          return void res.end(pre); // the exact bytes whose keccak256 is on chain
+        }
+        t = /^\/api\/tournaments\/(\d+)\/typed-data$/.exec(p);
+        if (t && req.method === 'GET') {
+          const u = await auth(req);
+          if (!u) return send(res, 401, { error: 'not signed in' }, req);
+          const addr = url.searchParams.get('address') ?? '';
+          if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) return send(res, 400, { error: 'bad address' }, req);
+          const deadline = Math.floor(Date.now() / 1000) + 15 * 60;
+          return send(res, 200, big({ deadline, typedData: tournaments.typedData(Number(t[1]), addr as `0x${string}`, u.id, deadline) }), req);
+        }
+        t = /^\/api\/tournaments\/(\d+)\/register$/.exec(p);
+        if (t && req.method === 'POST') {
+          const u = await auth(req);
+          if (!u) return send(res, 401, { error: 'not signed in' }, req);
+          const b = await body(req);
+          if (!/^0x[0-9a-fA-F]{40}$/.test(b.address ?? '') || !/^0x[0-9a-fA-F]{130}$/.test(b.signature ?? '') || !Number.isInteger(b.deadline)) return send(res, 400, { error: 'bad registration' }, req);
+          return send(res, 200, await tournaments.register(Number(t[1]), u, b.address, b.deadline, b.signature), req);
+        }
+        if (p === '/api/admin/tournaments' && req.method === 'POST') {
+          if (!isAdmin(req)) return send(res, 403, { error: 'admin only' }, req);
+          const b = await body(req);
+          return send(res, 200, await tournaments.create(b.game, String(b.name ?? '').slice(0, 64), Number(b.maxPlayers), Number(b.hours)), req);
+        }
+        t = /^\/api\/admin\/tournaments\/(\d+)\/start$/.exec(p);
+        if (t && req.method === 'POST') {
+          if (!isAdmin(req)) return send(res, 403, { error: 'admin only' }, req);
+          return send(res, 200, big(await tournaments.start(Number(t[1]))), req);
+        }
+      } catch (e: any) {
+        return send(res, 400, { error: String(e?.shortMessage ?? e?.message ?? e) }, req);
+      }
+    }
     if (p === '/api/guest' && req.method === 'POST') {
       const name = cleanName((await body(req)).name);
       if (!name) return send(res, 400, { error: 'Name must be 2-20 letters, numbers, spaces, dots, dashes or underscores.' }, req);
@@ -154,6 +215,7 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
     port: actualPort,
     lobby,
     store,
+    tournaments,
     close: async () => {
       clearInterval(sweeper);
       for (const r of lobby.rooms.values()) if (r.timer) clearTimeout(r.timer);

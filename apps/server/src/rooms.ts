@@ -11,6 +11,7 @@ import { ADAPTERS, type Adapter } from './games.ts';
 import { GAMES, newId, type Game, type Store, type User } from './store.ts';
 
 const ABANDON_MS = Number(process.env.ABANDON_MS ?? 90_000);
+const NO_SHOW_MS = Number(process.env.NO_SHOW_MS ?? 10 * 60_000);
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 interface Seat {
@@ -37,6 +38,10 @@ export interface Room {
   turnStartedAt: number;
   timer: NodeJS.Timeout | null;
   result: { winners: number[]; reason: string; ratingDelta?: Record<string, number> | null } | null;
+  /** Tournament rooms: seats are reserved for these users, in seat order. */
+  reserved: string[] | null;
+  createdAt: number;
+  meta: { tournamentId: number; round: number; index: number } | null;
 }
 
 const ad = (r: Room): Adapter => ADAPTERS[r.game];
@@ -63,6 +68,8 @@ export class Lobby {
   rooms = new Map<string, Room>();
   queues = new Map<Game, { user: User; socket: Socket }[]>(GAMES.map((g) => [g, []]));
   sockets = new Map<string, Set<Socket>>(); // userId -> sockets
+  /** Called once a match is over and stored. */
+  onEnd: ((room: Room) => void) | null = null;
 
   constructor(io: Server, store: Store) {
     this.io = io;
@@ -99,9 +106,33 @@ export class Lobby {
       turnStartedAt: 0,
       timer: null,
       result: null,
+      reserved: null,
+      createdAt: Date.now(),
+      meta: null,
     };
     this.rooms.set(room.code, room);
     this.sit(room, user);
+    return room;
+  }
+
+  /** A room whose seats belong to given players; it starts when all of them are connected. */
+  createReserved(game: Game, users: User[], meta: Room['meta']): Room {
+    const a = ADAPTERS[game];
+    const seed = randomBytes(32).toString('hex');
+    const room: Room = {
+      code: this.code(), matchId: newId(), game, config: a.config({ players: users.length }), rated: false,
+      seats: users.map((user) => ({ user, connected: false, goneSince: null })),
+      host: users[0].id, status: 'lobby', state: null, actions: [], seed,
+      seedHash: createHash('sha256').update(seed).digest('hex'), startedAt: null, clocks: [], turnStartedAt: 0,
+      timer: null, result: null, reserved: users.map((u) => u.id), createdAt: Date.now(), meta,
+    };
+    this.rooms.set(room.code, room);
+    for (const u of users) for (const s of this.sockets.get(u.id) ?? []) {
+      s.join(room.code);
+      room.seats.find((x) => x!.user.id === u.id)!.connected = true;
+    }
+    if (room.seats.every((s) => s!.connected)) this.start(room);
+    this.broadcast(room);
     return room;
   }
 
@@ -111,9 +142,10 @@ export class Lobby {
     if (mine >= 0) {
       room.seats[mine]!.connected = true;
       room.seats[mine]!.goneSince = null;
+      if (room.status === 'lobby' && room.seats.every((s) => s?.connected)) this.start(room);
       return mine;
     }
-    if (room.status !== 'lobby') return -1;
+    if (room.status !== 'lobby' || room.reserved) return -1;
     const free = room.seats.findIndex((s) => s === null);
     if (free < 0) return -1;
     room.seats[free] = { user, connected: true, goneSince: null };
@@ -122,7 +154,7 @@ export class Lobby {
   }
 
   leaveLobby(room: Room, userId: string) {
-    if (room.status !== 'lobby') return;
+    if (room.status !== 'lobby' || room.reserved) return;
     const i = room.seats.findIndex((s) => s?.user.id === userId);
     if (i >= 0) room.seats[i] = null;
     if (room.seats.every((s) => s === null)) this.rooms.delete(room.code);
@@ -134,6 +166,7 @@ export class Lobby {
     room.state = a.engine.init(room.config, room.seed);
     room.status = 'playing';
     room.startedAt = new Date();
+    room.seats.forEach((s) => { if (s) s.goneSince = null; });
     room.clocks = a.clock.kind === 'game' ? room.seats.map(() => a.clock.kind === 'game' ? a.clock.baseMs : 0) : [];
     room.turnStartedAt = Date.now();
     this.arm(room);
@@ -209,6 +242,11 @@ export class Lobby {
     const now = Date.now();
     for (const room of this.rooms.values()) {
       if (room.status === 'over' && room.timer === null && now - (room.startedAt?.getTime() ?? now) > 6 * 3600_000) this.rooms.delete(room.code);
+      if (room.status === 'lobby' && room.reserved && now - room.createdAt > NO_SHOW_MS) {
+        const here = room.seats.flatMap((s, i) => (s?.connected ? [i] : []));
+        this.end(room, here.length === 1 ? here : [], here.length === 1 ? 'opponent did not show' : 'nobody showed');
+        continue;
+      }
       if (room.status !== 'playing' || room.seats.length !== 2) continue;
       room.seats.forEach((s, i) => {
         if (s && !s.connected && s.goneSince && now - s.goneSince > ABANDON_MS) this.end(room, [this.other(room, i)], 'abandoned');
@@ -234,6 +272,11 @@ export class Lobby {
       console.error('could not store match', room.matchId, e);
     }
     this.broadcast(room);
+    try {
+      this.onEnd?.(room);
+    } catch (e) {
+      console.error('onEnd failed', room.code, e);
+    }
   }
 
   // ----- quick match -----
@@ -279,8 +322,8 @@ export class Lobby {
     for (const room of this.rooms.values()) {
       const seat = room.seats.find((s) => s?.user.id === user.id);
       if (!seat) continue;
-      if (room.status === 'lobby') this.leaveLobby(room, user.id);
-      else {
+      if (room.status === 'lobby' && !room.reserved) this.leaveLobby(room, user.id);
+      else if (room.status !== 'over') {
         seat.connected = false;
         seat.goneSince = Date.now();
         this.broadcast(room);
@@ -315,6 +358,7 @@ export class Lobby {
       seedHash: room.seedHash,
       seed: room.status === 'over' ? room.seed : null,
       result: room.result,
+      tournament: room.meta,
     };
   }
 

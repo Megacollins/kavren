@@ -12,7 +12,8 @@
     "@electric-sql/pglite": "0.5.16",
     "@kavren/engine": "*",
     "pg": "8.23.1",
-    "socket.io": "4.8.4"
+    "socket.io": "4.8.4",
+    "viem": "2.58.4"
   },
   "devDependencies": {
     "@types/pg": "8.23.1",

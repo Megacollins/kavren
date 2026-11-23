@@ -9,7 +9,7 @@ const NAV = [
   { href: '/#games', label: 'Games' },
   { href: '/#features', label: 'Features' },
   { href: '/#circuits', label: 'Circuit Opponents' },
-  { href: '/#tournaments', label: 'Tournaments' },
+  { href: '/tournaments', label: 'Tournaments' },
   { href: '/#how', label: 'How It Works' },
   { href: '/leaderboard', label: 'Leaderboard' },
 ];
