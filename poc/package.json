@@ -1,0 +1,12 @@
+{
+  "name": "kavren-poc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "viem": "^2.58.4"
+  }
+}

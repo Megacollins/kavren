@@ -1,0 +1,68 @@
+{
+  "chainId": 196,
+  "deployer": "0x071D6880be5191C524B5B30eAcBCe2863553408a",
+  "startedAt": "2026-11-23T16:29:40.001Z",
+  "txs": [
+    {
+      "label": "approve BEM -> factory",
+      "hash": "0xa42b9fdaae72ada359cc333be00d414c3480dda93ce84725ef2bd4183b1faccf",
+      "block": "76681464",
+      "gasUsed": "46393",
+      "status": "success"
+    },
+    {
+      "label": "createCPU",
+      "hash": "0xac8c5f2fce75e514a365c2dadf1f3ac7acab59a169046bc9d9da41bcadea70e5",
+      "block": "76681465",
+      "gasUsed": "754143",
+      "status": "success"
+    },
+    {
+      "label": "approve BEM -> transistors",
+      "hash": "0xbd5873ddb8fb037b721ce19544f31ea6dbdef967a7d5d0827442c1f71bd58cba",
+      "block": "76681466",
+      "gasUsed": "46393",
+      "status": "success"
+    },
+    {
+      "label": "mint 491 NAND",
+      "hash": "0xc5726d11f59dadb2c07a97bd77a0d760c12272757601b591e9f0e58b49e89637",
+      "block": "76681467",
+      "gasUsed": "166611",
+      "status": "success"
+    },
+    {
+      "label": "tapeout Aggressor",
+      "hash": "0xa73968d68bf70bc1ba23f72f6cf365f6511aad9816d4ce86710e9460e86f4e0e",
+      "block": "76681468",
+      "gasUsed": "917561",
+      "status": "success"
+    },
+    {
+      "label": "tapeout Guardian",
+      "hash": "0xbcee0d8aa6ef201007132a739361dca9aa58e8446d0bb82ed5a67fb972068cbf",
+      "block": "76681469",
+      "gasUsed": "915414",
+      "status": "success"
+    }
+  ],
+  "processor": {
+    "circuits": "0xc849714d70A5c1bE8A456C47c644fe90D5B1625C",
+    "transistors": "0xf275D53E291552E030976c89Df2ad2408e614d04"
+  },
+  "circuits": [
+    {
+      "name": "Aggressor",
+      "id": "1",
+      "gates": 239,
+      "netlistMatches": true
+    },
+    {
+      "name": "Guardian",
+      "id": "2",
+      "gates": 252,
+      "netlistMatches": true
+    }
+  ],
+  "finishedAt": "2026-11-23T16:29:56.256Z"
+}

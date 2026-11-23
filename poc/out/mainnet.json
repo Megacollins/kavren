@@ -1,0 +1,34 @@
+{
+  "chainId": 196,
+  "rehearsal": false,
+  "deployer": "0x7d6c05edac00af30054659ad65e10481be3f4997",
+  "finishedAt": "2026-11-23T17:21:55.067Z",
+  "processor": {
+    "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+    "transistors": "0xcbc0cedc1804a4949cec62106845f15148c20457",
+    "createdBlock": 76685421,
+    "registered": true
+  },
+  "txs": {
+    "approveFactory": "0xdda897f35820ca39b40c46ff96bdf724ea73bb4c188d475fabbff04fc2569d97",
+    "createCPU": "0x3ae00ceb8565a73d5f021f9f5c71905d15db076fe5c57df12543277405ea4f94",
+    "approveMint": "0x30fdd68b1ced7b399f2f3c9076f84a58891fa31a248eaf9a53041d4e4838248d",
+    "mint": "0x93f6b2434c36f8575d3ddeab1b19244a8a11c70ba516f1092d007ea365030803",
+    "tapeout0": "0xfb3d8d8f87524722e08ddba19067dde0f5a53ee4200817e6b412d0e8496b68c5",
+    "tapeout1": "0xbafa89cb19bb89d0df9cb303c9cc3d4cbb00920aa6f9061d3ad96fbfd8611187"
+  },
+  "circuits": [
+    {
+      "name": "Aggressor",
+      "id": "1",
+      "gates": 239,
+      "netlistMatches": true
+    },
+    {
+      "name": "Guardian",
+      "id": "2",
+      "gates": 252,
+      "netlistMatches": true
+    }
+  ]
+}

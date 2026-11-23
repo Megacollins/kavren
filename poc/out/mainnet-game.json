@@ -1,0 +1,9837 @@
+{
+  "summary": {
+    "processor": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+    "pgn": "1. Nc3 Nc6 2. Nf3 Nf6 3. d4 d5 4. Nxd5 Nxd5 5. Be3 Be6 6. c4 f6 7. cxd5 Bxd5 8. Bf4 Be6 9. Qd3 Nxd4 10. Nxd4 c5 *",
+    "evalMs": {
+      "min": 485,
+      "median": 992,
+      "max": 1453
+    }
+  },
+  "decisions": [
+    {
+      "ply": 0,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b1a3",
+          "san": "Na3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 5
+        },
+        {
+          "lan": "b1c3",
+          "san": "Nc3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 7
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c2c3",
+          "san": "c3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "c2c4",
+          "san": "c4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d2d3",
+          "san": "d3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d2d4",
+          "san": "d4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e3",
+          "san": "e3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e4",
+          "san": "e4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f2f3",
+          "san": "f3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f2f4",
+          "san": "f4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "g1f3",
+          "san": "Nf3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 7
+        },
+        {
+          "lan": "g1h3",
+          "san": "Nh3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 5
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "b1c3",
+      "tied": 2,
+      "source": "chain",
+      "chainMs": 992,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 1,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/2N5/PPPPPPPP/R1BQKBNR b KQkq - 1 1",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b8a6",
+          "san": "Na6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 17
+        },
+        {
+          "lan": "b8c6",
+          "san": "Nc6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 20
+        },
+        {
+          "lan": "c7c5",
+          "san": "c5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "c7c6",
+          "san": "c6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d7d5",
+          "san": "d5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d7d6",
+          "san": "d6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e7e5",
+          "san": "e5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e7e6",
+          "san": "e6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "f7f5",
+          "san": "f5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "f7f6",
+          "san": "f6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "g8f6",
+          "san": "Nf6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 20
+        },
+        {
+          "lan": "g8h6",
+          "san": "Nh6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 17
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "b8c6",
+      "tied": 2,
+      "source": "chain",
+      "chainMs": 750,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 2,
+      "fen": "r1bqkbnr/pppppppp/2n5/8/8/2N5/PPPPPPPP/R1BQKBNR w KQkq - 2 2",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a1b1",
+          "san": "Rb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "c3a4",
+          "san": "Na4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c3b1",
+          "san": "Nb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c3b5",
+          "san": "Nb5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c3d5",
+          "san": "Nd5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "c3e4",
+          "san": "Ne4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d2d3",
+          "san": "d3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d2d4",
+          "san": "d4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e3",
+          "san": "e3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e4",
+          "san": "e4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f2f3",
+          "san": "f3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f2f4",
+          "san": "f4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "g1f3",
+          "san": "Nf3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 7
+        },
+        {
+          "lan": "g1h3",
+          "san": "Nh3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 5
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "g1f3",
+      "tied": 1,
+      "source": "chain",
+      "chainMs": 968,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 3,
+      "fen": "r1bqkbnr/pppppppp/2n5/8/8/2N2N2/PPPPPPPP/R1BQKB1R b KQkq - 3 2",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8b8",
+          "san": "Rb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6a5",
+          "san": "Na5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b4",
+          "san": "Nb4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b8",
+          "san": "Nb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6d4",
+          "san": "Nd4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "c6e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d7d5",
+          "san": "d5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d7d6",
+          "san": "d6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e7e5",
+          "san": "e5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e7e6",
+          "san": "e6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "f7f5",
+          "san": "f5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "f7f6",
+          "san": "f6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "g8f6",
+          "san": "Nf6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 20
+        },
+        {
+          "lan": "g8h6",
+          "san": "Nh6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 17
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "g8f6",
+      "tied": 1,
+      "source": "chain",
+      "chainMs": 920,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 4,
+      "fen": "r1bqkb1r/pppppppp/2n2n2/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 4 3",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a1b1",
+          "san": "Rb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "c3a4",
+          "san": "Na4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c3b1",
+          "san": "Nb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c3b5",
+          "san": "Nb5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c3d5",
+          "san": "Nd5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "c3e4",
+          "san": "Ne4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "d2d3",
+          "san": "d3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d2d4",
+          "san": "d4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e3",
+          "san": "e3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e4",
+          "san": "e4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f3d4",
+          "san": "Nd4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f3e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f3g1",
+          "san": "Ng1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3g5",
+          "san": "Ng5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3h4",
+          "san": "Nh4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "h1g1",
+          "san": "Rg1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "d2d4",
+      "tied": 4,
+      "source": "chain",
+      "chainMs": 1442,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 5,
+      "fen": "r1bqkb1r/pppppppp/2n2n2/8/3P4/2N2N2/PPP1PPPP/R1BQKB1R b KQkq - 0 3",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8b8",
+          "san": "Rb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6a5",
+          "san": "Na5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b4",
+          "san": "Nb4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b8",
+          "san": "Nb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6d4",
+          "san": "Nxd4",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x29",
+          "score": 6
+        },
+        {
+          "lan": "c6e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d7d5",
+          "san": "d5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d7d6",
+          "san": "d6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e7e5",
+          "san": "e5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e7e6",
+          "san": "e6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "f6d5",
+          "san": "Nd5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "f6e4",
+          "san": "Ne4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "f6g4",
+          "san": "Ng4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6g8",
+          "san": "Ng8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6h5",
+          "san": "Nh5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h8g8",
+          "san": "Rg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "d7d5",
+      "tied": 4,
+      "source": "chain",
+      "chainMs": 1453,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 6,
+      "fen": "r1bqkb1r/ppp1pppp/2n2n2/3p4/3P4/2N2N2/PPP1PPPP/R1BQKB1R w KQkq - 0 4",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a1b1",
+          "san": "Rb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "c1d2",
+          "san": "Bd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 5
+        },
+        {
+          "lan": "c1e3",
+          "san": "Be3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 7
+        },
+        {
+          "lan": "c1f4",
+          "san": "Bf4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 7
+        },
+        {
+          "lan": "c1g5",
+          "san": "Bg5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 5
+        },
+        {
+          "lan": "c1h6",
+          "san": "Bh6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x48",
+          "score": 1
+        },
+        {
+          "lan": "c3a4",
+          "san": "Na4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c3b1",
+          "san": "Nb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c3b5",
+          "san": "Nb5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "c3d5",
+          "san": "Nxd5",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x29",
+          "score": 8
+        },
+        {
+          "lan": "c3e4",
+          "san": "Ne4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "d1d2",
+          "san": "Qd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d3",
+          "san": "Qd3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e1d2",
+          "san": "Kd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e2e3",
+          "san": "e3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e4",
+          "san": "e4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f3d2",
+          "san": "Nd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f3g1",
+          "san": "Ng1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3g5",
+          "san": "Ng5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3h4",
+          "san": "Nh4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "h1g1",
+          "san": "Rg1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "c3d5",
+      "tied": 1,
+      "source": "chain",
+      "chainMs": 1166,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 7,
+      "fen": "r1bqkb1r/ppp1pppp/2n2n2/3N4/3P4/5N2/PPP1PPPP/R1BQKB1R b KQkq - 0 4",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8b8",
+          "san": "Rb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6a5",
+          "san": "Na5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b4",
+          "san": "Nb4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "c6b8",
+          "san": "Nb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6d4",
+          "san": "Nxd4",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x29",
+          "score": 6
+        },
+        {
+          "lan": "c6e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "c8d7",
+          "san": "Bd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 17
+        },
+        {
+          "lan": "c8e6",
+          "san": "Be6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 20
+        },
+        {
+          "lan": "c8f5",
+          "san": "Bf5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 20
+        },
+        {
+          "lan": "c8g4",
+          "san": "Bg4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 17
+        },
+        {
+          "lan": "c8h3",
+          "san": "Bh3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x48",
+          "score": 5
+        },
+        {
+          "lan": "d8d5",
+          "san": "Qxd5",
+          "features": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x21",
+          "score": 18
+        },
+        {
+          "lan": "d8d6",
+          "san": "Qd6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d8d7",
+          "san": "Qd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e7e5",
+          "san": "e5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e7e6",
+          "san": "e6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e8d7",
+          "san": "Kd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6d5",
+          "san": "Nxd5",
+          "features": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x23",
+          "score": 24
+        },
+        {
+          "lan": "f6d7",
+          "san": "Nd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6e4",
+          "san": "Ne4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "f6g4",
+          "san": "Ng4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6g8",
+          "san": "Ng8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6h5",
+          "san": "Nh5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h8g8",
+          "san": "Rg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "f6d5",
+      "tied": 1,
+      "source": "chain",
+      "chainMs": 1224,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 8,
+      "fen": "r1bqkb1r/ppp1pppp/2n5/3n4/3P4/5N2/PPP1PPPP/R1BQKB1R w KQkq - 0 5",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a1b1",
+          "san": "Rb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "c1d2",
+          "san": "Bd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 5
+        },
+        {
+          "lan": "c1e3",
+          "san": "Be3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 7
+        },
+        {
+          "lan": "c1f4",
+          "san": "Bf4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x68",
+          "score": 3
+        },
+        {
+          "lan": "c1g5",
+          "san": "Bg5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 5
+        },
+        {
+          "lan": "c1h6",
+          "san": "Bh6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x48",
+          "score": 1
+        },
+        {
+          "lan": "c2c3",
+          "san": "c3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "c2c4",
+          "san": "c4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d1d2",
+          "san": "Qd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d3",
+          "san": "Qd3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e1d2",
+          "san": "Kd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e2e3",
+          "san": "e3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e4",
+          "san": "e4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f3d2",
+          "san": "Nd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f3g1",
+          "san": "Ng1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3g5",
+          "san": "Ng5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3h4",
+          "san": "Nh4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "h1g1",
+          "san": "Rg1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "c1e3",
+      "tied": 1,
+      "source": "chain",
+      "chainMs": 1229,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 9,
+      "fen": "r1bqkb1r/ppp1pppp/2n5/3n4/3P4/4BN2/PPP1PPPP/R2QKB1R b KQkq - 1 5",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8b8",
+          "san": "Rb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6a5",
+          "san": "Na5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b4",
+          "san": "Ncb4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b8",
+          "san": "Nb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6d4",
+          "san": "Nxd4",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x29",
+          "score": 6
+        },
+        {
+          "lan": "c6e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "c8d7",
+          "san": "Bd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 17
+        },
+        {
+          "lan": "c8e6",
+          "san": "Be6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 20
+        },
+        {
+          "lan": "c8f5",
+          "san": "Bf5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "input": "0x60",
+          "score": 20
+        },
+        {
+          "lan": "c8g4",
+          "san": "Bg4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 17
+        },
+        {
+          "lan": "c8h3",
+          "san": "Bh3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x48",
+          "score": 5
+        },
+        {
+          "lan": "d5b4",
+          "san": "Ndb4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d5b6",
+          "san": "Nb6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d5c3",
+          "san": "Nc3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d5e3",
+          "san": "Nxe3",
+          "features": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x2b",
+          "score": 12
+        },
+        {
+          "lan": "d5f4",
+          "san": "Nf4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d5f6",
+          "san": "Nf6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d8d6",
+          "san": "Qd6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d8d7",
+          "san": "Qd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e7e5",
+          "san": "e5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e7e6",
+          "san": "e6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e8d7",
+          "san": "Kd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f7f5",
+          "san": "f5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "f7f6",
+          "san": "f6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h8g8",
+          "san": "Rg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "c8e6",
+      "tied": 2,
+      "source": "chain",
+      "chainMs": 954,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 10,
+      "fen": "r2qkb1r/ppp1pppp/2n1b3/3n4/3P4/4BN2/PPP1PPPP/R2QKB1R w KQkq - 2 6",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a1b1",
+          "san": "Rb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a1c1",
+          "san": "Rc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "c2c3",
+          "san": "c3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "c2c4",
+          "san": "c4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d1b1",
+          "san": "Qb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1c1",
+          "san": "Qc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d2",
+          "san": "Qd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d3",
+          "san": "Qd3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e1d2",
+          "san": "Kd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3c1",
+          "san": "Bc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3d2",
+          "san": "Bd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3f4",
+          "san": "Bf4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "e3g5",
+          "san": "Bg5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3h6",
+          "san": "Bh6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "f3d2",
+          "san": "Nd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f3g1",
+          "san": "Ng1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3g5",
+          "san": "Ng5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3h4",
+          "san": "Nh4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "h1g1",
+          "san": "Rg1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "c2c4",
+      "tied": 4,
+      "source": "chain",
+      "chainMs": 922,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 11,
+      "fen": "r2qkb1r/ppp1pppp/2n1b3/3n4/2PP4/4BN2/PP2PPPP/R2QKB1R b KQkq - 0 6",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8b8",
+          "san": "Rb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8c8",
+          "san": "Rc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6a5",
+          "san": "Na5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b4",
+          "san": "Ncb4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b8",
+          "san": "Nb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6d4",
+          "san": "Nxd4",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x29",
+          "score": 6
+        },
+        {
+          "lan": "c6e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d5b4",
+          "san": "Ndb4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d5b6",
+          "san": "Nb6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d5c3",
+          "san": "Nc3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d5e3",
+          "san": "Nxe3",
+          "features": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x2b",
+          "score": 12
+        },
+        {
+          "lan": "d5f4",
+          "san": "Nf4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d5f6",
+          "san": "Nf6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d8b8",
+          "san": "Qb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8c8",
+          "san": "Qc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8d6",
+          "san": "Qd6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d8d7",
+          "san": "Qd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6c8",
+          "san": "Bc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6d7",
+          "san": "Bd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6f5",
+          "san": "Bf5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e6g4",
+          "san": "Bg4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6h3",
+          "san": "Bh3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "e8d7",
+          "san": "Kd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f7f5",
+          "san": "f5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "f7f6",
+          "san": "f6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h8g8",
+          "san": "Rg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "f7f6",
+      "tied": 5,
+      "source": "chain",
+      "chainMs": 1257,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 12,
+      "fen": "r2qkb1r/ppp1p1pp/2n1bp2/3n4/2PP4/4BN2/PP2PPPP/R2QKB1R w KQkq - 0 7",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a1b1",
+          "san": "Rb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a1c1",
+          "san": "Rc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "c4c5",
+          "san": "c5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "c4d5",
+          "san": "cxd5",
+          "features": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x2b",
+          "score": 13
+        },
+        {
+          "lan": "d1a4",
+          "san": "Qa4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1b1",
+          "san": "Qb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1b3",
+          "san": "Qb3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1c1",
+          "san": "Qc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1c2",
+          "san": "Qc2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d2",
+          "san": "Qd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d3",
+          "san": "Qd3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e1d2",
+          "san": "Kd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3c1",
+          "san": "Bc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3d2",
+          "san": "Bd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3f4",
+          "san": "Bf4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "e3g5",
+          "san": "Bg5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "e3h6",
+          "san": "Bh6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "f3d2",
+          "san": "Nd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f3g1",
+          "san": "Ng1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3g5",
+          "san": "Ng5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "f3h4",
+          "san": "Nh4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "h1g1",
+          "san": "Rg1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "c4d5",
+      "tied": 1,
+      "source": "chain",
+      "chainMs": 867,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 13,
+      "fen": "r2qkb1r/ppp1p1pp/2n1bp2/3P4/3P4/4BN2/PP2PPPP/R2QKB1R b KQkq - 0 7",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8b8",
+          "san": "Rb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8c8",
+          "san": "Rc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6a5",
+          "san": "Na5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b4",
+          "san": "Nb4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b8",
+          "san": "Nb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6d4",
+          "san": "Nxd4",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x29",
+          "score": 6
+        },
+        {
+          "lan": "c6e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d8b8",
+          "san": "Qb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8c8",
+          "san": "Qc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8d5",
+          "san": "Qxd5",
+          "features": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x21",
+          "score": 18
+        },
+        {
+          "lan": "d8d6",
+          "san": "Qd6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d8d7",
+          "san": "Qd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6c8",
+          "san": "Bc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6d5",
+          "san": "Bxd5",
+          "features": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x21",
+          "score": 18
+        },
+        {
+          "lan": "e6d7",
+          "san": "Bd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6f5",
+          "san": "Bf5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e6f7",
+          "san": "Bf7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6g4",
+          "san": "Bg4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6g8",
+          "san": "Bg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6h3",
+          "san": "Bh3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "e8d7",
+          "san": "Kd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e8f7",
+          "san": "Kf7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6f5",
+          "san": "f5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h8g8",
+          "san": "Rg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "e6d5",
+      "tied": 2,
+      "source": "chain",
+      "chainMs": 485,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 14,
+      "fen": "r2qkb1r/ppp1p1pp/2n2p2/3b4/3P4/4BN2/PP2PPPP/R2QKB1R w KQkq - 0 8",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a1b1",
+          "san": "Rb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a1c1",
+          "san": "Rc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "d1a4",
+          "san": "Qa4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1b1",
+          "san": "Qb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1b3",
+          "san": "Qb3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "d1c1",
+          "san": "Qc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1c2",
+          "san": "Qc2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d2",
+          "san": "Qd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d3",
+          "san": "Qd3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e1d2",
+          "san": "Kd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3c1",
+          "san": "Bc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3d2",
+          "san": "Bd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e3f4",
+          "san": "Bf4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e3g5",
+          "san": "Bg5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "e3h6",
+          "san": "Bh6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "f3d2",
+          "san": "Nd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f3g1",
+          "san": "Ng1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3g5",
+          "san": "Ng5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "f3h4",
+          "san": "Nh4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h1g1",
+          "san": "Rg1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "e3f4",
+      "tied": 2,
+      "source": "chain",
+      "chainMs": 1268,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 15,
+      "fen": "r2qkb1r/ppp1p1pp/2n2p2/3b4/3P1B2/5N2/PP2PPPP/R2QKB1R b KQkq - 1 8",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8b8",
+          "san": "Rb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8c8",
+          "san": "Rc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6a5",
+          "san": "Na5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b4",
+          "san": "Nb4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b8",
+          "san": "Nb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6d4",
+          "san": "Nxd4",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x29",
+          "score": 6
+        },
+        {
+          "lan": "c6e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d5a2",
+          "san": "Bxa2",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x09",
+          "score": 3
+        },
+        {
+          "lan": "d5b3",
+          "san": "Bb3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "d5c4",
+          "san": "Bc4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d5e4",
+          "san": "Be4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d5e6",
+          "san": "Be6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d5f3",
+          "san": "Bxf3",
+          "features": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x2b",
+          "score": 12
+        },
+        {
+          "lan": "d5f7",
+          "san": "Bf7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d5g8",
+          "san": "Bg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8b8",
+          "san": "Qb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8c8",
+          "san": "Qc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8d6",
+          "san": "Qd6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d8d7",
+          "san": "Qd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e7e5",
+          "san": "e5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e7e6",
+          "san": "e6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e8d7",
+          "san": "Kd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e8f7",
+          "san": "Kf7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6f5",
+          "san": "f5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h8g8",
+          "san": "Rg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "d5e6",
+      "tied": 6,
+      "source": "chain",
+      "chainMs": 862,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 16,
+      "fen": "r2qkb1r/ppp1p1pp/2n1bp2/8/3P1B2/5N2/PP2PPPP/R2QKB1R w KQkq - 2 9",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a1b1",
+          "san": "Rb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a1c1",
+          "san": "Rc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "d1a4",
+          "san": "Qa4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1b1",
+          "san": "Qb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1b3",
+          "san": "Qb3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "d1c1",
+          "san": "Qc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1c2",
+          "san": "Qc2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d2",
+          "san": "Qd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d1d3",
+          "san": "Qd3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d4d5",
+          "san": "d5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e1d2",
+          "san": "Kd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e2e3",
+          "san": "e3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e4",
+          "san": "e4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f3d2",
+          "san": "Nd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f3g1",
+          "san": "Ng1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3g5",
+          "san": "Ng5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "f3h4",
+          "san": "Nh4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f4c1",
+          "san": "Bc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f4c7",
+          "san": "Bxc7",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x09",
+          "score": 6
+        },
+        {
+          "lan": "f4d2",
+          "san": "Bd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f4d6",
+          "san": "Bd6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f4e3",
+          "san": "Be3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f4e5",
+          "san": "Be5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f4g3",
+          "san": "Bg3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f4g5",
+          "san": "Bg5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "f4h6",
+          "san": "Bh6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "h1g1",
+          "san": "Rg1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "d1d3",
+      "tied": 6,
+      "source": "chain",
+      "chainMs": 981,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 17,
+      "fen": "r2qkb1r/ppp1p1pp/2n1bp2/8/3P1B2/3Q1N2/PP2PPPP/R3KB1R b KQkq - 3 9",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8b8",
+          "san": "Rb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8c8",
+          "san": "Rc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6a5",
+          "san": "Na5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b4",
+          "san": "Nb4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6b8",
+          "san": "Nb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c6d4",
+          "san": "Nxd4",
+          "features": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x21",
+          "score": 18
+        },
+        {
+          "lan": "c6e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d8b8",
+          "san": "Qb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8c8",
+          "san": "Qc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8d4",
+          "san": "Qxd4",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x29",
+          "score": 6
+        },
+        {
+          "lan": "d8d5",
+          "san": "Qd5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d8d6",
+          "san": "Qd6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d8d7",
+          "san": "Qd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6a2",
+          "san": "Bxa2",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x09",
+          "score": 3
+        },
+        {
+          "lan": "e6b3",
+          "san": "Bb3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "e6c4",
+          "san": "Bc4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "e6c8",
+          "san": "Bc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6d5",
+          "san": "Bd5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e6d7",
+          "san": "Bd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6f5",
+          "san": "Bf5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "e6f7",
+          "san": "Bf7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6g4",
+          "san": "Bg4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6g8",
+          "san": "Bg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6h3",
+          "san": "Bh3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "e8d7",
+          "san": "Kd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e8f7",
+          "san": "Kf7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6f5",
+          "san": "f5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h8g8",
+          "san": "Rg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "c6d4",
+      "tied": 1,
+      "source": "chain",
+      "chainMs": 1014,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 18,
+      "fen": "r2qkb1r/ppp1p1pp/4bp2/8/3n1B2/3Q1N2/PP2PPPP/R3KB1R w KQkq - 0 10",
+      "circuit": {
+        "name": "Aggressor",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "1"
+      },
+      "candidates": [
+        {
+          "lan": "a1b1",
+          "san": "Rb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a1c1",
+          "san": "Rc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a1d1",
+          "san": "Rd1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a3",
+          "san": "a3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "a2a4",
+          "san": "a4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b3",
+          "san": "b3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "b2b4",
+          "san": "b4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d3a3",
+          "san": "Qa3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d3a6",
+          "san": "Qa6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "d3b1",
+          "san": "Qb1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d3b3",
+          "san": "Qb3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "d3b5",
+          "san": "Qb5+",
+          "features": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x0c",
+          "score": 7
+        },
+        {
+          "lan": "d3c2",
+          "san": "Qc2",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "d3c3",
+          "san": "Qc3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d3c4",
+          "san": "Qc4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "d3d1",
+          "san": "Qd1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d3d2",
+          "san": "Qd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "d3d4",
+          "san": "Qxd4",
+          "features": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x21",
+          "score": 12
+        },
+        {
+          "lan": "d3e3",
+          "san": "Qe3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d3e4",
+          "san": "Qe4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "d3f5",
+          "san": "Qf5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "d3g6",
+          "san": "Qg6+",
+          "features": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x0c",
+          "score": 7
+        },
+        {
+          "lan": "d3h7",
+          "san": "Qxh7",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x09",
+          "score": 6
+        },
+        {
+          "lan": "e1c1",
+          "san": "O-O-O",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "input": "0x40",
+          "score": 5
+        },
+        {
+          "lan": "e1d1",
+          "san": "Kd1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e1d2",
+          "san": "Kd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "e2e3",
+          "san": "e3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "e2e4",
+          "san": "e4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f3d2",
+          "san": "Nd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3d4",
+          "san": "Nxd4",
+          "features": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x23",
+          "score": 17
+        },
+        {
+          "lan": "f3e5",
+          "san": "Ne5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f3g1",
+          "san": "Ng1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f3g5",
+          "san": "Ng5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "f3h4",
+          "san": "Nh4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f4c1",
+          "san": "Bc1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f4c7",
+          "san": "Bxc7",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x09",
+          "score": 6
+        },
+        {
+          "lan": "f4d2",
+          "san": "Bd2",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f4d6",
+          "san": "Bd6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f4e3",
+          "san": "Be3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 6
+        },
+        {
+          "lan": "f4e5",
+          "san": "Be5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 2
+        },
+        {
+          "lan": "f4g3",
+          "san": "Bg3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "f4g5",
+          "san": "Bg5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "f4h6",
+          "san": "Bh6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "g2g3",
+          "san": "g3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "g2g4",
+          "san": "g4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "h1g1",
+          "san": "Rg1",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h3",
+          "san": "h3",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        },
+        {
+          "lan": "h2h4",
+          "san": "h4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 4
+        }
+      ],
+      "chosen": "f3d4",
+      "tied": 1,
+      "source": "chain",
+      "chainMs": 946,
+      "localMatchesChain": true
+    },
+    {
+      "ply": 19,
+      "fen": "r2qkb1r/ppp1p1pp/4bp2/8/3N1B2/3Q4/PP2PPPP/R3KB1R b KQkq - 0 10",
+      "circuit": {
+        "name": "Guardian",
+        "circuits": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+        "id": "2"
+      },
+      "candidates": [
+        {
+          "lan": "a7a5",
+          "san": "a5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a7a6",
+          "san": "a6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8b8",
+          "san": "Rb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "a8c8",
+          "san": "Rc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "b7b5",
+          "san": "b5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "b7b6",
+          "san": "b6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "c7c5",
+          "san": "c5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "c7c6",
+          "san": "c6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d8b8",
+          "san": "Qb8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8c8",
+          "san": "Qc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "d8d4",
+          "san": "Qxd4",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x29",
+          "score": 6
+        },
+        {
+          "lan": "d8d5",
+          "san": "Qd5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "d8d6",
+          "san": "Qd6",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "d8d7",
+          "san": "Qd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6a2",
+          "san": "Bxa2",
+          "features": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x09",
+          "score": 3
+        },
+        {
+          "lan": "e6b3",
+          "san": "Bb3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "e6c4",
+          "san": "Bc4",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "e6c8",
+          "san": "Bc8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6d5",
+          "san": "Bd5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "e6d7",
+          "san": "Bd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6f5",
+          "san": "Bf5",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x28",
+          "score": 3
+        },
+        {
+          "lan": "e6f7",
+          "san": "Bf7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6g4",
+          "san": "Bg4",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6g8",
+          "san": "Bg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e6h3",
+          "san": "Bh3",
+          "features": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x08",
+          "score": 0
+        },
+        {
+          "lan": "e8d7",
+          "san": "Kd7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "e8f7",
+          "san": "Kf7",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "f6f5",
+          "san": "f5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "input": "0x20",
+          "score": 15
+        },
+        {
+          "lan": "g7g5",
+          "san": "g5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "g7g6",
+          "san": "g6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h5",
+          "san": "h5",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h7h6",
+          "san": "h6",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        },
+        {
+          "lan": "h8g8",
+          "san": "Rg8",
+          "features": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "input": "0x00",
+          "score": 12
+        }
+      ],
+      "chosen": "c7c5",
+      "tied": 5,
+      "source": "chain",
+      "chainMs": 1407,
+      "localMatchesChain": true
+    }
+  ]
+}

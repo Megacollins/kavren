@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kavren Publish</title>
+<style>
+  :root { --bg:#0f1113; --panel:#171a1d; --line:#2a2f35; --text:#e8eaed; --dim:#9aa3ad; --ok:#5fd38d; --bad:#ff6b6b; --acc:#e8b04a; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:22px; margin:0 0 4px; letter-spacing:.02em }
+  .sub { color:var(--dim); margin:0 0 24px }
+  .banner { border:1px solid var(--acc); color:var(--acc); padding:10px 12px; border-radius:8px; margin-bottom:16px }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 12px }
+  table { width:100%; border-collapse:collapse }
+  td { padding:6px 0; border-bottom:1px solid var(--line); vertical-align:top }
+  td:last-child { text-align:right; font-variant-numeric:tabular-nums }
+  tr:last-child td { border-bottom:0 }
+  button { background:var(--acc); color:#111; border:0; border-radius:8px; padding:10px 16px; font-weight:600; font-size:15px; cursor:pointer }
+  button:disabled { opacity:.4; cursor:not-allowed }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line) }
+  ol { margin:0; padding-left:20px }
+  li { padding:6px 0; color:var(--dim) }
+  li.active { color:var(--text) } li.done { color:var(--ok) } li.fail { color:var(--bad) }
+  li small { display:block; word-break:break-all }
+  a { color:var(--acc) }
+  .ok { color:var(--ok) } .bad { color:var(--bad) }
+  code { font-family:ui-monospace, Consolas, monospace; font-size:13px; word-break:break-all }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kavren · publish to X Layer</h1>
+  <p class="sub">Creates the Kavren processor and tapes out the PoC chess circuits. You approve every transaction in your wallet; nothing is signed here.</p>
+  <div id="banner"></div>
+
+  <section>
+    <h2>1 · Wallet</h2>
+    <div class="row"><button id="connect">Connect wallet</button><span id="who" class="sub" style="margin:0"></span></div>
+  </section>
+
+  <section>
+    <h2>2 · Preflight (read live)</h2>
+    <table id="pre"><tr><td colspan="2" class="sub">Connect first.</td></tr></table>
+  </section>
+
+  <section>
+    <h2>3 · Transactions</h2>
+    <ol id="steps"></ol>
+    <div class="row" style="margin-top:12px"><button id="go" disabled>Start</button><button id="reset" class="ghost">Forget saved progress</button></div>
+  </section>
+
+  <section id="result" hidden>
+    <h2>Result</h2>
+    <div id="resultBody"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
+let P, provider, me;
+const store = {
+  get: () => { try { return JSON.parse(localStorage.getItem('kavren-publish-' + (P?.rehearsal ? 'fork' : 'main')) || '{}'); } catch { return {}; } },
+  set: (v) => { try { localStorage.setItem('kavren-publish-' + (P?.rehearsal ? 'fork' : 'main'), JSON.stringify(v)); } catch {} },
+};
+
+// ---- tiny ABI helpers (only what this page needs) ----
+const pad = (h) => h.replace(/^0x/, '').padStart(64, '0');
+const addr = (a) => pad(a.toLowerCase());
+const num = (n) => pad(BigInt(n).toString(16));
+const word = (hex, i) => BigInt('0x' + hex.slice(2 + 64 * i, 2 + 64 * (i + 1)));
+const fmt = (v, d) => { const s = BigInt(v).toString().padStart(d + 1, '0'); const r = (s.slice(0, -d) + '.' + s.slice(-d)).replace(/\.?0+$/, ''); return r || '0'; };
+
+async function rpc(method, params) {
+  const r = await fetch('/rpc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.result;
+}
+const call = (to, data) => rpc('eth_call', [{ to, data }, 'latest']);
+async function receipt(hash) {
+  for (let i = 0; i < 120; i++) {
+    const r = await rpc('eth_getTransactionReceipt', [hash]);
+    if (r) return r;
+    await new Promise((s) => setTimeout(s, 1500));
+  }
+  throw new Error('no receipt after 3 minutes: ' + hash);
+}
+
+// ---- providers ----
+function rehearsalProvider() {
+  // Fork rehearsal only: forwards to the local server, which forwards to anvil (auto-impersonate).
+  const acct = localStorage.getItem('kavren-fork-acct') || '0x' + [...crypto.getRandomValues(new Uint8Array(20))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  localStorage.setItem('kavren-fork-acct', acct);
+  return { request: ({ method, params }) => {
+    if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [acct];
+    if (method === 'eth_chainId') return '0xc4';
+    if (method.startsWith('wallet_')) return null;
+    return rpc(method, params);
+  } };
+}
+
+async function connect() {
+  P = await (await fetch('/plan.json')).json();
+  if (P.rehearsal) {
+    $('banner').innerHTML = '<div class="banner">REHEARSAL on a local fork. A test account signs; nothing reaches X Layer.</div>';
+    provider = rehearsalProvider();
+  } else {
+    provider = window.ethereum;
+    if (window.okxwallet) provider = window.okxwallet;
+    if (!provider) { $('who').textContent = 'No browser wallet found. Open this page in a browser with OKX Wallet or MetaMask.'; return; }
+  }
+  [me] = await provider.request({ method: 'eth_requestAccounts' });
+  if (!P.rehearsal) {
+    try { await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0xc4' }] }); }
+    catch (e) {
+      if (e.code === 4902) await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: '0xc4', chainName: 'X Layer', nativeCurrency: { name: 'OKB', symbol: 'OKB', decimals: 18 }, rpcUrls: ['https://rpc.xlayer.tech'], blockExplorerUrls: [EXPLORER] }] });
+      else throw e;
+    }
+    const cid = await provider.request({ method: 'eth_chainId' });
+    if (cid !== '0xc4') { $('who').textContent = 'Switch your wallet to X Layer (chain 196) and reconnect.'; return; }
+  }
+  $('who').innerHTML = `<code>${me}</code>`;
+  await preflight();
+}
+
+let enough = false;
+async function preflight() {
+  const s = store.get();
+  const bem = BigInt(await call(P.bem, P.sel.balanceOf + addr(me)));
+  const okb = BigInt(await rpc('eth_getBalance', [me, 'latest']));
+  const gas = BigInt(await rpc('eth_gasPrice', []));
+  const tapeoutFee = 1300000000000000n * BigInt(P.calls.tapeouts.length);
+  const bemNeed = s.circuits ? (s.minted ? 0n : BigInt(P.mintProtocolFee)) : BigInt(P.deployFee) + BigInt(P.mintProtocolFee);
+  const okbNeed = tapeoutFee + 4_000_000n * gas * 2n;
+  enough = bem >= bemNeed && okb >= okbNeed;
+  $('pre').innerHTML = `
+    <tr><td>BEM in wallet</td><td class="${bem >= bemNeed ? 'ok' : 'bad'}">${fmt(bem, 8)} (need ${fmt(bemNeed, 8)})</td></tr>
+    <tr><td>OKB in wallet</td><td class="${okb >= okbNeed ? 'ok' : 'bad'}">${fmt(okb, 18)} (need ≈ ${fmt(okbNeed, 18)})</td></tr>
+    <tr><td>Processor</td><td>${P.terms.NAME} / ${P.terms.SYMBOL}, supply ${Number(P.terms.SUPPLY).toLocaleString()}, mint price ${P.terms.MINT_PRICE}</td></tr>
+    <tr><td>Circuits</td><td>${P.calls.tapeouts.map((t) => `${t.name} (${t.gates} NAND)`).join(', ')}</td></tr>
+    <tr><td>Fees</td><td>create 0.1 BEM · mint 0.01 BEM · tapeout 0.0013 OKB each · gas ${gas} wei</td></tr>`;
+  renderSteps();
+  $('go').disabled = !enough;
+  $('go').textContent = enough ? (stepList().some((x) => x.done) ? 'Continue' : 'Start') : 'Not enough funds';
+}
+
+function stepList() {
+  const s = store.get();
+  return [
+    { k: 'approveFactory', t: 'Approve 0.1 BEM for the TapeOut factory', done: !!s.approveFactory || !!s.circuits },
+    { k: 'createCPU', t: 'Create the Kavren processor', done: !!s.circuits },
+    { k: 'approveMint', t: 'Approve 0.01 BEM for minting', done: !!s.approveMint || !!s.minted },
+    { k: 'mint', t: `Mint ${P.nand} NAND transistors`, done: !!s.minted },
+    ...P.calls.tapeouts.map((t, i) => ({ k: 'tapeout' + i, t: `Tape out ${t.name} (0.0013 OKB)`, done: !!(s.tapeouts && s.tapeouts[i]) })),
+  ];
+}
+function renderSteps(active, err) {
+  const s = store.get();
+  $('steps').innerHTML = stepList().map((st) => {
+    const tx = s.txs?.[st.k];
+    const cls = st.done ? 'done' : st.k === active ? (err ? 'fail' : 'active') : '';
+    const extra = tx ? `<small>${P.rehearsal ? tx : `<a href="${EXPLORER}/tx/${tx}" target="_blank" rel="noopener">${tx}</a>`}</small>` : '';
+    const e = st.k === active && err ? `<small>${err}</small>` : '';
+    return `<li class="${cls}">${st.done ? '✓ ' : ''}${st.t}${extra}${e}</li>`;
+  }).join('');
+}
+
+async function send(k, tx) {
+  renderSteps(k);
+  const hash = await provider.request({ method: 'eth_sendTransaction', params: [{ from: me, ...tx }] });
+  const s = store.get(); s.txs = { ...(s.txs || {}), [k]: hash }; store.set(s); renderSteps(k);
+  const r = await receipt(hash);
+  if (r.status !== '0x1') throw new Error('reverted: ' + hash);
+  return r;
+}
+
+async function run() {
+  $('go').disabled = true;
+  let current;
+  try {
+    let s = store.get();
+    if (!s.circuits) {
+      current = 'approveFactory';
+      const allowance = BigInt(await call(P.bem, P.sel.allowance + addr(me) + addr(P.factory)));
+      if (allowance < BigInt(P.deployFee)) await send('approveFactory', { to: P.bem, data: P.calls.approveFactory });
+      s = store.get(); s.approveFactory = true; store.set(s);
+
+      current = 'createCPU';
+      const r = await send('createCPU', { to: P.factory, data: P.calls.createCPU });
+      const log = r.logs.find((l) => l.topics[0] === P.topics.CPUCreated);
+      s = store.get();
+      s.circuits = '0x' + log.topics[1].slice(26);
+      s.transistors = '0x' + log.topics[2].slice(26);
+      s.createdBlock = parseInt(r.blockNumber, 16);
+      store.set(s);
+    }
+    s = store.get();
+    if (!s.minted) {
+      const bal = BigInt(await call(s.transistors, P.nandBalanceOf + addr(me) + num(0)));
+      if (bal < BigInt(P.nand)) {
+        current = 'approveMint';
+        const price = BigInt(await call(s.transistors, P.sel.mintPrice));
+        const fee = BigInt(await call(s.transistors, P.sel.protocolFee));
+        const need = BigInt(P.nand) * price + fee;
+        const allowance = BigInt(await call(P.bem, P.sel.allowance + addr(me) + addr(s.transistors)));
+        if (allowance < need) await send('approveMint', { to: P.bem, data: P.sel.approve + addr(s.transistors) + num(need) });
+        s = store.get(); s.approveMint = true; store.set(s);
+        current = 'mint';
+        await send('mint', { to: s.transistors, data: P.calls.mint });
+      }
+      s = store.get(); s.minted = true; store.set(s);
+    }
+    const fee = BigInt(await call(s.circuits, P.sel.TAPEOUT_FEE));
+    for (let i = 0; i < P.calls.tapeouts.length; i++) {
+      s = store.get();
+      if (s.tapeouts && s.tapeouts[i]) continue;
+      current = 'tapeout' + i;
+      const t = P.calls.tapeouts[i];
+      const r = await send(current, { to: s.circuits, data: t.data, value: '0x' + fee.toString(16) });
+      const log = r.logs.find((l) => l.topics[0] === P.topics.TapedOut);
+      const id = BigInt(log.topics[1]);
+      const back = await call(s.circuits, P.sel.netlist + num(id));
+      const len = Number(word(back, 1));
+      const bytes = '0x' + back.slice(2 + 128, 2 + 128 + 2 * len);
+      s = store.get();
+      s.tapeouts = s.tapeouts || [];
+      s.tapeouts[i] = { name: t.name, id: id.toString(), gates: t.gates, netlistMatches: bytes.toLowerCase() === t.netlist.toLowerCase() };
+      store.set(s);
+    }
+    renderSteps();
+    await finish();
+  } catch (e) {
+    renderSteps(current, (e && (e.shortMessage || e.message)) || String(e));
+    $('go').disabled = false;
+    $('go').textContent = 'Retry from here';
+  }
+}
+
+async function finish() {
+  const s = store.get();
+  const isCPU = BigInt(await call(P.factory, P.sel.isCPU + addr(s.circuits))) === 1n;
+  const record = { chainId: 196, rehearsal: P.rehearsal, deployer: me, finishedAt: new Date().toISOString(), processor: { circuits: s.circuits, transistors: s.transistors, createdBlock: s.createdBlock, registered: isCPU }, txs: s.txs, circuits: s.tapeouts };
+  await fetch('/record', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(record) });
+  const link = (a) => P.rehearsal ? `<code>${a}</code>` : `<a href="${EXPLORER}/address/${a}" target="_blank" rel="noopener"><code>${a}</code></a>`;
+  $('result').hidden = false;
+  $('resultBody').innerHTML = `<table>
+    <tr><td>Processor (circuits)</td><td>${link(s.circuits)}</td></tr>
+    <tr><td>Transistors</td><td>${link(s.transistors)}</td></tr>
+    <tr><td>Registered with factory</td><td class="${isCPU ? 'ok' : 'bad'}">${isCPU}</td></tr>
+    ${s.tapeouts.map((t) => `<tr><td>${t.name} #${t.id}</td><td class="${t.netlistMatches ? 'ok' : 'bad'}">${t.gates} NAND · netlist ${t.netlistMatches ? 'matches' : 'MISMATCH'}</td></tr>`).join('')}
+  </table><p class="sub">Saved to ${P.rehearsal ? 'out/rehearsal-browser.json' : 'out/mainnet.json'}.</p>`;
+  $('go').textContent = 'Done';
+}
+
+$('connect').onclick = () => connect().catch((e) => { $('who').textContent = e.message || String(e); });
+$('go').onclick = run;
+$('reset').onclick = () => { if (confirm('Forget saved progress on this device? (On-chain results stay.)')) { store.set({}); renderSteps(); } };
+</script>
+</body>
+</html>

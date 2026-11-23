@@ -1,0 +1,82 @@
+{
+  "rpc": "http://127.0.0.1:8561",
+  "forkedAtBlock": "76681455",
+  "steps": [
+    {
+      "label": "approve BEM -> factory",
+      "gasUsed": "46393",
+      "bemSpent": "0",
+      "okbSpentExGas": "0",
+      "status": "success"
+    },
+    {
+      "label": "createCPU",
+      "gasUsed": "753819",
+      "bemSpent": "0.1",
+      "okbSpentExGas": "0",
+      "status": "success"
+    },
+    {
+      "label": "approve BEM -> transistors",
+      "gasUsed": "46393",
+      "bemSpent": "0",
+      "okbSpentExGas": "0",
+      "status": "success"
+    },
+    {
+      "label": "mint 491 NAND",
+      "gasUsed": "171411",
+      "bemSpent": "0.01",
+      "okbSpentExGas": "0",
+      "status": "success"
+    },
+    {
+      "label": "tapeout Aggressor (239 NAND)",
+      "gasUsed": "917561",
+      "bemSpent": "0",
+      "okbSpentExGas": "0.0013",
+      "status": "success"
+    },
+    {
+      "label": "tapeout Guardian (252 NAND)",
+      "gasUsed": "915414",
+      "bemSpent": "0",
+      "okbSpentExGas": "0.0013",
+      "status": "success"
+    }
+  ],
+  "factoryFees": {
+    "deployFeeBEM": "0.1",
+    "protocolFeeBEM": "0.01",
+    "sealed": false
+  },
+  "processor": {
+    "circuits": "0xb2A4c175f3e30Aab59A23BCA94d71A493f2742DC",
+    "transistors": "0xC7b44af06a2aA794E897A7d0188591aBaB28E191"
+  },
+  "fees": {
+    "mintPriceBEM": "0",
+    "mintProtocolFeeBEM": "0.01",
+    "tapeoutFeeOKB": "0.0013"
+  },
+  "circuits": [
+    {
+      "name": "Aggressor",
+      "id": "1",
+      "gates": 239,
+      "nIn": 8,
+      "nOut": 6,
+      "bytes": 1673,
+      "evalGas": "597714"
+    },
+    {
+      "name": "Guardian",
+      "id": "2",
+      "gates": 252,
+      "nIn": 8,
+      "nOut": 6,
+      "bytes": 1764,
+      "evalGas": "627456"
+    }
+  ]
+}
