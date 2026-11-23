@@ -96,13 +96,24 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
     <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <p className="eyebrow">{snap.rated ? 'Rated match' : 'Private room'} · {snap.code}</p>
+          <p className="eyebrow">{snap.tournament ? `Tournament #${snap.tournament.tournamentId}` : snap.rated ? 'Rated match' : 'Private room'} · {snap.code}</p>
           <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{GAME_NAME[snap.game]}</h1>
         </div>
         {conn === 'offline' && <p role="status" className="rounded-full border border-ember/50 bg-ember/10 px-3 py-1 text-sm">Reconnecting… your seat is held.</p>}
       </div>
 
-      {snap.status === 'lobby' && (
+      {snap.status === 'lobby' && snap.tournament && (
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
+            <p className="font-semibold">Tournament match · round {snap.tournament.round}</p>
+            <p className="mt-2 text-sm text-bone-2">The game starts as soon as both players are here. A player who has not arrived within 10 minutes forfeits.</p>
+            <Link href={`/tournaments/${snap.tournament.tournamentId}`} className="mt-4 inline-block text-sm text-brass">Back to the bracket</Link>
+          </div>
+          <Seats snap={snap} live={live} />
+        </div>
+      )}
+
+      {snap.status === 'lobby' && !snap.tournament && (
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
             <p className="font-semibold">Invite friends</p>
@@ -183,7 +194,11 @@ function Result({ snap, mySeat, userId }: { snap: Snapshot; mySeat: number; user
       </p>
       <p className="mt-1 text-sm text-bone-2">{r.reason}{delta !== undefined ? ` · rating ${delta >= 0 ? '+' : ''}${delta}` : ''}</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link href={`/online?game=${snap.game}`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Play again</Link>
+        {snap.tournament ? (
+          <Link href={`/tournaments/${snap.tournament.tournamentId}`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Back to the bracket</Link>
+        ) : (
+          <Link href={`/online?game=${snap.game}`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Play again</Link>
+        )}
         <Link href="/profile" className="rounded-full border border-line-strong px-4 py-2 text-sm">Your history</Link>
       </div>
     </div>

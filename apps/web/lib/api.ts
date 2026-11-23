@@ -35,6 +35,10 @@ export async function api<T>(path: string, init: RequestInit & { token?: string 
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...(rest.headers ?? {}) },
   });
   const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(body.error ?? `request failed (${r.status})`), { status: r.status });
+  if (!r.ok) {
+    // A stored session the server no longer knows (e.g. after a reset): tell the app to drop it.
+    if (r.status === 401 && token && typeof window !== 'undefined') window.dispatchEvent(new Event('kavren:session-invalid'));
+    throw Object.assign(new Error(r.status === 401 && token ? 'Your session expired. Pick a name to continue.' : body.error ?? `request failed (${r.status})`), { status: r.status });
+  }
   return body as T;
 }

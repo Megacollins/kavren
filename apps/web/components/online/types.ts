@@ -16,4 +16,5 @@ export interface Snapshot {
   seedHash: string;
   seed: string | null;
   result: { winners: number[]; reason: string; ratingDelta?: Record<string, number> | null } | null;
+  tournament: { tournamentId: number; round: number; index: number } | null;
 }

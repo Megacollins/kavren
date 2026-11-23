@@ -41,6 +41,13 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setSession(loadSession());
     setReady(true);
+    const invalid = () => {
+      saveSession(null);
+      setSession(null);
+      setAsking(true);
+    };
+    window.addEventListener('kavren:session-invalid', invalid);
+    return () => window.removeEventListener('kavren:session-invalid', invalid);
   }, []);
 
   const signIn = useCallback(async (name: string) => {

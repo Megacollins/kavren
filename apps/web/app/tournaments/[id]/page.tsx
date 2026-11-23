@@ -132,7 +132,7 @@ export default function TournamentPage({ params }: { params: Promise<{ id: strin
             {t.bracket.map((round, r) => (
               <div key={r} className="min-w-[14rem] flex-1">
                 <p className="mb-3 text-xs font-semibold text-muted">{r === t.bracket!.length - 1 ? 'Final' : r === t.bracket!.length - 2 ? 'Semi-finals' : `Round ${r + 1}`}</p>
-                <ul className="flex h-full flex-col justify-around gap-3">
+                <ul className="flex flex-col justify-around gap-3">
                   {round.map((m) => (
                     <li key={m.index} className="rounded-xl border border-line bg-raised p-3 text-sm">
                       {[m.a, m.b].map((side, k) => (

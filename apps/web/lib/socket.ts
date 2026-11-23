@@ -12,6 +12,9 @@ export function getSocket(token: string): Socket {
   socket?.disconnect();
   forToken = token;
   socket = io(SERVER, { auth: { token }, transports: ['websocket'], reconnectionDelayMax: 4000 });
+  socket.on('connect_error', (e) => {
+    if (e.message === 'not signed in') window.dispatchEvent(new Event('kavren:session-invalid'));
+  });
   return socket;
 }
 
