@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ButtonLink } from '@/components/brand';
+import { ChessGame } from '@/components/play/chess-game';
+import { CheckersGame } from '@/components/play/checkers-game';
+import { LudoGame } from '@/components/play/ludo-game';
 import { PLAY, type PlayId } from '../games';
 
 export function generateStaticParams() {
@@ -16,6 +19,9 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
   const { game } = await params;
   const g = PLAY[game as PlayId];
   if (!g) notFound();
+  if (game === 'chess') return <ChessGame />;
+  if (game === 'checkers') return <CheckersGame />;
+  if (game === 'ludo') return <LudoGame />;
   return (
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <p className="eyebrow">Play</p>
