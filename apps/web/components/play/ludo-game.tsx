@@ -9,8 +9,8 @@ import { newSeed, xLayerClient } from '@/lib/chain';
 
 const roster = PERSONALITIES.filter((p) => p.game === 'ludo');
 const S = 6; // svg units per cell (15 x 15 cells, viewBox 90)
-const HEX: Record<Colour, string> = { red: '#c8452f', green: '#2b7a5c', yellow: '#d4a24c', blue: '#3b6bb0' };
-const NAME: Record<Colour, string> = { red: 'Red', green: 'Green', yellow: 'Yellow', blue: 'Blue' };
+export const HEX: Record<Colour, string> = { red: '#c8452f', green: '#2b7a5c', yellow: '#d4a24c', blue: '#3b6bb0' };
+export const NAME: Record<Colour, string> = { red: 'Red', green: 'Green', yellow: 'Yellow', blue: 'Blue' };
 
 // The 52 main-track cells (row, col), starting at Red's start square and running clockwise.
 const PATH: [number, number][] = [
@@ -50,7 +50,7 @@ function tokenXY(colour: Colour, progress: number, i: number): [number, number] 
   return [c * S + S / 2, r * S + S / 2];
 }
 
-function Board({ s, movable, onToken }: { s: LudoState; movable: number[]; onToken: (t: number) => void }) {
+export function Board({ s, movable, onToken }: { s: LudoState; movable: number[]; onToken: (t: number) => void }) {
   const c = 7.5 * S;
   // Offset tokens that share a cell.
   const seen = new Map<string, number>();
@@ -132,7 +132,7 @@ function star(x: number, y: number) {
   return `M${pts.join('L')}Z`;
 }
 
-function Die({ value }: { value: number | null }) {
+export function Die({ value }: { value: number | null }) {
   const pips: Record<number, [number, number][]> = {
     1: [[50, 50]], 2: [[30, 30], [70, 70]], 3: [[30, 30], [50, 50], [70, 70]],
     4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]],
@@ -230,6 +230,7 @@ export function LudoGame() {
   return (
     <GameLayout
       title="Ludo"
+      online="ludo"
       board={<Board s={s} movable={humanTurn ? movable : []} onToken={(t) => setS((cur) => ludo.apply(cur, { t: 'move', token: t }))} />}
       side={
         <>

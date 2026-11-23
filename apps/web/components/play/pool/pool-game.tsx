@@ -19,7 +19,7 @@ const roster = PERSONALITIES.filter((p) => p.game === 'pool');
 const R = BALL_R;
 
 /** First thing the cue ball would touch along `aim`: a ball (ghost position) or a cushion. */
-function traceGuide(s: PoolState, aim: [number, number]): Guide | null {
+export function traceGuide(s: PoolState, aim: [number, number]): Guide | null {
   const cue = s.balls.find((b) => b.n === 0);
   if (!cue || !cue.on) return null;
   let best = Infinity;
@@ -50,7 +50,7 @@ function traceGuide(s: PoolState, aim: [number, number]): Guide | null {
   return { from: [cue.x, cue.y], to: [cue.x + aim[0] * best, cue.y + aim[1] * best], hit };
 }
 
-function SpinPicker({ side, vert, onChange }: { side: number; vert: number; onChange: (s: number, v: number) => void }) {
+export function SpinPicker({ side, vert, onChange }: { side: number; vert: number; onChange: (s: number, v: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const set = (e: React.PointerEvent) => {
     const r = ref.current!.getBoundingClientRect();
@@ -98,7 +98,7 @@ function SpinPicker({ side, vert, onChange }: { side: number; vert: number; onCh
   );
 }
 
-function GroupChip({ g }: { g: 'solids' | 'stripes' | null }) {
+export function GroupChip({ g }: { g: 'solids' | 'stripes' | null }) {
   if (!g) return <span className="text-muted">open</span>;
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -285,6 +285,7 @@ export function PoolGame() {
   return (
     <GameLayout
       title="8-Ball Pool"
+      online="pool"
       wide
       board={board}
       side={

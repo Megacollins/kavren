@@ -139,6 +139,7 @@ export function ChessGame() {
   return (
     <GameLayout
       title="Chess"
+      online="chess"
       board={board}
       side={
         <>

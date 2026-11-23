@@ -129,6 +129,7 @@ export function CheckersGame() {
   return (
     <GameLayout
       title="Checkers"
+      online="checkers"
       board={board}
       side={
         <>

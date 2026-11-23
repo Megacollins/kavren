@@ -1,0 +1,156 @@
+'use client';
+
+// Interactive boards shared by local and online play. They render a state and report moves;
+// they never decide whose turn it is or apply anything themselves.
+
+import { useMemo, useState } from 'react';
+import { chess, chessBoard, checkersMoves, encodeCheckersMove, sqName, isKing, checkersOwner, type ChessState, type CheckersState } from '@kavren/engine';
+import { Piece } from '../chess-pieces';
+
+const FILES = 'abcdefgh';
+const NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+export function ChessBoardInteractive({ state, canMove, onMove, flip = false }: { state: ChessState; canMove: boolean; onMove: (uci: string) => void; flip?: boolean }) {
+  const [sel, setSel] = useState<string | null>(null);
+  const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
+  const g = chessBoard(state);
+  const legal = useMemo(() => (canMove ? chess.legalActions(state) : []), [state, canMove]);
+  const last = state.moves[state.moves.length - 1];
+  const targets = new Set(sel ? legal.filter((m) => m.startsWith(sel)).map((m) => m.slice(2, 4)) : []);
+  const rows = g.board();
+  const order = [...Array(8).keys()];
+  const rs = flip ? [...order].reverse() : order;
+  const fs = flip ? [...order].reverse() : order;
+
+  function play(uci: string) {
+    setSel(null);
+    setPromo(null);
+    onMove(uci);
+  }
+  function click(sq: string) {
+    if (!canMove) return;
+    if (sel) {
+      const options = legal.filter((m) => m.startsWith(sel + sq));
+      if (options.length === 1) return play(options[0]);
+      if (options.length > 1) return setPromo({ from: sel, to: sq });
+    }
+    const piece = g.get(sq as never);
+    setSel(piece && piece.color === g.turn() ? sq : null);
+  }
+
+  return (
+    <div className="relative">
+      <div className="grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-[10px] ring-1 ring-black/40" role="grid" aria-label="Chess board">
+        {rs.map((r) =>
+          fs.map((f) => {
+            const p = rows[r][f];
+            const sq = FILES[f] + (8 - r);
+            const dark = (r + f) % 2 === 1;
+            const isSel = sel === sq;
+            const isLast = last && (last.slice(0, 2) === sq || last.slice(2, 4) === sq);
+            const isTarget = targets.has(sq);
+            const edgeRank = flip ? f === 7 : f === 0;
+            const edgeFile = flip ? r === 0 : r === 7;
+            return (
+              <button
+                key={sq}
+                type="button"
+                onClick={() => click(sq)}
+                aria-label={`${sq}${p ? `, ${p.color === 'w' ? 'white' : 'black'} ${NAMES[p.type]}` : ''}${isTarget ? ', legal move' : ''}`}
+                className="relative outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass"
+                style={{ background: dark ? 'var(--color-square-dark)' : 'var(--color-square-light)' }}
+              >
+                {(isLast || isSel) && <span className="absolute inset-0" style={{ background: isSel ? 'rgb(212 162 76 / .55)' : 'rgb(212 162 76 / .35)' }} />}
+                {edgeRank && <span className="absolute left-[3px] top-[1px] font-mono text-[9px] leading-none opacity-70" style={{ color: dark ? 'var(--color-square-light)' : 'var(--color-square-dark)' }}>{8 - r}</span>}
+                {edgeFile && <span className="absolute bottom-[1px] right-[3px] font-mono text-[9px] leading-none opacity-70" style={{ color: dark ? 'var(--color-square-light)' : 'var(--color-square-dark)' }}>{FILES[f]}</span>}
+                {p && <span className="absolute inset-[3%]"><Piece code={p.color === 'w' ? p.type.toUpperCase() : p.type} /></span>}
+                {isTarget && (
+                  <span
+                    className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    style={p ? { width: '86%', height: '86%', border: '4px solid rgb(11 13 12 / .35)' } : { width: '28%', height: '28%', background: 'rgb(11 13 12 / .35)' }}
+                  />
+                )}
+              </button>
+            );
+          }),
+        )}
+      </div>
+      {promo && (
+        <div className="absolute inset-0 grid place-items-center bg-ink/70" role="dialog" aria-label="Choose promotion">
+          <div className="flex gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-3">
+            {['q', 'r', 'b', 'n'].map((k) => (
+              <button key={k} type="button" aria-label={NAMES[k]} onClick={() => play(promo.from + promo.to + k)} className="h-16 w-16 rounded-lg bg-raised p-1 hover:bg-line">
+                <Piece code={g.turn() === 'w' ? k.toUpperCase() : k} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const CHECKERS_SIDE = ['Red', 'White'];
+
+export function Man({ seat, king }: { seat: number; king: boolean }) {
+  const top = seat === 0 ? '#c8452f' : '#ece7dc';
+  const rim = seat === 0 ? '#8e2c1d' : '#b9b2a3';
+  const ring = seat === 0 ? '#e0715d' : '#c9c3b6';
+  return (
+    <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
+      <circle cx="50" cy="55" r="40" fill={rim} />
+      <circle cx="50" cy="49" r="40" fill={top} />
+      <circle cx="50" cy="49" r="27" fill="none" stroke={ring} strokeWidth="3" />
+      {king && <path d="M30 58 L34 38 L43 49 L50 34 L57 49 L66 38 L70 58 Z" fill={seat === 0 ? '#f2d08a' : '#d4a24c'} stroke="#0b0d0c" strokeOpacity=".35" strokeWidth="2" strokeLinejoin="round" />}
+    </svg>
+  );
+}
+
+export function CheckersBoardInteractive({ state, canMove, onMove, lastPath = [], flip = false }: { state: CheckersState; canMove: boolean; onMove: (action: string, path: number[]) => void; lastPath?: number[]; flip?: boolean }) {
+  const [sel, setSel] = useState<number | null>(null);
+  const moves = useMemo(() => (canMove ? checkersMoves(state) : []), [state, canMove]);
+  const mustCapture = moves.some((m) => m.captures.length > 0);
+  const targets = new Set(sel !== null ? moves.filter((m) => m.path[0] === sel).map((m) => m.path[m.path.length - 1]) : []);
+  const movable = new Set(moves.map((m) => m.path[0]));
+  const cells = [...Array(64).keys()];
+
+  function click(i: number) {
+    if (!canMove) return;
+    if (sel !== null) {
+      const m = moves.find((x) => x.path[0] === sel && x.path[x.path.length - 1] === i);
+      if (m) {
+        setSel(null);
+        return onMove(encodeCheckersMove(m), m.path);
+      }
+    }
+    setSel(movable.has(i) ? i : null);
+  }
+
+  return (
+    <div className="grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-[10px] ring-1 ring-black/40" role="grid" aria-label="Checkers board">
+      {(flip ? [...cells].reverse() : cells).map((i) => {
+        const cell = state.board[i];
+        const r = Math.floor(i / 8), c = i % 8;
+        const dark = (r + c) % 2 === 1;
+        const seat = checkersOwner(cell);
+        const isTarget = targets.has(i);
+        return (
+          <button
+            key={i}
+            type="button"
+            disabled={!dark}
+            onClick={() => click(i)}
+            aria-label={`${sqName(i)}${seat !== null ? `, ${CHECKERS_SIDE[seat]} ${isKing(cell) ? 'king' : 'man'}` : ''}${isTarget ? ', legal destination' : ''}`}
+            className="relative outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass disabled:cursor-default"
+            style={{ background: dark ? 'var(--color-square-dark)' : 'var(--color-square-light)' }}
+          >
+            {(lastPath.includes(i) || sel === i) && <span className="absolute inset-0" style={{ background: sel === i ? 'rgb(212 162 76 / .5)' : 'rgb(212 162 76 / .25)' }} />}
+            {movable.has(i) && sel === null && mustCapture && <span className="absolute inset-[6%] rounded-full ring-2 ring-brass/80" />}
+            {seat !== null && <span className="absolute inset-[9%]"><Man seat={seat} king={isKing(cell)} /></span>}
+            {isTarget && <span className="pointer-events-none absolute left-1/2 top-1/2 h-[26%] w-[26%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass/80" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

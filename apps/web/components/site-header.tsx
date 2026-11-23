@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Wordmark, ButtonLink } from './brand';
+import { AccountChip } from './account';
 
 const NAV = [
   { href: '/#games', label: 'Games' },
@@ -10,6 +11,7 @@ const NAV = [
   { href: '/#circuits', label: 'Circuit Opponents' },
   { href: '/#tournaments', label: 'Tournaments' },
   { href: '/#how', label: 'How It Works' },
+  { href: '/leaderboard', label: 'Leaderboard' },
 ];
 
 export function SiteHeader() {
@@ -57,6 +59,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <AccountChip />
           <ButtonLink href="/play" className="hidden sm:inline-flex">Play Now</ButtonLink>
           <button
             ref={button}

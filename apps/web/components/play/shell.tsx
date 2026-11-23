@@ -46,11 +46,14 @@ export function StatusLine({ children, tone = 'neutral' }: { children: React.Rea
   );
 }
 
-export function GameLayout({ title, board, side, wide = false }: { title: string; board: React.ReactNode; side: React.ReactNode; wide?: boolean }) {
+export function GameLayout({ title, board, side, wide = false, online }: { title: string; board: React.ReactNode; side: React.ReactNode; wide?: boolean; online?: string }) {
   return (
     <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
       <p className="eyebrow">Play</p>
-      <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{title}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{title}</h1>
+        {online && <a href={`/online?game=${online}`} className="rounded-full border border-line-strong px-4 py-2 text-sm hover:border-bone-2">Play online →</a>}
+      </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className={wide ? "w-full min-w-0" : "mx-auto w-full min-w-0 max-w-[min(100%,calc(100dvh-9rem))]"}>{board}</div>
         <aside className="space-y-4">{side}</aside>

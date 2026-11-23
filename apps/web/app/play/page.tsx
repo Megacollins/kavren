@@ -9,7 +9,8 @@ export default function PlayHub() {
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
       <p className="eyebrow">Play</p>
       <h1 className="display mt-3 text-[2.6rem] sm:text-[3.4rem]">Choose a game</h1>
-      <p className="mt-4 max-w-xl text-bone-2">Play a friend on this device or a circuit opponent. Online matchmaking and private rooms are next.</p>
+      <p className="mt-4 max-w-xl text-bone-2">Play a friend on this device or a circuit opponent. Or play people online: quick match or a private room.</p>
+      <a href="/online" className="mt-5 inline-flex rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brass-bright">Play online</a>
       <ul className="mt-10 grid gap-4 sm:grid-cols-2">
         {(Object.keys(PLAY) as (keyof typeof PLAY)[]).map((id) => (
           <li key={id}>
