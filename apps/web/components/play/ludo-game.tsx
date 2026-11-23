@@ -5,7 +5,7 @@ import { ludo, die, movableTokens, ludoAbsolute, LUDO_SAFE, HOME, type LudoState
 import { PERSONALITIES, ludoCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
 import { GameLayout, OpponentPicker, SmallButton, StatusLine, type Opponent } from './shell';
-import { newSeed } from '@/lib/chain';
+import { newSeed, xLayerClient } from '@/lib/chain';
 
 const roster = PERSONALITIES.filter((p) => p.game === 'ludo');
 const S = 6; // svg units per cell (15 x 15 cells, viewBox 90)
@@ -198,7 +198,7 @@ export function LudoGame() {
     }
     setThinking(true);
     const t = setTimeout(() => {
-      decide(personality!, ludoCandidates(s), s.seed, s.rolls).then((d) => {
+      decide(personality!, ludoCandidates(s), s.seed, s.rolls, xLayerClient()).then((d) => {
         if (gen.current !== my) return;
         setDecision(d);
         setThinking(false);

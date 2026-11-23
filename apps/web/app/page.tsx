@@ -185,24 +185,33 @@ export default function Home() {
           </div>
           <ul className="grid gap-3" aria-label="Opponent personalities">
             {PERSONALITIES.map((p) => {
-              const onchain = PUBLISHED_CIRCUITS.find((c) => c.name.startsWith(p.name));
+              const onchain = PUBLISHED_CIRCUITS.filter((c) => c.name === p.name);
               return (
-                <li key={p.name} className="flex items-start justify-between gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
-                  <div>
-                    <p className="font-semibold">{p.name}</p>
-                    <p className="mt-1 text-sm text-bone-2">{p.line}</p>
+                <li key={p.name} className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="font-semibold">{p.name}</p>
+                      <p className="mt-1 text-sm text-bone-2">{p.line}</p>
+                    </div>
+                    {!onchain.length && (
+                      <span className="shrink-0 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] text-muted">in the workshop</span>
+                    )}
                   </div>
-                  {onchain ? (
-                    <a
-                      href={`${EXPLORER}/tx/${onchain.tx}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="shrink-0 rounded-full border border-felt-light/60 bg-felt-deep px-2.5 py-1 font-mono text-[10px] text-win hover:border-win"
-                    >
-                      chess · #{onchain.id.toString()} ↗
-                    </a>
-                  ) : (
-                    <span className="shrink-0 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] text-muted">in the workshop</span>
+                  {onchain.length > 0 && (
+                    <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={`${p.name} circuits on X Layer`}>
+                      {onchain.map((c) => (
+                        <li key={c.id.toString()}>
+                          <a
+                            href={`${EXPLORER}/tx/${c.tx}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block rounded-full border border-felt-light/60 bg-felt-deep px-2.5 py-1 font-mono text-[10px] text-win hover:border-win"
+                          >
+                            {c.game} · #{c.id.toString()} ↗
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </li>
               );

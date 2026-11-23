@@ -6,7 +6,7 @@ import { pool, poolShoot, poolTargets, canPlace, encodePool, groupOf, HEAD_STRIN
 import { PERSONALITIES, poolCandidates, withAimError, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from '../decision-card';
 import { GameLayout, OpponentPicker, SmallButton, StatusLine, type Opponent } from '../shell';
-import { newSeed } from '@/lib/chain';
+import { newSeed, xLayerClient } from '@/lib/chain';
 import { BALL } from '@/components/game-art';
 import type { Guide, Playback } from './scene';
 
@@ -186,7 +186,7 @@ export function PoolGame() {
     const my = gen.current;
     setThinking(true);
     const t = setTimeout(() => {
-      decide(personality!, poolCandidates(s), seed, s.shots).then((d) => {
+      decide(personality!, poolCandidates(s), seed, s.shots, xLayerClient(), 12000).then((d) => {
         if (gen.current !== my) return;
         setDecision(d);
         setThinking(false);

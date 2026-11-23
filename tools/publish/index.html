@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kavren Circuits</title>
+<style>
+  :root { --bg:#0f1113; --panel:#171a1d; --line:#2a2f35; --text:#e8eaed; --dim:#9aa3ad; --ok:#5fd38d; --bad:#ff6b6b; --acc:#e8b04a; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:22px; margin:0 0 4px } .sub { color:var(--dim); margin:0 0 24px }
+  .banner { border:1px solid var(--acc); color:var(--acc); padding:10px 12px; border-radius:8px; margin-bottom:16px }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 12px }
+  table { width:100%; border-collapse:collapse } td { padding:6px 0; border-bottom:1px solid var(--line); vertical-align:top }
+  td:last-child { text-align:right; font-variant-numeric:tabular-nums } tr:last-child td { border-bottom:0 }
+  button { background:var(--acc); color:#111; border:0; border-radius:8px; padding:10px 16px; font-weight:600; font-size:15px; cursor:pointer }
+  button:disabled { opacity:.4; cursor:not-allowed }
+  ol { margin:0; padding-left:20px } li { padding:6px 0; color:var(--dim) } li.done { color:var(--ok) } li.fail { color:var(--bad) } li.active { color:var(--text) }
+  li small { display:block; word-break:break-all } a { color:var(--acc) } .ok { color:var(--ok) } .bad { color:var(--bad) }
+  code { font-family:ui-monospace, Consolas, monospace; font-size:13px; word-break:break-all }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kavren · publish circuit opponents</h1>
+  <p class="sub">Tapes out the checkers, Ludo and pool personalities on your Kavren processor. You approve every transaction in your wallet.</p>
+  <div id="banner"></div>
+  <section><h2>1 · Wallet</h2><button id="connect">Connect wallet</button> <span id="who" class="sub"></span></section>
+  <section><h2>2 · Preflight (read live)</h2><table id="pre"><tr><td class="sub">Connect first.</td></tr></table></section>
+  <section><h2>3 · Transactions</h2><ol id="steps"></ol><p style="margin-top:12px"><button id="go" disabled>Start</button></p></section>
+  <section id="result" hidden><h2>Result</h2><div id="resultBody"></div></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
+let P, provider, me;
+const done = {}; // key -> { id, tx }
+const txs = {};
+const pad = (h) => h.replace(/^0x/, '').padStart(64, '0');
+const addr = (a) => pad(a.toLowerCase());
+const num = (n) => pad(BigInt(n).toString(16));
+const word = (hex, i) => BigInt('0x' + hex.slice(2 + 64 * i, 2 + 64 * (i + 1)));
+const fmt = (v, d) => { const s = BigInt(v).toString().padStart(d + 1, '0'); return (s.slice(0, -d) + '.' + s.slice(-d)).replace(/\.?0+$/, '') || '0'; };
+async function rpc(method, params) {
+  const r = await fetch('/rpc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
+}
+const call = (to, data) => rpc('eth_call', [{ to, data }, 'latest']);
+async function receipt(h) { for (let i = 0; i < 120; i++) { const r = await rpc('eth_getTransactionReceipt', [h]); if (r) return r; await new Promise((s) => setTimeout(s, 1500)); } throw new Error('no receipt: ' + h); }
+const decodeBytes = (hex) => '0x' + hex.slice(2 + 128, 2 + 128 + 2 * Number(word(hex, 1)));
+
+async function scanExisting() {
+  // Match already-published netlists so a resumed run never tapes out a duplicate.
+  const next = Number(BigInt(await call(P.processor.circuits, P.sel.nextId)));
+  const byNetlist = new Map(P.todo.map((t) => [t.netlist.toLowerCase(), t.key]));
+  for (let id = 1; id <= next; id++) {
+    const nl = decodeBytes(await call(P.processor.circuits, P.sel.netlist + num(id))).toLowerCase();
+    const key = byNetlist.get(nl);
+    if (key && !done[key]) done[key] = { id: String(id), tx: txs[key] || null };
+  }
+}
+
+function render(active, err) {
+  const steps = [{ k: 'approve', t: 'Approve 0.01 BEM for minting', d: !!txs.approve || mintedEnough },
+    { k: 'mint', t: `Mint ${P.nand} NAND transistors`, d: mintedEnough },
+    ...P.todo.map((t) => ({ k: t.key, t: `Tape out ${t.game} · ${t.name} (${t.gates} gates, 0.0013 OKB)`, d: !!done[t.key] }))];
+  $('steps').innerHTML = steps.map((s) => {
+    const tx = txs[s.k]; const id = done[s.k]?.id;
+    const extra = (id ? `<small>circuit #${id}</small>` : '') + (tx ? `<small>${P.rehearsal ? tx : `<a href="${EXPLORER}/tx/${tx}" target="_blank" rel="noopener">${tx}</a>`}</small>` : '');
+    const cls = s.d ? 'done' : s.k === active ? (err ? 'fail' : 'active') : '';
+    return `<li class="${cls}">${s.d ? '✓ ' : ''}${s.t}${extra}${s.k === active && err ? `<small>${err}</small>` : ''}</li>`;
+  }).join('');
+}
+
+let mintedEnough = false;
+async function connect() {
+  P = await (await fetch('/plan.json')).json();
+  if (P.rehearsal) {
+    $('banner').innerHTML = `<div class="banner">REHEARSAL on a local fork, signing as ${P.rehearsalAs}. Nothing reaches X Layer.</div>`;
+    me = P.rehearsalAs;
+    provider = { request: ({ method, params }) => method === 'eth_requestAccounts' ? [me] : rpc(method, params) };
+  } else {
+    provider = window.okxwallet || window.ethereum;
+    if (!provider) { $('who').textContent = 'No browser wallet found.'; return; }
+    [me] = await provider.request({ method: 'eth_requestAccounts' });
+    try { await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0xc4' }] }); } catch (e) { $('who').textContent = 'Switch your wallet to X Layer and reconnect.'; return; }
+  }
+  $('who').innerHTML = `<code>${me}</code>`;
+  await preflight();
+}
+
+let ok = false;
+async function preflight() {
+  const bem = BigInt(await call(P.bem, P.sel.balanceOf + addr(me)));
+  const okb = BigInt(await rpc('eth_getBalance', [me, 'latest']));
+  const gas = BigInt(await rpc('eth_gasPrice', []));
+  const nandBal = BigInt(await call(P.processor.transistors, P.nandBalanceOf + addr(me) + num(0)));
+  await scanExisting();
+  const left = P.todo.filter((t) => !done[t.key]);
+  const nandNeed = BigInt(left.reduce((s, t) => s + t.gates, 0));
+  mintedEnough = nandBal >= nandNeed;
+  const price = BigInt(await call(P.processor.transistors, P.sel.mintPrice));
+  const fee = BigInt(await call(P.processor.transistors, P.sel.protocolFee));
+  const bemNeed = mintedEnough ? 0n : (nandNeed - nandBal) * price + fee;
+  const tfee = BigInt(await call(P.processor.circuits, P.sel.TAPEOUT_FEE));
+  const okbNeed = BigInt(left.length) * tfee + BigInt(left.length * 950000 + 300000) * gas * 13n / 10n;
+  ok = bem >= bemNeed && okb >= okbNeed;
+  $('pre').innerHTML = `
+    <tr><td>Processor</td><td><code>${P.processor.circuits}</code></td></tr>
+    <tr><td>Circuits to publish</td><td>${left.length} of ${P.todo.length} (${nandNeed} NAND)</td></tr>
+    <tr><td>BEM</td><td class="${bem >= bemNeed ? 'ok' : 'bad'}">${fmt(bem, 8)} (need ${fmt(bemNeed, 8)})</td></tr>
+    <tr><td>OKB</td><td class="${okb >= okbNeed ? 'ok' : 'bad'}">${fmt(okb, 18)} (need ≈ ${fmt(okbNeed, 18)})</td></tr>
+    <tr><td>Gas price</td><td>${gas} wei</td></tr>`;
+  render();
+  $('go').disabled = !ok || left.length === 0;
+  $('go').textContent = left.length === 0 ? 'All published' : ok ? 'Start' : 'Not enough funds';
+  if (left.length === 0) await finish();
+}
+
+async function send(k, tx) {
+  render(k);
+  const h = await provider.request({ method: 'eth_sendTransaction', params: [{ from: me, ...tx }] });
+  txs[k] = h; render(k);
+  const r = await receipt(h);
+  if (r.status !== '0x1') throw new Error('reverted: ' + h);
+  return r;
+}
+
+let running = false;
+async function run() {
+  if (running) return; // never two publish loops at once
+  running = true;
+  $('go').disabled = true;
+  let cur;
+  try {
+    await scanExisting();
+    const left = P.todo.filter((t) => !done[t.key]);
+    const need = BigInt(left.reduce((s, t) => s + t.gates, 0));
+    const bal = BigInt(await call(P.processor.transistors, P.nandBalanceOf + addr(me) + num(0)));
+    if (bal < need) {
+      const price = BigInt(await call(P.processor.transistors, P.sel.mintPrice));
+      const fee = BigInt(await call(P.processor.transistors, P.sel.protocolFee));
+      const cost = (need - bal) * price + fee;
+      cur = 'approve';
+      const allowance = BigInt(await call(P.bem, P.sel.allowance + addr(me) + addr(P.processor.transistors)));
+      if (allowance < cost) await send('approve', { to: P.bem, data: P.approveSel + addr(P.processor.transistors) + num(cost) });
+      cur = 'mint';
+      // Mint exactly what is missing.
+      const amt = need - bal;
+      const data = P.calls.mint.slice(0, 10) + num(0) + num(amt);
+      await send('mint', { to: P.processor.transistors, data });
+    }
+    mintedEnough = true;
+    const tfee = BigInt(await call(P.processor.circuits, P.sel.TAPEOUT_FEE));
+    for (const t of P.todo) {
+      if (done[t.key]) continue;
+      cur = t.key;
+      const r = await send(t.key, { to: P.processor.circuits, data: t.data, value: '0x' + tfee.toString(16) });
+      const log = r.logs.find((l) => l.topics[0] === P.tapedOut);
+      const id = BigInt(log.topics[1]);
+      const back = decodeBytes(await call(P.processor.circuits, P.sel.netlist + num(id)));
+      if (back.toLowerCase() !== t.netlist.toLowerCase()) throw new Error(`netlist mismatch on #${id}`);
+      done[t.key] = { id: id.toString(), tx: r.transactionHash };
+      render();
+    }
+    await finish();
+  } catch (e) {
+    render(cur, (e && (e.shortMessage || e.message)) || String(e));
+    $('go').disabled = false; $('go').textContent = 'Retry from here';
+  } finally {
+    running = false;
+  }
+}
+
+async function finish() {
+  const rows = P.todo.map((t) => ({ key: t.key, game: t.game, name: t.name, gates: t.gates, id: done[t.key]?.id ?? null, tx: done[t.key]?.tx ?? txs[t.key] ?? null }));
+  await fetch('/record', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chainId: 196, rehearsal: P.rehearsal, owner: me, processor: P.processor.circuits, finishedAt: new Date().toISOString(), mintTx: txs.mint ?? null, circuits: rows }) });
+  $('result').hidden = false;
+  $('resultBody').innerHTML = `<table>${rows.map((r) => `<tr><td>${r.game} · ${r.name}</td><td>${r.id ? '#' + r.id : '—'}</td></tr>`).join('')}</table><p class="sub">Saved to poc/out/${P.rehearsal ? 'publish-2-rehearsal.json' : 'publish-2-mainnet.json'}.</p>`;
+  $('go').textContent = 'Done';
+}
+
+$('connect').onclick = () => connect().catch((e) => { $('who').textContent = e.message || String(e); });
+$('go').onclick = run;
+</script>
+</body>
+</html>

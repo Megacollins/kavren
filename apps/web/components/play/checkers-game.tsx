@@ -5,7 +5,7 @@ import { checkers, checkersMoves, encodeCheckersMove, sqName, isKing, checkersOw
 import { PERSONALITIES, checkersCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
 import { GameLayout, OpponentPicker, SmallButton, StatusLine, type Opponent } from './shell';
-import { newSeed } from '@/lib/chain';
+import { newSeed, xLayerClient } from '@/lib/chain';
 
 const roster = PERSONALITIES.filter((p) => p.game === 'checkers');
 const SIDE = ['Red', 'White'];
@@ -57,7 +57,7 @@ export function CheckersGame() {
     const my = gen.current;
     setThinking(true);
     const t = setTimeout(() => {
-      decide(personality, checkersCandidates(s), seed, s.history.length).then((d) => {
+      decide(personality, checkersCandidates(s), seed, s.history.length, xLayerClient()).then((d) => {
         if (gen.current !== my) return;
         setDecision(d);
         const m = checkersMoves(s).find((x) => encodeCheckersMove(x) === d.action)!;

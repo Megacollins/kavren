@@ -174,31 +174,37 @@ export const PERSONALITIES: Personality[] = [
     key: 'checkers-aggressor', name: 'Aggressor', game: 'checkers',
     blurb: 'Hunts captures and kings, accepts trades.',
     scorer: { features: CHECKERS_V1, weights: [6, 6, 5, -3, -1, 3, 2, 0] },
+    onchain: { circuits: KAVREN, id: 3n, tx: '0x768724f87804b54b6de57e853b4315763bc6d87b9d868db151a5029d97162757' },
   },
   {
     key: 'checkers-guardian', name: 'Guardian', game: 'checkers',
     blurb: 'Keeps its back row and never offers a free capture.',
     scorer: { features: CHECKERS_V1, weights: [5, 5, 4, -12, -5, 1, 1, 3] },
+    onchain: { circuits: KAVREN, id: 4n, tx: '0x35ef8e128a2c0ff6ded0bc23755684f99fcf52a223288a7cbd383ea2d442f582' },
   },
   {
     key: 'checkers-balanced', name: 'Balanced', game: 'checkers',
     blurb: 'Even-handed: takes what is offered, avoids what is not.',
     scorer: { features: CHECKERS_V1, weights: [6, 5, 5, -7, -3, 2, 1, 1] },
+    onchain: { circuits: KAVREN, id: 5n, tx: '0x0a2cebe27c5a3ce55c01383a6472f301c0f26b2805b4a410bb76483fe8f6ff1d' },
   },
   {
     key: 'ludo-aggressor', name: 'Aggressor', game: 'ludo',
     blurb: 'Chases and captures whenever it can.',
     scorer: { features: LUDO_V1, weights: [4, 12, 2, 6, 3, -2, 3, 1] },
+    onchain: { circuits: KAVREN, id: 6n, tx: '0xf6bbb093bb54dc0916e41fb200db5cd609aacc8f00c6873ee17628ad95d3f118' },
   },
   {
     key: 'ludo-guardian', name: 'Guardian', game: 'ludo',
     blurb: 'Parks on safe squares and runs from danger.',
     scorer: { features: LUDO_V1, weights: [3, 6, 6, 8, 5, -9, 7, 0] },
+    onchain: { circuits: KAVREN, id: 7n, tx: '0x6abe0a76f15541bc40769e1e8093553ac84537aff1abfbdc17e5d994d4da5e77' },
   },
   {
     key: 'ludo-balanced', name: 'Balanced', game: 'ludo',
     blurb: 'Steady progress with an eye on safety.',
     scorer: { features: LUDO_V1, weights: [5, 9, 4, 7, 4, -5, 5, 1] },
+    onchain: { circuits: KAVREN, id: 8n, tx: '0xfa94338a7c7f3c2a0a2ff2f20392afb58b4698815072b822b8b72d101d16eac4' },
   },
 ];
 
@@ -304,15 +310,18 @@ PERSONALITIES.push(
     key: 'pool-aggressor', name: 'Aggressor', game: 'pool',
     blurb: 'Goes for pots, hits firmly, rarely plays safe.',
     scorer: { features: POOL_V1, weights: [8, 3, 2, 2, 3, 15, 0, -6] },
+    onchain: { circuits: KAVREN, id: 9n, tx: '0xee69e3e2dd61ecc6d06509aef0e996a0c36fa41a27ebcf4910bee4e484c07395' },
   },
   {
     key: 'pool-guardian', name: 'Guardian', game: 'pool',
     blurb: 'Takes only the clean pots and plays safe otherwise.',
     scorer: { features: POOL_V1, weights: [10, 6, 3, 3, -2, 15, -3, 2] },
+    onchain: { circuits: KAVREN, id: 10n, tx: '0xc93310c9a8612dcbeebc0a061e985118adf3fde40b11b35afa04d5ca47fe0aec' },
   },
   {
     key: 'pool-balanced', name: 'Balanced', game: 'pool',
     blurb: 'Pots what is on, with sensible pace.',
     scorer: { features: POOL_V1, weights: [9, 4, 3, 2, 0, 15, -1, -2] },
+    onchain: { circuits: KAVREN, id: 11n, tx: '0xa48bb58d1bd7acdf49c1cfe1dc4180f64dbabd6ba8a43ab17986b01562054381' },
   },
 );

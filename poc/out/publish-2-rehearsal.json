@@ -1,0 +1,82 @@
+{
+  "chainId": 196,
+  "rehearsal": true,
+  "owner": "0x7d6c05edac00af30054659ad65e10481be3f4997",
+  "processor": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+  "finishedAt": "2026-11-23T19:00:39.175Z",
+  "mintTx": "0x4e40e719decf3aaf30d7ad02258ed45591a64175f4760bd78b3030e53e3fdafa",
+  "circuits": [
+    {
+      "key": "checkers-aggressor",
+      "game": "checkers",
+      "name": "Aggressor",
+      "gates": 185,
+      "id": "3",
+      "tx": "0xfc2ffa62086a44d88cca42db34792b7b8451f3a3f42a685025cded6374130f75"
+    },
+    {
+      "key": "checkers-guardian",
+      "game": "checkers",
+      "name": "Guardian",
+      "gates": 242,
+      "id": "4",
+      "tx": "0x1ba813b23378701632934071bc4b91f11553f0aeaa641494c3b19dd03df77f77"
+    },
+    {
+      "key": "checkers-balanced",
+      "game": "checkers",
+      "name": "Balanced",
+      "gates": 239,
+      "id": "5",
+      "tx": "0x7e6e979980eebca2c79ef59d93c8af16910b26e3d1d47fff0f51041cbd81d8e9"
+    },
+    {
+      "key": "ludo-aggressor",
+      "game": "ludo",
+      "name": "Aggressor",
+      "gates": 221,
+      "id": "6",
+      "tx": "0x13508c0200b498e354c293189e136a82705ff00865e98b533837d871b9fab85e"
+    },
+    {
+      "key": "ludo-guardian",
+      "game": "ludo",
+      "name": "Guardian",
+      "gates": 218,
+      "id": "7",
+      "tx": "0x9dfd172e45b71126591efea6d416c989b24f456ac3644428748e1c24c97514ca"
+    },
+    {
+      "key": "ludo-balanced",
+      "game": "ludo",
+      "name": "Balanced",
+      "gates": 247,
+      "id": "8",
+      "tx": "0x1960ca2e29650049a6bb1d5ed8e126db5abac51bb6959c807a113f0ca0032d26"
+    },
+    {
+      "key": "pool-aggressor",
+      "game": "pool",
+      "name": "Aggressor",
+      "gates": 183,
+      "id": "9",
+      "tx": "0x09dbeef83fd15ddf9bc4bf7c455a54de124eaa40ded8dae289ef9b50b5defefe"
+    },
+    {
+      "key": "pool-guardian",
+      "game": "pool",
+      "name": "Guardian",
+      "gates": 289,
+      "id": "10",
+      "tx": "0x70e5401b55a520bb241e56156235a29feab93b539ed1c1baf7ac882d9f17ee67"
+    },
+    {
+      "key": "pool-balanced",
+      "game": "pool",
+      "name": "Balanced",
+      "gates": 207,
+      "id": "11",
+      "tx": "0x3c4881f1099308da16aad1cae6a822983d18bca58c5377e14f0d7159fe55f3cb"
+    }
+  ]
+}

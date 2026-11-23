@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chess, checkers, ludo, type LudoState } from '@kavren/engine';
-import { chessCandidates, checkersCandidates, ludoCandidates, PERSONALITIES, decide, circuitFor, compileScorer, bytesToHex } from '../src/index.ts';
+import { PUBLISHED_CIRCUITS, chessCandidates, checkersCandidates, ludoCandidates, PERSONALITIES, decide, circuitFor, compileScorer, bytesToHex } from '../src/index.ts';
 
 test('on-chain chess personalities compile to exactly the bytes taped out (#1 239 gates, #2 252)', () => {
   const agg = PERSONALITIES.find((p) => p.key === 'chess-aggressor')!;
@@ -51,5 +51,14 @@ test('decisions are deterministic', async () => {
   const a = await decide(p, ludoCandidates(s), 'seed', 4);
   const b = await decide(p, ludoCandidates(s), 'seed', 4);
   assert.deepEqual([a.action, a.scores], [b.action, b.scores]);
-  assert.equal(a.source, 'local-unpublished');
+  assert.equal(a.source, 'local-fallback', 'published circuit, no chain client given');
+});
+
+test('every personality is published, and still compiles to exactly the gates taped out', () => {
+  for (const p of PERSONALITIES) {
+    assert.ok(p.onchain, `${p.key} has an on-chain circuit`);
+    const rec = PUBLISHED_CIRCUITS.find((c) => c.id === p.onchain!.id)!;
+    assert.equal(rec.game, p.game);
+    assert.equal(circuitFor(p).c.gates, rec.gates, `${p.key}: weights changed after tape-out; publish a new circuit instead`);
+  }
 });
