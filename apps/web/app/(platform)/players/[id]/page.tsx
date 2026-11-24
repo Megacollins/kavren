@@ -26,7 +26,7 @@ export default function PlayerPage({ params }: { params: Promise<{ id: string }>
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="sr-only">No such player</h1>
         <div className="rounded-[var(--radius-card)] border border-line bg-surface">
-          <EmptyState title="No such player" action={<LinkButton href="/leaderboard" variant="primary">See the leaderboard</LinkButton>}>
+          <EmptyState title="No such player" action={<LinkButton href="/home" variant="primary">Go to the lobby</LinkButton>}>
             This profile does not exist, or the link is incomplete.
           </EmptyState>
         </div>

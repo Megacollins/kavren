@@ -200,7 +200,6 @@ export function AccountChip() {
           <Link role="menuitem" href="/home" className={item} onClick={() => setOpen(false)}>Lobby</Link>
           <Link role="menuitem" href="/profile" className={item} onClick={() => setOpen(false)}>Profile and history</Link>
           <Link role="menuitem" href="/online" className={item} onClick={() => setOpen(false)}>Play online</Link>
-          <Link role="menuitem" href="/leaderboard" className={item} onClick={() => setOpen(false)}>Leaderboard</Link>
           <div className="my-1 border-t border-line" />
           <button
             role="menuitem"

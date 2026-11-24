@@ -85,10 +85,10 @@ export default function Lobby() {
           <ul aria-label="Your ratings" className="flex flex-wrap gap-2">
             {me.ratings.map((r) => (
               <li key={r.game}>
-                <Link href={`/leaderboard?game=${r.game}`} className="flex items-baseline gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-sm hover:border-line-strong">
+                <span className="flex items-baseline gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-sm">
                   <span className="text-bone-2">{GAME_NAME[r.game]}</span>
                   <span className="font-mono text-bone">{r.rating}</span>
-                </Link>
+                </span>
               </li>
             ))}
           </ul>
@@ -140,7 +140,7 @@ export default function Lobby() {
           </div>
         </section>
 
-        {/* Tournaments and leaderboard */}
+        {/* Tournaments */}
         <section aria-labelledby="compete-h">
           <h2 id="compete-h" className="display text-xl">Compete</h2>
           <div className="mt-3"><LiveCompetition /></div>

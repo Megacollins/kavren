@@ -18,7 +18,7 @@ export function Ratings({ rows, empty }: { rows: RatingRow[] | undefined; empty:
       <ul className="mt-3 divide-y divide-line">
         {rows?.map((r) => (
           <li key={r.game} className="flex items-baseline justify-between gap-3 py-2.5">
-            <Link href={`/leaderboard?game=${r.game}`} className="hover:text-brass">{GAME_NAME[r.game]}</Link>
+            <span>{GAME_NAME[r.game]}</span>
             <span className="font-mono text-sm"><span className="text-bone">{r.rating}</span> <span className="text-muted">· {r.wins}W {r.losses}L {r.draws}D</span></span>
           </li>
         ))}

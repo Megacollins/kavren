@@ -12,7 +12,6 @@ const NAV = [
   { href: '/play', label: 'Games', short: 'Games', match: ['/play'] },
   { href: '/online', label: 'Online', short: 'Online', match: ['/online', '/room'] },
   { href: '/tournaments', label: 'Tournaments', short: 'Compete', match: ['/tournaments'] },
-  { href: '/leaderboard', label: 'Leaderboard', short: 'Ranks', match: ['/leaderboard', '/players'] },
   { href: '/circuits', label: 'Circuits', short: 'Circuits', match: ['/circuits'] },
   { href: '/studio', label: 'Studio', short: 'Studio', match: ['/studio'] },
 ];

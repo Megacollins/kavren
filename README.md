@@ -17,7 +17,7 @@ See [HACKATHON.md](HACKATHON.md) for the submission write-up and every on-chain 
 | **Online play** | Guest accounts (a name, nothing else), rated quick match with Elo, private rooms by link or code, clocks, reconnects |
 | **Tournaments** | Single-elimination brackets on X Layer: gasless entry by wallet signature, bracket seed committed before entries and revealed at start, every result posted with a hash of the full match record |
 | **Circuit Studio and Gallery** | Tune a template's weights, test it against the original in the browser, review, and publish it to X Layer from your own wallet. The gallery lists every circuit with search, sort, specs and explorer links, and any circuit can be remixed |
-| **Profiles and replays** | Public player pages with ratings and match history, a per-game leaderboard, and a replay viewer that rebuilds any finished online match from its seed and moves |
+| **Profiles and replays** | Public player pages with ratings and match history, and a replay viewer that rebuilds any finished online match from its seed and moves |
 | **Verifiable** | Online matches commit to their random seed (sha256) at the start and reveal it at the end; every game replays from its move list with the open engines, in the browser at `/replay/<match id>` |
 
 ## How a circuit opponent decides

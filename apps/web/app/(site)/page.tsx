@@ -237,7 +237,7 @@ export default function Home() {
           <SectionHead eyebrow="Tournaments" title="Climb, compete, keep the record">
             Every game has its own rating, moved by rated quick matches. Tournaments are single-elimination brackets whose entries, results and champion are written to X Layer, so the record cannot be quietly changed afterwards.
           </SectionHead>
-          <LiveCompetition leaders={false} />
+          <LiveCompetition />
         </div>
       </section>
 
