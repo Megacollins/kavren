@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useCommunity, requestedOpponent } from '../community';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { pool, poolShoot, poolTargets, canPlace, encodePool, groupOf, HEAD_STRING_X, TABLE, BALL_R, type PoolState, type SimResult } from '@kavren/engine';
+import { pool, poolShoot, poolTargets, canPlace, encodePool, decodePool, groupOf, HEAD_STRING_X, TABLE, BALL_R, type PoolState, type SimResult } from '@kavren/engine';
 import { PERSONALITIES, poolCandidates, withAimError, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from '../decision-card';
 import { GameLayout, OpponentPicker, SmallButton, StatusLine, type Opponent } from '../shell';
@@ -49,6 +49,28 @@ export function traceGuide(s: PoolState, aim: [number, number]): Guide | null {
     hit = null;
   }
   return { from: [cue.x, cue.y], to: [cue.x + aim[0] * best, cue.y + aim[1] * best], hit };
+}
+
+const PLAYER_VIEW_POCKETS: Record<string, string> = {
+  'top-left': 'near-left corner',
+  'top-side': 'left side',
+  'top-right': 'far-left corner',
+  'bottom-left': 'near-right corner',
+  'bottom-side': 'right side',
+  'bottom-right': 'far-right corner',
+};
+const TOP_VIEW_POCKETS: Record<string, string> = {
+  'top-left': 'top-left corner',
+  'top-side': 'top side',
+  'top-right': 'top-right corner',
+  'bottom-left': 'bottom-left corner',
+  'bottom-side': 'bottom side',
+  'bottom-right': 'bottom-right corner',
+};
+/** Pocket names in the circuit's labels follow the top view; rename them for whichever camera is showing. */
+export function pocketLabel(label: string, view: 'player' | 'top') {
+  const map = view === 'player' ? PLAYER_VIEW_POCKETS : TOP_VIEW_POCKETS;
+  return label.replace(/(top|bottom)-(left|side|right)/, (m) => map[m] ?? m);
 }
 
 export function SpinPicker({ side, vert, onChange }: { side: number; vert: number; onChange: (s: number, v: number) => void }) {
@@ -123,6 +145,8 @@ export function PoolGame() {
   const [decision, setDecision] = useState<Decision | null>(null);
   const [thinking, setThinking] = useState(false);
   const [message, setMessage] = useState<string>('');
+  // The circuit's chosen shot, drawn on the table for a moment before it plays.
+  const [preview, setPreview] = useState<{ balls: PoolState['balls']; aim: [number, number]; guide: Guide | null } | null>(null);
   const gen = useRef(0);
 
   const community = useCommunity('pool');
@@ -153,6 +177,7 @@ export function PoolGame() {
     setPlaced(true);
     setDecision(null);
     setThinking(false);
+    setPreview(null);
     setMessage('Break: aim at the rack and shoot. You can move the cue ball behind the line first.');
   }, []);
   useEffect(reset, [reset]);
@@ -197,10 +222,21 @@ export function PoolGame() {
         if (gen.current !== my) return;
         setDecision(d);
         setThinking(false);
-        run(withAimError(d.action, seed, s.shots));
+        const text = withAimError(d.action, seed, s.shots);
+        const a = decodePool(text);
+        const len = Math.hypot(a.shot.dx, a.shot.dy) || 1;
+        const dir: [number, number] = [a.shot.dx / len, a.shot.dy / len];
+        const balls = a.place ? s.balls.map((b) => (b.n === 0 ? { ...b, x: a.place!.x, y: a.place!.y, on: true } : b)) : s.balls;
+        setPreview({ balls, aim: dir, guide: traceGuide({ ...s, balls }, dir) });
+        later = setTimeout(() => {
+          if (gen.current !== my) return;
+          setPreview(null);
+          run(text);
+        }, 1100);
       });
     }, 700);
-    return () => clearTimeout(t);
+    let later: ReturnType<typeof setTimeout> | undefined;
+    return () => { clearTimeout(t); if (later) clearTimeout(later); };
   }, [isCircuit, playback, s, seed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function onPointer(x: number, y: number, kind: 'move' | 'down') {
@@ -249,7 +285,7 @@ export function PoolGame() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const shown = pendingState && !playback ? pendingState : s;
+  const shown = preview ? { ...s, balls: preview.balls } : pendingState && !playback ? pendingState : s;
   const outcome = pool.outcome(s);
   const name = (seat: number) => (personality ? (seat === 0 ? 'You' : personality.name) : `Player ${seat + 1}`);
   let status: string;
@@ -265,26 +301,60 @@ export function PoolGame() {
   const remaining = (g: 'solids' | 'stripes' | null) => (g ? s.balls.filter((b) => b.on && groupOf(b.n) === g).length : null);
   const legal = poolTargets(s);
 
+  const seatChip = (seat: 0 | 1) => {
+    const active = !outcome.over && toAct === seat;
+    return (
+      <span className={`pointer-events-auto flex items-center gap-1.5 rounded-full px-3 py-1 backdrop-blur transition-colors ${active ? 'bg-ink/90 ring-2 ring-brass' : 'bg-ink/70 text-bone-2'}`}>
+        {active && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brass" />}
+        <span className={active ? 'font-semibold text-bone' : ''}>{name(seat)}</span> · <GroupChip g={s.groups[seat]} />
+        {remaining(s.groups[seat]) !== null && <span className="text-muted">({remaining(s.groups[seat])} left)</span>}
+        {active && <span className="sr-only">, to shoot</span>}
+      </span>
+    );
+  };
+
   const board = (
-    <div className="relative">
-      <div className="aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-ink ring-1 ring-line">
-        <PoolScene balls={shown.balls} playback={playback} aim={humanTurn ? aim : null} power={power} guide={guide} placing={placing} view={view} onPointer={onPointer} />
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between p-3 text-xs">
-        <span className="pointer-events-auto rounded-full bg-ink/75 px-3 py-1 backdrop-blur">
-          {name(0)} · <GroupChip g={s.groups[0]} /> {remaining(s.groups[0]) !== null && <span className="text-muted">({remaining(s.groups[0])} left)</span>}
-        </span>
-        <span className="pointer-events-auto rounded-full bg-ink/75 px-3 py-1 backdrop-blur">
-          {name(1)} · <GroupChip g={s.groups[1]} /> {remaining(s.groups[1]) !== null && <span className="text-muted">({remaining(s.groups[1])} left)</span>}
-        </span>
-      </div>
-      <div className="absolute bottom-3 right-3 flex gap-2">
-        <button type="button" onClick={() => setView((v) => (v === 'player' ? 'top' : 'player'))} className="rounded-full bg-ink/75 px-3 py-1.5 text-xs text-bone backdrop-blur hover:bg-ink">
+    // Width is capped by the viewport height so the whole table fits on a landscape phone.
+    <div className="mx-auto w-full max-w-[calc((100dvh-5rem)*1.6)]">
+      <div className="relative">
+        <div className="aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-ink ring-1 ring-line">
+          <PoolScene
+            balls={shown.balls}
+            playback={playback}
+            aim={preview ? preview.aim : humanTurn ? aim : null}
+            power={preview ? 0.5 : power}
+            guide={preview ? preview.guide : guide}
+            placing={placing}
+            view={view}
+            onPointer={onPointer}
+          />
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between gap-2 p-2 text-[11px] sm:p-3 sm:text-xs">
+          {seatChip(0)}
+          {seatChip(1)}
+        </div>
+        <button
+          type="button"
+          onClick={() => setView((v) => (v === 'player' ? 'top' : 'player'))}
+          className="absolute bottom-2 right-2 rounded-full bg-ink/75 px-3 py-1.5 text-xs text-bone backdrop-blur hover:bg-ink sm:bottom-3 sm:right-3"
+        >
           {view === 'player' ? 'Top view' : 'Player view'}
         </button>
+        {preview && personality && (
+          <p className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-ink/80 px-3 py-1.5 text-xs text-bone backdrop-blur sm:bottom-3 sm:left-3">
+            {personality.name}: {decision ? pocketLabel(decision.label, view) : 'lining up'}
+          </p>
+        )}
       </div>
       <p className="mt-2 text-xs text-muted">
-        {placing ? 'Click the table to place the cue ball.' : 'Point at the table to aim. Arrow keys fine-tune (Shift for bigger steps). Space shoots.'}
+        {placing ? (
+          'Tap or click the table to place the cue ball.'
+        ) : (
+          <>
+            <span className="pointer-coarse:hidden">Point at the table to aim. Arrow keys fine-tune (Shift for bigger steps). Space shoots.</span>
+            <span className="hidden pointer-coarse:inline">Drag on the table to aim, set power, then Shoot.</span>
+          </>
+        )}
       </p>
     </div>
   );
@@ -297,7 +367,6 @@ export function PoolGame() {
       board={board}
       side={
         <>
-          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={all} />
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
             <StatusLine tone={tone}>{status}</StatusLine>
             <p className="mt-1 min-h-[2.5em] text-xs text-bone-2" aria-live="polite">{outcome.over ? outcome.reason : message}</p>
@@ -314,10 +383,11 @@ export function PoolGame() {
                 <SmallButton onClick={() => nudge(0.25)} disabled={!humanTurn || placing}>Aim ▶</SmallButton>
                 <SmallButton primary onClick={shootNow} disabled={!humanTurn || placing}>Shoot</SmallButton>
               </div>
-              <SmallButton onClick={reset}>New game</SmallButton>
             </div>
           </div>
-          {personality && <DecisionCard p={personality} d={decision} thinking={thinking} />}
+          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={all} />
+          <SmallButton onClick={reset}>New game</SmallButton>
+          {personality && <DecisionCard p={personality} d={decision} thinking={thinking} relabel={(l) => pocketLabel(l, view)} wideLabels />}
         </>
       }
     />

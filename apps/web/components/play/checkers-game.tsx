@@ -6,7 +6,7 @@ import { checkers, checkersMoves, encodeCheckersMove, type CheckersState } from 
 import { CheckersBoardInteractive, CHECKERS_SIDE as SIDE } from './boards';
 import { PERSONALITIES, checkersCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
-import { GameLayout, OpponentPicker, SmallButton, StatusLine, type Opponent } from './shell';
+import { GameLayout, OpponentPicker, SmallButton, StatusLine, GameOverPanel, type Opponent } from './shell';
 import { newSeed, xLayerClient } from '@/lib/chain';
 
 const roster = PERSONALITIES.filter((p) => p.game === 'checkers');
@@ -69,7 +69,18 @@ export function CheckersGame() {
   } else if (thinking) [status, tone] = [`${personality!.name} is thinking`, 'neutral'];
   else status = opp.kind === 'friend' ? `${SIDE[toAct!]} to move` : 'Your move';
 
+  const result = !outcome.over
+    ? null
+    : !outcome.winners.length
+      ? { title: 'Draw', tone: 'neutral' as const }
+      : opp.kind === 'friend'
+        ? { title: `${SIDE[outcome.winners[0]]} wins`, tone: 'win' as const }
+        : outcome.winners[0] === 0
+          ? { title: 'You win', tone: 'win' as const }
+          : { title: `${personality!.name} wins`, tone: 'loss' as const };
+
   const board = (
+    <div className="relative">
     <CheckersBoardInteractive
       state={s}
       canMove={humanTurn}
@@ -79,6 +90,8 @@ export function CheckersGame() {
         setS((cur) => checkers.apply(cur, action));
       }}
     />
+    {result && <GameOverPanel title={result.title} tone={result.tone} reason={outcome.reason ?? ''} onNew={reset} online="checkers" />}
+    </div>
   );
 
   return (

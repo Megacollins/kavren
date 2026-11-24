@@ -3,7 +3,7 @@
 // Interactive boards shared by local and online play. They render a state and report moves;
 // they never decide whose turn it is or apply anything themselves.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { chess, chessBoard, checkersMoves, encodeCheckersMove, sqName, isKing, checkersOwner, type ChessState, type CheckersState } from '@kavren/engine';
 import { Piece } from '../chess-pieces';
 
@@ -23,6 +23,8 @@ export function ChessBoardInteractive({ state, canMove, onMove, flip = false }: 
   const last = state.moves[state.moves.length - 1];
   const targets = new Set(sel ? legal.filter((m) => m.startsWith(sel)).map((m) => m.slice(2, 4)) : []);
   const rows = g.board();
+  // The king of the side to move, when it stands in check.
+  const checked = g.inCheck() ? (() => { for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { const q = rows[r][f]; if (q && q.type === 'k' && q.color === g.turn()) return FILES[f] + (8 - r); } return null; })() : null;
   const order = [...Array(8).keys()];
   const rs = flip ? [...order].reverse() : order;
   const fs = flip ? [...order].reverse() : order;
@@ -54,6 +56,7 @@ export function ChessBoardInteractive({ state, canMove, onMove, flip = false }: 
             const isSel = sel === sq;
             const isLast = last && (last.slice(0, 2) === sq || last.slice(2, 4) === sq);
             const isTarget = targets.has(sq);
+            const isChecked = checked === sq;
             const edgeRank = flip ? f === 7 : f === 0;
             const edgeFile = flip ? r === 0 : r === 7;
             return (
@@ -61,11 +64,12 @@ export function ChessBoardInteractive({ state, canMove, onMove, flip = false }: 
                 key={sq}
                 type="button"
                 onClick={() => click(sq)}
-                aria-label={`${sq}${p ? `, ${p.color === 'w' ? 'white' : 'black'} ${NAMES[p.type]}` : ''}${isTarget ? ', legal move' : ''}`}
+                aria-label={`${sq}${p ? `, ${p.color === 'w' ? 'white' : 'black'} ${NAMES[p.type]}` : ''}${isChecked ? ', in check' : ''}${isTarget ? ', legal move' : ''}`}
                 className="relative outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass"
                 style={{ background: dark ? 'var(--color-square-dark)' : 'var(--color-square-light)' }}
               >
                 {(isLast || isSel) && <span className="absolute inset-0" style={{ background: isSel ? 'rgb(212 162 76 / .55)' : 'rgb(212 162 76 / .35)' }} />}
+                {isChecked && <span className="absolute inset-0" style={{ background: 'radial-gradient(circle, rgb(220 70 50 / .9) 0%, rgb(220 70 50 / .55) 45%, transparent 75%)' }} />}
                 {edgeRank && <span className="absolute left-[3px] top-[1px] font-mono text-[9px] leading-none opacity-70" style={{ color: dark ? 'var(--color-square-light)' : 'var(--color-square-dark)' }}>{8 - r}</span>}
                 {edgeFile && <span className="absolute bottom-[1px] right-[3px] font-mono text-[9px] leading-none opacity-70" style={{ color: dark ? 'var(--color-square-light)' : 'var(--color-square-dark)' }}>{FILES[f]}</span>}
                 {p && <span className="absolute inset-[3%]"><Piece code={p.color === 'w' ? p.type.toUpperCase() : p.type} /></span>}
@@ -115,6 +119,34 @@ export function CheckersBoardInteractive({ state, canMove, onMove, lastPath = []
   const [sel, setSel] = useState<number | null>(null);
   const moves = useMemo(() => (canMove ? checkersMoves(state) : []), [state, canMove]);
   useEffect(() => setSel(null), [state]);
+  // Brief effects for the move that just happened: captured pieces fade out, a new king pops.
+  const prev = useRef(state);
+  const [fx, setFx] = useState<{ captured: { i: number; seat: number; king: boolean }[]; crowned: number | null; n: number }>({ captured: [], crowned: null, n: 0 });
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = state;
+    if (before === state || lastPath.length < 2) return;
+    const from = lastPath[0], to = lastPath[lastPath.length - 1];
+    const mover = checkersOwner(state.board[to]);
+    if (mover === null) return;
+    const captured: { i: number; seat: number; king: boolean }[] = [];
+    for (let i = 0; i < 64; i++) {
+      const o = checkersOwner(before.board[i]);
+      if (o !== null && o !== mover && state.board[i] === 0) captured.push({ i, seat: o, king: isKing(before.board[i]) });
+    }
+    const crowned = isKing(state.board[to]) && !isKing(before.board[from]) ? to : null;
+    if (!captured.length && crowned === null) return;
+    setFx((f) => ({ captured, crowned, n: f.n + 1 }));
+  }, [state, lastPath]);
+  useEffect(() => {
+    if (!fx.n) return;
+    const t = setTimeout(() => setFx((f) => ({ ...f, captured: [], crowned: null })), 900);
+    return () => clearTimeout(t);
+  }, [fx.n]);
+  const pos = (i: number) => {
+    const d = flip ? 63 - i : i;
+    return [(d % 8) + 0.5, Math.floor(d / 8) + 0.5];
+  };
   const mustCapture = moves.some((m) => m.captures.length > 0);
   const targets = new Set(sel !== null ? moves.filter((m) => m.path[0] === sel).map((m) => m.path[m.path.length - 1]) : []);
   const movable = new Set(moves.map((m) => m.path[0]));
@@ -133,6 +165,7 @@ export function CheckersBoardInteractive({ state, canMove, onMove, lastPath = []
   }
 
   return (
+    <div className="relative">
     <div className="grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-[10px] ring-1 ring-black/40" role="grid" aria-label="Checkers board">
       {(flip ? [...cells].reverse() : cells).map((i) => {
         const cell = state.board[i];
@@ -152,11 +185,23 @@ export function CheckersBoardInteractive({ state, canMove, onMove, lastPath = []
           >
             {(lastPath.includes(i) || sel === i) && <span className="absolute inset-0" style={{ background: sel === i ? 'rgb(212 162 76 / .5)' : 'rgb(212 162 76 / .25)' }} />}
             {movable.has(i) && sel === null && mustCapture && <span className="absolute inset-[6%] rounded-full ring-2 ring-brass/80" />}
-            {seat !== null && <span className="absolute inset-[9%]"><Man seat={seat} king={isKing(cell)} /></span>}
+            {seat !== null && <span key={fx.crowned === i ? `c${fx.n}` : 'p'} className={`absolute inset-[9%] ${fx.crowned === i ? 'animate-[kv-crown_700ms_ease-out]' : ''}`}><Man seat={seat} king={isKing(cell)} /></span>}
+            {fx.captured.filter((c) => c.i === i).map((c) => (
+              <span key={`x${fx.n}`} aria-hidden="true" className="pointer-events-none absolute inset-[9%] animate-[kv-capture_850ms_ease-in_forwards]"><Man seat={c.seat} king={c.king} /></span>
+            ))}
             {isTarget && <span className="pointer-events-none absolute left-1/2 top-1/2 h-[26%] w-[26%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass/80" />}
           </button>
         );
       })}
+    </div>
+    {lastPath.length > 1 && (
+      // The path of the last move, so multi-jumps read at a glance.
+      <svg viewBox="0 0 8 8" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        <polyline points={lastPath.map((i) => pos(i).join(',')).join(' ')} fill="none" stroke="rgb(212 162 76)" strokeOpacity=".85" strokeWidth=".09" strokeLinecap="round" strokeLinejoin="round" strokeDasharray=".22 .14" />
+        {lastPath.slice(1, -1).map((i) => <circle key={i} cx={pos(i)[0]} cy={pos(i)[1]} r=".1" fill="rgb(212 162 76)" />)}
+        <circle cx={pos(lastPath[lastPath.length - 1])[0]} cy={pos(lastPath[lastPath.length - 1])[1]} r=".16" fill="none" stroke="rgb(212 162 76)" strokeWidth=".06" />
+      </svg>
+    )}
     </div>
   );
 }

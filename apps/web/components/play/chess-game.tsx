@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useCommunity, requestedOpponent } from './community';
 import { chess, chessBoard, type ChessState } from '@kavren/engine';
 import { PERSONALITIES, chessCandidates, decide, type Decision } from '@kavren/circuits';
 import { ChessBoardInteractive } from './boards';
 import { DecisionCard } from './decision-card';
-import { GameLayout, OpponentPicker, SmallButton, StatusLine, type Opponent } from './shell';
+import { GameLayout, OpponentPicker, SmallButton, StatusLine, GameOverPanel, MoveStepper, type Opponent } from './shell';
 import { newSeed, xLayerClient } from '@/lib/chain';
 
 const roster = PERSONALITIES.filter((p) => p.game === 'chess');
@@ -17,6 +17,8 @@ export function ChessGame() {
   const [s, setS] = useState<ChessState>(() => chess.init({}, ''));
   const [decision, setDecision] = useState<Decision | null>(null);
   const [thinking, setThinking] = useState(false);
+  // null = live position; otherwise the number of plies shown while stepping back through the game.
+  const [view, setView] = useState<number | null>(null);
   const gen = useRef(0);
 
   const community = useCommunity('chess');
@@ -37,6 +39,7 @@ export function ChessGame() {
     setS(chess.init({}, ''));
     setDecision(null);
     setThinking(false);
+    setView(null);
   }, []);
   useEffect(reset, [reset]);
 
@@ -54,19 +57,38 @@ export function ChessGame() {
   }, [s, toAct, personality, seed]);
 
   function play(uci: string) {
+    setView(null);
     setS((cur) => chess.apply(cur, uci));
   }
+  const shown = useMemo(() => (view === null ? s : s.moves.slice(0, view).reduce((st, m) => chess.apply(st, m), chess.init({}, ''))), [s, view]);
 
   let status: React.ReactNode;
   let tone: 'neutral' | 'win' | 'loss' | 'turn' = 'turn';
   if (outcome.over) {
     if (!outcome.winners.length) [status, tone] = [`Draw · ${outcome.reason}`, 'neutral'];
     else if (opp.kind === 'friend') [status, tone] = [`${outcome.winners[0] === 0 ? 'White' : 'Black'} wins · ${outcome.reason}`, 'win'];
-    else [status, tone] = outcome.winners[0] === 0 ? ['You win · checkmate', 'win'] : [`${personality!.name} wins · checkmate`, 'loss'];
+    else [status, tone] = outcome.winners[0] === 0 ? [`You win · ${outcome.reason}`, 'win'] : [`${personality!.name} wins · ${outcome.reason}`, 'loss'];
   } else if (thinking) [status, tone] = [`${personality!.name} is thinking`, 'neutral'];
   else status = opp.kind === 'friend' ? `${toAct === 0 ? 'White' : 'Black'} to move${g.inCheck() ? ' · check' : ''}` : `Your move${g.inCheck() ? ' · check' : ''}`;
 
-  const board = <ChessBoardInteractive state={s} canMove={humanTurn} onMove={play} />;
+  const result = !outcome.over
+    ? null
+    : !outcome.winners.length
+      ? { title: 'Draw', tone: 'neutral' as const }
+      : opp.kind === 'friend'
+        ? { title: `${outcome.winners[0] === 0 ? 'White' : 'Black'} wins`, tone: 'win' as const }
+        : outcome.winners[0] === 0
+          ? { title: 'You win', tone: 'win' as const }
+          : { title: `${personality!.name} wins`, tone: 'loss' as const };
+
+  const board = (
+    <div className="relative">
+      <ChessBoardInteractive state={shown} canMove={humanTurn && view === null} onMove={play} />
+      {result && view === null && (
+        <GameOverPanel title={result.title} tone={result.tone} reason={outcome.reason ?? ""} moves={s.moves.length} onNew={reset} onReview={() => setView(s.moves.length - 1)} online="chess" />
+      )}
+    </div>
+  );
 
   const moves = g.history();
   return (
@@ -91,12 +113,18 @@ export function ChessGame() {
               {Array.from({ length: Math.ceil(moves.length / 2) }, (_, i) => (
                 <li key={i} className="contents">
                   <span className="text-muted">{i + 1}.</span>
-                  <span>{moves[2 * i]}</span>
-                  <span>{moves[2 * i + 1] ?? ''}</span>
+                  {[2 * i, 2 * i + 1].map((k) =>
+                    moves[k] ? (
+                      <button key={k} type="button" onClick={() => setView(k + 1 === moves.length ? null : k + 1)} aria-current={(view ?? moves.length) === k + 1 ? 'step' : undefined} className={`rounded px-1 text-left hover:bg-raised ${(view ?? moves.length) === k + 1 ? 'bg-raised text-brass' : ''}`}>
+                        {moves[k]}
+                      </button>
+                    ) : <span key={k} />,
+                  )}
                 </li>
               ))}
             </ol>
             {!moves.length && <p className="mt-2 text-xs text-muted">No moves yet.</p>}
+            {moves.length > 0 && <MoveStepper total={moves.length} view={view} onView={setView} />}
           </section>
         </>
       }

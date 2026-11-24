@@ -5,7 +5,7 @@ import { useCommunity, requestedOpponent } from './community';
 import { ludo, die, movableTokens, ludoAbsolute, LUDO_SAFE, HOME, type LudoState, type Colour } from '@kavren/engine';
 import { PERSONALITIES, ludoCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
-import { GameLayout, OpponentPicker, SmallButton, StatusLine, type Opponent } from './shell';
+import { GameLayout, OpponentPicker, SmallButton, StatusLine, GameOverPanel, type Opponent } from './shell';
 import { newSeed, xLayerClient } from '@/lib/chain';
 
 const roster = PERSONALITIES.filter((p) => p.game === 'ludo');
@@ -53,6 +53,30 @@ function tokenXY(colour: Colour, progress: number, i: number): [number, number] 
 
 export function Board({ s, movable, onToken }: { s: LudoState; movable: number[]; onToken: (t: number) => void }) {
   const c = 7.5 * S;
+  // A token sent back to its yard flashes where it was hit.
+  const prev = useRef(s);
+  const [hits, setHits] = useState<{ x: number; y: number; colour: Colour; n: number }[]>([]);
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = s;
+    if (before === s || before.colours.join() !== s.colours.join()) return;
+    const found: { x: number; y: number; colour: Colour; n: number }[] = [];
+    s.tokens.forEach((row, seat) =>
+      row.forEach((p, i) => {
+        const was = before.tokens[seat]?.[i];
+        if (p === -1 && was !== undefined && was >= 0 && was < HOME) {
+          const [x, y] = tokenXY(s.colours[seat], was, i);
+          found.push({ x, y, colour: s.colours[seat], n: s.rolls * 10 + seat * 4 + i });
+        }
+      }),
+    );
+    if (found.length) setHits(found);
+  }, [s]);
+  useEffect(() => {
+    if (!hits.length) return;
+    const t = setTimeout(() => setHits([]), 900);
+    return () => clearTimeout(t);
+  }, [hits]);
   // Offset tokens that share a cell.
   const seen = new Map<string, number>();
   const tokens = s.colours.flatMap((colour, seat) =>
@@ -120,6 +144,17 @@ export function Board({ s, movable, onToken }: { s: LudoState; movable: number[]
           </g>
         );
       })}
+      {hits.map((h) => (
+        <g key={h.n} transform={`translate(${h.x} ${h.y})`} pointerEvents="none">
+          <circle r="3" fill="none" stroke={HEX[h.colour]} strokeWidth="1.2">
+            <animate attributeName="r" values="3;9" dur=".85s" fill="freeze" />
+            <animate attributeName="opacity" values="1;0" dur=".85s" fill="freeze" />
+          </circle>
+          <circle r="2.9" fill={HEX[h.colour]}>
+            <animate attributeName="opacity" values=".9;0" dur=".6s" fill="freeze" />
+          </circle>
+        </g>
+      ))}
     </svg>
   );
 }
@@ -133,14 +168,14 @@ function star(x: number, y: number) {
   return `M${pts.join('L')}Z`;
 }
 
-export function Die({ value }: { value: number | null }) {
+export function Die({ value, spin, small = false }: { value: number | null; spin?: number; small?: boolean }) {
   const pips: Record<number, [number, number][]> = {
     1: [[50, 50]], 2: [[30, 30], [70, 70]], 3: [[30, 30], [50, 50], [70, 70]],
     4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]],
     6: [[30, 28], [70, 28], [30, 50], [70, 50], [30, 72], [70, 72]],
   };
   return (
-    <svg viewBox="0 0 100 100" className="h-14 w-14" role="img" aria-label={value ? `Die shows ${value}` : 'Die not rolled'}>
+    <svg key={spin} viewBox="0 0 100 100" className={`${small ? 'h-11 w-11' : 'h-14 w-14'} ${spin ? 'animate-[kv-roll_450ms_ease-out]' : ''}`} role="img" aria-label={value ? `Die shows ${value}` : 'Die not rolled'}>
       <rect x="6" y="6" width="88" height="88" rx="18" fill={value ? '#ece7dc' : '#262c27'} />
       {value && pips[value].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="8" fill="#0b0d0c" />)}
     </svg>
@@ -238,7 +273,42 @@ export function LudoGame() {
     <GameLayout
       title="Ludo"
       online="ludo"
-      board={<Board s={s} movable={humanTurn ? movable : []} onToken={(t) => setS((cur) => ludo.apply(cur, { t: 'move', token: t }))} />}
+      board={
+        <div>
+          <div className="relative">
+            <Board s={s} movable={humanTurn ? movable : []} onToken={(t) => setS((cur) => ludo.apply(cur, { t: 'move', token: t }))} />
+            {outcome.over && (
+              <GameOverPanel
+                title={personality ? (outcome.winners[0] === 0 ? 'You win' : `${NAME[s.colours[outcome.winners[0]]]} wins`) : `${NAME[s.colours[outcome.winners[0]]]} wins`}
+                tone={personality ? (outcome.winners[0] === 0 ? 'win' : 'loss') : 'win'}
+                reason={outcome.reason ?? 'all four tokens home'}
+                onNew={() => reset()}
+                online="ludo"
+              />
+            )}
+          </div>
+          <div className="mt-3 flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-2.5">
+            <ul className="grid min-w-0 flex-1 grid-cols-2 gap-1.5" aria-label="Players">
+              {s.colours.map((col, seat) => {
+                const active = !outcome.over && toAct === seat;
+                const home = s.tokens[seat].filter((p) => p === HOME).length;
+                const who = personality ? (seat === 0 ? 'You' : personality.name) : NAME[col];
+                return (
+                  <li key={col} className={`flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-xs ${active ? 'bg-raised ring-1 ring-brass' : ''}`}>
+                    <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full" style={{ background: HEX[col] }} />
+                    <span className={`min-w-0 flex-1 truncate ${active ? 'font-semibold text-bone' : 'text-bone-2'}`}>{who}<span className="sr-only">, {NAME[col]}{active ? ', to play' : ''}</span></span>
+                    <span className="font-mono text-[10px] text-muted" title="Tokens home">{home}/4</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="flex shrink-0 flex-col items-center gap-1.5">
+              <Die value={s.roll ?? shown} spin={shown === null ? 0 : s.rolls} small />
+              <SmallButton primary disabled={!humanTurn || s.roll !== null || outcome.over} onClick={roll}>Roll</SmallButton>
+            </div>
+          </div>
+        </div>
+      }
       side={
         <>
           <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={all} friendLabel="Friends on this device" />
@@ -248,15 +318,9 @@ export function LudoGame() {
             ))}
           </div>
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <StatusLine tone={tone}>{status}</StatusLine>
-                <p className="mt-1 text-xs text-muted">{hint}</p>
-              </div>
-              <Die value={s.roll ?? shown} />
-            </div>
+            <StatusLine tone={tone}>{status}</StatusLine>
+            <p className="mt-1 text-xs text-muted">{hint}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <SmallButton primary disabled={!humanTurn || s.roll !== null || outcome.over} onClick={roll}>Roll</SmallButton>
               <SmallButton onClick={() => reset()}>New game</SmallButton>
             </div>
             <p className="mt-3 text-xs text-muted">{personality ? 'You play Red. Circuits play the other colours.' : 'Everyone plays on this device.'} A six leaves the yard and rolls again; so does a capture or bringing a token home.</p>

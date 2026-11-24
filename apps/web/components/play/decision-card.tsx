@@ -5,7 +5,7 @@ import type { Decision, Personality } from '@kavren/circuits';
 const EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
 
 /** Shows how the circuit opponent made its last choice: candidates, scores, and where they were computed. */
-export function DecisionCard({ p, d, thinking }: { p: Personality; d: Decision | null; thinking: boolean }) {
+export function DecisionCard({ p, d, thinking, relabel = (l) => l, wideLabels = false }: { p: Personality; d: Decision | null; thinking: boolean; relabel?: (label: string) => string; wideLabels?: boolean }) {
   const ranked = d ? d.candidates.map((c, i) => ({ ...c, score: d.scores[i] })).sort((a, b) => b.score - a.score).slice(0, 5) : [];
   const max = Math.max(1, ...ranked.map((r) => r.score));
   return (
@@ -36,13 +36,13 @@ export function DecisionCard({ p, d, thinking }: { p: Personality; d: Decision |
         {!thinking && d && (
           <>
             <p className="text-sm text-bone-2">
-              Rated <span className="text-bone">{d.candidates.length}</span> options, played <span className="font-semibold text-brass">{d.label}</span>
+              Rated <span className="text-bone">{d.candidates.length}</span> options, played <span className="font-semibold text-brass">{relabel(d.label)}</span>
               {d.tied > 1 && <span className="text-muted"> (tie of {d.tied}, broken by the match seed)</span>}
             </p>
             <ol className="mt-3 space-y-1.5">
               {ranked.map((c) => (
-                <li key={c.action} className="grid grid-cols-[5.5rem_1fr_1.5rem] items-center gap-2 font-mono text-xs">
-                  <span className={`truncate ${c.action === d.action ? 'text-bone' : 'text-muted'}`}>{c.label}</span>
+                <li key={c.action} className={`grid ${wideLabels ? 'grid-cols-[minmax(0,11rem)_1fr_1.5rem]' : 'grid-cols-[5.5rem_1fr_1.5rem]'} items-center gap-2 font-mono text-xs`}>
+                  <span className={`truncate ${c.action === d.action ? 'text-bone' : 'text-muted'}`}>{relabel(c.label)}</span>
                   <span className="h-1.5 rounded-full bg-raised">
                     <span className="block h-full rounded-full" style={{ width: `${(c.score / max) * 100}%`, background: c.action === d.action ? 'var(--color-brass)' : 'var(--color-line-strong)' }} />
                   </span>

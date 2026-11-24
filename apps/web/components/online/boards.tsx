@@ -73,7 +73,7 @@ function LudoOnline({ snap, mySeat, send }: Props) {
     <div className="mx-auto max-w-[min(100%,calc(100dvh-10rem))]">
       <LudoBoard s={s} movable={movable} onToken={(t) => send(`m${t}`)} />
       <div className="mt-3 flex items-center gap-4">
-        <Die value={s.roll} />
+        <Die value={s.roll} spin={s.roll !== null ? s.rolls : 0} />
         <button
           type="button"
           disabled={!mine || s.roll !== null}
