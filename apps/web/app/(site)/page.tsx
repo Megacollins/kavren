@@ -87,7 +87,7 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <ButtonLink href="/home" className="px-8 py-3.5 text-base shadow-[0_10px_30px_-10px_rgb(212_162_76/.7)]">Play Now</ButtonLink>
-              <ButtonLink href="/online" variant="ghost" className="px-6 py-3.5 text-base">Play a friend</ButtonLink>
+              <ButtonLink href="/home#online" variant="ghost" className="px-6 py-3.5 text-base">Play a friend</ButtonLink>
             </div>
             <p className="mt-6 text-sm text-muted">Free to play. No wallet needed.</p>
           </div>

@@ -53,7 +53,7 @@ export function GameLayout({ title, board, side, wide = false, online }: { title
       <p className="eyebrow">Play</p>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{title}</h1>
-        {online && <a href={`/online?game=${online}`} className="rounded-full border border-line-strong px-4 py-2 text-sm hover:border-bone-2">Play online →</a>}
+        {online && <a href={`/home?game=${online}#online`} className="rounded-full border border-line-strong px-4 py-2 text-sm hover:border-bone-2">Play online →</a>}
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start [@media(orientation:landscape)_and_(max-height:540px)]:grid-cols-[minmax(0,1fr)_17rem] [@media(orientation:landscape)_and_(max-height:540px)]:items-start">
         <div className={wide ? "w-full min-w-0" : "mx-auto w-full min-w-0 max-w-[min(100%,calc(100dvh-9rem))]"}>{board}</div>
@@ -84,7 +84,7 @@ export function GameOverPanel({ title, tone, reason, moves, onNew, onReview, onl
           <Button variant="primary" onClick={onNew}>Play again</Button>
           {onReview && <Button variant="secondary" onClick={onReview}>Review moves</Button>}
         </div>
-        {online && <a href={`/online?game=${online}`} className="mt-4 inline-block text-xs text-brass underline underline-offset-4">Play someone online</a>}
+        {online && <a href={`/home?game=${online}#online`} className="mt-4 inline-block text-xs text-brass underline underline-offset-4">Play someone online</a>}
       </div>
     </div>
   );

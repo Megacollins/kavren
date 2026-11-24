@@ -85,7 +85,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
       <section className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
         <p className="eyebrow">Room {code}</p>
         <p className="mt-4 text-bone-2" role="status">{err || (conn === 'offline' ? 'Connecting to the game server…' : 'Joining…')}</p>
-        {err && <Link href="/online" className="mt-6 inline-block text-brass">Back to online play</Link>}
+        {err && <Link href="/home#online" className="mt-6 inline-block text-brass">Back to the lobby</Link>}
       </section>
     );
 
@@ -199,7 +199,7 @@ function Result({ snap, mySeat, userId }: { snap: Snapshot; mySeat: number; user
         {snap.tournament ? (
           <Link href={`/tournaments/${snap.tournament.tournamentId}`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Back to the bracket</Link>
         ) : (
-          <Link href={`/online?game=${snap.game}`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Play again</Link>
+          <Link href={`/home?game=${snap.game}#online`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Play again</Link>
         )}
         <Link href={`/replay/${snap.matchId}`} className="rounded-full border border-line-strong px-4 py-2 text-sm">Watch replay</Link>
         <Link href="/profile" className="rounded-full border border-line-strong px-4 py-2 text-sm">Your history</Link>

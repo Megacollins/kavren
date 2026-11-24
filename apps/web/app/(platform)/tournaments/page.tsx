@@ -66,7 +66,7 @@ export default function TournamentsPage() {
           <div className="rounded-[var(--radius-card)] border border-line bg-surface px-6 py-14 text-center">
             <p className="font-semibold">{cfg?.enabled === false ? 'Tournaments open soon' : 'No tournaments yet'}</p>
             <p className="mx-auto mt-2 max-w-sm text-sm text-muted">New brackets are announced here. Rated quick matches are open any time.</p>
-            <Link href="/online" className="mt-5 inline-block text-sm font-semibold text-brass">Play online →</Link>
+            <Link href="/home#online" className="mt-5 inline-block text-sm font-semibold text-brass">Play online →</Link>
           </div>
         )}
         {rows && rows.length > 0 && shown.length === 0 && <p className="rounded-[var(--radius-card)] border border-line bg-surface px-6 py-8 text-center text-sm text-muted">No tournaments match these filters.</p>}

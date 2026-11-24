@@ -8,9 +8,7 @@ import { AccountChip, Avatar, useAccount } from './account';
 
 /** Platform sections. `match` decides which tab lights up for nested routes. */
 const NAV = [
-  { href: '/home', label: 'Lobby', short: 'Lobby', match: ['/home'] },
-  { href: '/play', label: 'Games', short: 'Games', match: ['/play'] },
-  { href: '/online', label: 'Online', short: 'Online', match: ['/online', '/room'] },
+  { href: '/home', label: 'Lobby', short: 'Lobby', match: ['/home', '/play', '/online', '/room'] },
   { href: '/tournaments', label: 'Tournaments', short: 'Compete', match: ['/tournaments'] },
   { href: '/circuits', label: 'Circuits', short: 'Circuits', match: ['/circuits'] },
   { href: '/studio', label: 'Studio', short: 'Studio', match: ['/studio'] },
@@ -25,6 +23,13 @@ function Icon({ name }: { name: string }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
       {name === 'Lobby' && <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z" {...p} />}
+      {name === 'Circuits' && (
+        <>
+          <rect x="6" y="6" width="12" height="12" rx="2" {...p} />
+          <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" {...p} />
+        </>
+      )}
+      {name === 'Studio' && <path d="M4 20l4-1 10-10-3-3L5 16zM13 7l3 3" {...p} />}
       {name === 'Games' && (
         <>
           <rect x="4" y="4" width="7" height="7" rx="1.5" {...p} />

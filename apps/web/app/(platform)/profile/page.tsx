@@ -82,10 +82,10 @@ export default function ProfilePage() {
       </div>
 
       <div className="mt-6">
-        <Matches rows={p?.matches} me={me.id} empty={<>No online matches yet. <Link href="/online" className="text-brass hover:text-brass-bright">Play online →</Link></>} />
+        <Matches rows={p?.matches} me={me.id} empty={<>No online matches yet. <Link href="/home#online" className="text-brass hover:text-brass-bright">Play online →</Link></>} />
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
-        <ButtonLink href="/online">Play online</ButtonLink>
+        <ButtonLink href="/home#online">Play online</ButtonLink>
         <ButtonLink href={`/players/${me.id}`} variant="ghost">See your public profile</ButtonLink>
       </div>
     </section>

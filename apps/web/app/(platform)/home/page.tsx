@@ -63,7 +63,9 @@ export default function Lobby() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6">
       {/* Welcome and profile */}
-      <section aria-labelledby="welcome" className="flex flex-wrap items-center gap-4">
+      <section aria-labelledby="welcome" className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        {/* Full width on phones, so ratings and the profile link wrap below instead of squeezing the name. */}
+        <div className="flex min-w-0 flex-1 basis-full items-center gap-4 sm:basis-0">
         {user && <Avatar user={user} size={56} />}
         <div className="min-w-0 flex-1">
           <p className="eyebrow">Lobby</p>
@@ -80,6 +82,7 @@ export default function Lobby() {
               {me ? <>{games} rated {games === 1 ? 'game' : 'games'}{games ? `, ${wins} won` : ''}</> : meErr ? 'Could not load your stats.' : 'Loading your stats…'}
             </p>
           )}
+        </div>
         </div>
         {user && me && me.ratings.length > 0 && (
           <ul aria-label="Your ratings" className="flex flex-wrap gap-2">
@@ -157,7 +160,18 @@ function OnlinePanel() {
   const { user, token, ask } = useAccount();
   const router = useRouter();
   const [game, setGame] = useState<GameId>('chess');
+  const [players, setPlayers] = useState(4);
   const [busy, setBusy] = useState<'' | 'queue' | 'create'>('');
+
+  // /home?game=pool#online (from a finished game or room) preselects that game.
+  useEffect(() => {
+    const g = new URLSearchParams(window.location.search).get('game');
+    if (g && GAMES.some((x) => x.id === g)) setGame(g as GameId);
+    // Next resets scroll after mounting, so wait a frame before jumping to the panel.
+    if (window.location.hash !== '#online') return;
+    const t = setTimeout(() => document.getElementById('online')?.scrollIntoView({ behavior: 'instant' }), 150);
+    return () => clearTimeout(t);
+  }, []);
   const [code, setCode] = useState('');
   const [err, setErr] = useState('');
 
@@ -205,7 +219,7 @@ function OnlinePanel() {
     setErr('');
     setBusy('create');
     try {
-      const r = await emitAck<{ code: string }>(getSocket(token!), 'room:create', { game, config: { players: 4 } });
+      const r = await emitAck<{ code: string }>(getSocket(token!), 'room:create', { game, config: { players: game === 'ludo' ? players : 2 } });
       router.push(`/room/${r.code}`);
     } catch (e) {
       setErr((e as Error).message);
@@ -221,11 +235,8 @@ function OnlinePanel() {
   }
 
   return (
-    <section aria-labelledby="online-h" className="mt-8 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="online-h" className="display text-xl">Play people online</h2>
-        <Link href="/online" className="text-xs text-bone-2 hover:text-bone">More options →</Link>
-      </div>
+    <section id="online" aria-labelledby="online-h" className="mt-8 scroll-mt-20 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-6">
+      <h2 id="online-h" className="display text-xl">Play people online</h2>
       <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Game for online play">
         {GAMES.map((g) => (
           <button
@@ -244,7 +255,7 @@ function OnlinePanel() {
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-line bg-raised p-4">
           <p className="font-semibold">Quick match</p>
-          <p className="mt-1 text-sm text-bone-2">Rated. Paired with the next player who wants the same game.</p>
+          <p className="mt-1 text-sm text-bone-2">Rated. Paired with the next player who wants the same game{game === 'ludo' ? ' (two-player Ludo)' : ''}.</p>
           {busy === 'queue' ? (
             <div className="mt-4 flex flex-wrap items-center gap-3" aria-live="polite">
               <span className="inline-flex items-center gap-2 text-sm text-bone"><span className="h-2 w-2 animate-pulse rounded-full bg-brass" aria-hidden="true" />Looking for a {GAME_NAME[game]} opponent…</span>
@@ -258,7 +269,15 @@ function OnlinePanel() {
         </div>
         <div className="rounded-xl border border-line bg-raised p-4">
           <p className="font-semibold">Play with friends</p>
-          <p className="mt-1 text-sm text-bone-2">Open a private room and send the code, or join one.</p>
+          <p className="mt-1 text-sm text-bone-2">Unrated. Open a private room and send the code, or join one.</p>
+          {game === 'ludo' && (
+            <label className="mt-3 flex items-center gap-2 text-sm text-bone-2">
+              Players
+              <select value={players} onChange={(e) => setPlayers(Number(e.target.value))} className="rounded-md border border-line bg-ink px-2 py-1 text-bone">
+                {[2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+          )}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button type="button" onClick={create} disabled={busy !== ''} className="rounded-full border border-line-strong px-4 py-2 text-sm font-semibold hover:border-bone-2 disabled:opacity-50">
               {busy === 'create' ? 'Opening…' : 'Create room'}

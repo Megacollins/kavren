@@ -199,7 +199,6 @@ export function AccountChip() {
           <p className="px-3 pb-2 pt-1.5 text-xs text-muted">Playing as <span className="text-bone">{user.name}</span></p>
           <Link role="menuitem" href="/home" className={item} onClick={() => setOpen(false)}>Lobby</Link>
           <Link role="menuitem" href="/profile" className={item} onClick={() => setOpen(false)}>Profile and history</Link>
-          <Link role="menuitem" href="/online" className={item} onClick={() => setOpen(false)}>Play online</Link>
           <div className="my-1 border-t border-line" />
           <button
             role="menuitem"

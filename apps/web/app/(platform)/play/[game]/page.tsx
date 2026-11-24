@@ -33,7 +33,7 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
         <p className="font-semibold">Not playable yet</p>
         <p className="mt-2 text-sm text-muted">{g.name} is in development and will open on this page. Nothing here is simulated in the meantime.</p>
       </div>
-      <ButtonLink href="/play" variant="ghost" className="mt-8">All games</ButtonLink>
+      <ButtonLink href="/home" variant="ghost" className="mt-8">Back to the lobby</ButtonLink>
     </section>
   );
 }
