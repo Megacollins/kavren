@@ -121,6 +121,21 @@ export class Tournaments {
     return { id, tx: hash };
   }
 
+  /** Recovery: re-create the server's record of an on-chain tournament from its secret seed.
+   *  The seed is accepted only if keccak256(seed) equals the commitment stored on chain. */
+  async importFromChain(id: number, seed: Hex, createTx: Hex) {
+    const t = await this.read<any>('tournament', [BigInt(id)]);
+    if (Number(t.status) === 0) throw new Error('no such tournament on chain');
+    if (keccak256(seed) !== t.bracketCommit) throw new Error('seed does not match the on-chain commitment');
+    const status = STATUS[Number(t.status)];
+    await this.db.query(
+      `insert into tournaments (id, game, name, max_players, registration_ends, seed, status, create_tx)
+       values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict (id) do nothing`,
+      [id, t.game, t.name, Number(t.maxPlayers), new Date(Number(t.registrationEnds) * 1000).toISOString(), seed, status, createTx],
+    );
+    return { id, status, name: t.name };
+  }
+
   async start(id: number) {
     const [t] = await this.db.query<any>('select * from tournaments where id = $1', [id]);
     if (!t || t.status !== 'open') throw new Error('tournament is not open');

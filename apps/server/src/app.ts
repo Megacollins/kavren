@@ -99,6 +99,13 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
           const b = await body(req);
           return send(res, 200, await tournaments.create(b.game, String(b.name ?? '').slice(0, 64), Number(b.maxPlayers), Number(b.hours)), req);
         }
+        t = /^\/api\/admin\/tournaments\/(\d+)\/import$/.exec(p);
+        if (t && req.method === 'POST') {
+          if (!isAdmin(req)) return send(res, 403, { error: 'admin only' }, req);
+          const b = await body(req);
+          if (!/^0x[0-9a-f]{64}$/i.test(b.seed ?? '') || !/^0x[0-9a-f]{64}$/i.test(b.createTx ?? '')) return send(res, 400, { error: 'bad seed or tx' }, req);
+          return send(res, 200, await tournaments.importFromChain(Number(t[1]), b.seed, b.createTx), req);
+        }
         t = /^\/api\/admin\/tournaments\/(\d+)\/start$/.exec(p);
         if (t && req.method === 'POST') {
           if (!isAdmin(req)) return send(res, 403, { error: 'admin only' }, req);
