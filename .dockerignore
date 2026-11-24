@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+apps/server/data
+apps/server/data-localchain
+poc
+contracts/out
+contracts/cache
+contracts/broadcast
+.git
