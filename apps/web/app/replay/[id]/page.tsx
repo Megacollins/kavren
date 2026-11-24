@@ -91,6 +91,7 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
   if (err === 'missing')
     return (
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        <h1 className="sr-only">No such match</h1>
         <div className="rounded-[var(--radius-card)] border border-line bg-surface">
           <EmptyState title="No such match" action={<LinkButton href="/profile" variant="primary">Your match history</LinkButton>}>
             Only finished online matches are saved. This one does not exist, or it has not finished yet.

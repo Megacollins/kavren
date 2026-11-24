@@ -60,10 +60,11 @@ Admin: `0x7d6c05edac00af30054659ad65e10481be3f4997` (owner wallet). Organizer: `
 1. Open https://kavren-alpha.vercel.app/play/checkers and make a move. The opponent panel reads *"Scored by eval() on X Layer in … ms · local check agrees"* and links to the circuit's tapeout transaction.
 2. Call `eval(id, inputs)` on the processor yourself; the inputs are the packed feature bits shown by the panel.
 3. Tournaments: compare `keccak256(seed)` revealed at start with the commitment stored at creation; fetch any result's record from `/api/tournaments/<id>/records/<round>/<index>` and check its keccak256 against the `MatchRecorded` event.
+4. Any finished online match: open `/replay/<match id>` (linked from every match history). Each position is rebuilt in your browser from the revealed seed and the recorded moves with the same open engines the server uses.
 
 ## What is new in this event
 
-Everything in this repository: the four game engines and pool physics, the 3D pool table, the netlist evaluator and compiler, the strategies, the 11 published circuits, the Kavren processor, the online game server, accounts and Elo, the tournament contract and its server, and the website. The commit history shows the order of work.
+Everything in this repository: the four game engines and pool physics, the 3D pool table, the netlist evaluator and compiler, the strategies, the 11 published circuits, the Kavren processor, the online game server, accounts and Elo, the tournament contract and its server, the Circuit Studio and Gallery, public profiles and the replay viewer, and the website. The commit history shows the order of work.
 
 ## Target users and how we reach them
 
