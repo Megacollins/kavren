@@ -3,11 +3,11 @@
 const QA = [
   {
     q: 'Is Kavren free?',
-    a: 'Yes. All four games are free to play, online and against circuit opponents. There is no real-money wagering and no token you need to buy.',
+    a: 'Yes. All four games are free to play, online and against circuit opponents. There is no real-money wagering and nothing to buy. The only costs are optional network fees if you publish your own circuit opponent.',
   },
   {
     q: 'Do I need a crypto wallet?',
-    a: 'No. You can play everything as a guest or with an account. A wallet is only needed if you want to publish your own circuit opponent or enter tournaments whose results are recorded on X Layer.',
+    a: 'No. You play as a guest: pick a name and you are in. A wallet is only needed if you want to publish your own circuit opponent or enter tournaments whose results are recorded on X Layer.',
   },
   {
     q: 'What is a circuit opponent?',
@@ -15,7 +15,7 @@ const QA = [
   },
   {
     q: 'Can I make my own opponent?',
-    a: 'Yes. In the Circuit Studio you start from a template, adjust what your opponent values, and test it against real positions. When you publish it, it becomes a circuit you own, and other players can choose to face it.',
+    a: 'Yes. In the Circuit Studio you start from one of Kavren’s opponents, adjust what it values, and test it against the original. Publishing it from your own wallet costs TapeOut’s fee of 0.0013 OKB plus gas; it becomes a circuit you own, and other players can choose to face it.',
   },
   {
     q: 'What do I own when I publish a circuit?',
@@ -23,11 +23,11 @@ const QA = [
   },
   {
     q: 'How does multiplayer work?',
-    a: 'Quick match pairs you with a player at a similar level. Private rooms give you a link to share with friends. If you drop, you can rejoin the same match from where it stopped.',
+    a: 'Quick match pairs you with the next player looking for the same game, and those games are rated. Private rooms give you a link or code to share with friends. If you drop, you can rejoin the same match from where it stopped; a player gone for 90 seconds loses.',
   },
   {
     q: 'How do tournaments work?',
-    a: 'Each season runs brackets for each game. Entry and final results are recorded on X Layer, so the standings are a public record rather than a number on our server.',
+    a: 'Tournaments are single-elimination brackets for one game. You enter by signing with a wallet (Kavren pays the gas), and the entries, every result and the champion are recorded on X Layer, so the bracket is a public record rather than a number on our server.',
   },
   {
     q: 'Which devices can I play on?',

@@ -5,6 +5,7 @@ import { PoolTableArt, CheckersArt, LudoArt } from '@/components/game-art';
 import { ChessBoard } from '@/components/chess-board';
 import { KAVREN_PROCESSOR, PUBLISHED_CIRCUITS } from '@kavren/circuits/deployment';
 import { Faq } from '@/components/faq';
+import { LiveCompetition } from '@/components/live-competition';
 
 const EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
 
@@ -13,15 +14,15 @@ const GAMES = [
     id: 'pool',
     name: '8-Ball Pool',
     blurb: 'A full 3D table. Aim, set power, put spin on the cue ball, and play the angles.',
-    modes: ['Practice', 'Online', 'Private room', 'vs Circuit'],
+    modes: ['Online', 'Private room', 'vs Circuit', 'Same device'],
     players: '2 players',
     Art: PoolTableArt,
   },
   {
     id: 'chess',
     name: 'Chess',
-    blurb: 'Standard rules with clocks: castling, en passant, promotion, every draw rule.',
-    modes: ['Online', 'Private room', 'vs Circuit', 'Replays'],
+    blurb: 'Full standard rules: castling, en passant, promotion and every draw rule. Clocks in online games.',
+    modes: ['Online', 'Private room', 'vs Circuit', 'Same device'],
     players: '2 players',
     Art: null,
   },
@@ -29,7 +30,7 @@ const GAMES = [
     id: 'checkers',
     name: 'Checkers',
     blurb: 'Forced captures, multi-jumps and kings. Short games, sharp tactics.',
-    modes: ['Online', 'Private room', 'vs Circuit', 'Replays'],
+    modes: ['Online', 'Private room', 'vs Circuit', 'Same device'],
     players: '2 players',
     Art: CheckersArt,
   },
@@ -37,34 +38,32 @@ const GAMES = [
     id: 'ludo',
     name: 'Ludo',
     blurb: 'Four colours, one die, and every decision about which token to move.',
-    modes: ['Online', 'Private room', 'vs Circuits', 'Family table'],
+    modes: ['Online', 'Private room', 'vs Circuits', 'Same device'],
     players: '2–4 players',
     Art: LudoArt,
   },
 ] as const;
 
 const PERSONALITIES = [
-  { name: 'Aggressor', line: 'Takes material, gives check, accepts risk to keep the initiative.', status: 'live' },
-  { name: 'Guardian', line: 'Refuses to leave pieces hanging. Patient, solid, hard to break.', status: 'live' },
-  { name: 'Strategist', line: 'Plays for position: centre, development, long-term structure.', status: 'soon' },
-  { name: 'Trickster', line: 'Remembers its last choice and varies its play so you cannot read it.', status: 'soon' },
-  { name: 'Balanced', line: 'A fair, even opponent. The best place to start.', status: 'soon' },
+  { name: 'Aggressor', line: 'Goes for captures, checks and pots, and accepts risk to keep the pressure on.', status: 'live' },
+  { name: 'Guardian', line: 'Avoids leaving pieces or tokens open to capture, and plays safe when nothing clean is on.', status: 'live' },
+  { name: 'Balanced', line: 'Takes what is offered, avoids what is not. The best place to start.', status: 'live' },
 ] as const;
 
 const FEATURES = [
   { t: 'Play anyone', d: 'Quick match against players worldwide, or a private room with a link you send to friends.' },
   { t: 'Circuit opponents', d: 'Bots whose decision logic is a real circuit published on X Layer. Anyone can check how they choose.' },
   { t: 'Circuit Studio', d: 'Pick a template, adjust what your opponent values, test it on real positions, then publish it as your own.' },
-  { t: 'Tournaments and rankings', d: 'Seasonal brackets and a rating for every game, with results recorded where they cannot be quietly edited.' },
-  { t: 'Replays', d: 'Every match is a list of moves, so you can scrub back through any game, yours or anyone’s.' },
+  { t: 'Tournaments', d: 'Single-elimination brackets whose entries, results and champion are recorded on X Layer.' },
+  { t: 'Ratings', d: 'A separate Elo rating for every game, moved by rated quick matches, with a public leaderboard.' },
   { t: 'One profile', d: 'One name, avatar and history across all four games. No wallet unless you want one.' },
 ];
 
 const STEPS = [
-  { t: 'Pick a name', d: 'Start as a guest in a second. Make it a full account later to keep your history.' },
-  { t: 'Choose a game', d: 'Pool, chess, checkers or Ludo. Each one has its own rules page and controls guide.' },
-  { t: 'Find an opponent', d: 'Quick match, a friend’s room link, or a circuit opponent at the level you want.' },
-  { t: 'Play', d: 'Your match saves as a replay. Ranked games move your rating.' },
+  { t: 'Pick a name', d: 'Start as a guest in a second. Your profile, ratings and history stay with this device.' },
+  { t: 'Choose a game', d: 'Pool, chess, checkers or Ludo, each with standard rules.' },
+  { t: 'Find an opponent', d: 'Quick match, a friend’s room link, or a circuit opponent with the style you want.' },
+  { t: 'Play', d: 'Online matches are saved to your history. Rated games move your rating.' },
 ];
 
 export default function Home() {
@@ -172,7 +171,7 @@ export default function Home() {
               A circuit opponent looks at every legal move, rates each one by what it cares about, and plays the best. That rating is done by a circuit stored on X Layer, so anyone can run it and get the same answer.
             </SectionHead>
             <ul className="mt-8 space-y-3 text-sm text-bone-2">
-              <li className="flex gap-3"><Dot /> Same position, same choice. Nothing hidden, nothing random unless the circuit says so.</li>
+              <li className="flex gap-3"><Dot /> Same position, same circuit, same choice. Ties are broken by the match seed, so even that can be replayed.</li>
               <li className="flex gap-3"><Dot /> Each personality is a different circuit, not a different label.</li>
               <li className="flex gap-3"><Dot /> Build your own in the Circuit Studio and publish it under your name.</li>
             </ul>
@@ -193,9 +192,6 @@ export default function Home() {
                       <p className="font-semibold">{p.name}</p>
                       <p className="mt-1 text-sm text-bone-2">{p.line}</p>
                     </div>
-                    {!onchain.length && (
-                      <span className="shrink-0 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] text-muted">in the workshop</span>
-                    )}
                   </div>
                   {onchain.length > 0 && (
                     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={`${p.name} circuits on X Layer`}>
@@ -249,18 +245,9 @@ export default function Home() {
       <section id="tournaments" className="border-t border-line bg-ink-2">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1fr]">
           <SectionHead eyebrow="Tournaments and rankings" title="Climb, compete, keep the record">
-            Every game has its own rating. Seasonal tournaments run brackets for each game, with entries and results written to X Layer so standings cannot be rewritten after the fact.
+            Every game has its own rating, moved by rated quick matches. Tournaments are single-elimination brackets whose entries, results and champion are written to X Layer, so the record cannot be quietly changed afterwards.
           </SectionHead>
-          <div className="rounded-[var(--radius-card)] border border-line bg-surface">
-            <div className="flex items-center justify-between border-b border-line px-5 py-3">
-              <p className="text-sm font-semibold">Leaderboard</p>
-              <Link href="/leaderboard" className="text-xs text-bone-2 hover:text-bone">Full leaderboard →</Link>
-            </div>
-            <div className="px-5 py-12 text-center">
-              <p className="font-semibold">Season one has not started</p>
-              <p className="mx-auto mt-2 max-w-xs text-sm text-muted">Rankings appear here from the first rated match. No placeholder names, only real results.</p>
-            </div>
-          </div>
+          <LiveCompetition />
         </div>
       </section>
 
