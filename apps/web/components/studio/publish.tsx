@@ -42,7 +42,9 @@ async function receipt(hash: string) {
 
 type Step = 'idle' | 'connect' | 'faucet' | 'approve' | 'mint' | 'tapeout' | 'sign' | 'register' | 'done';
 
-export function PublishPanel({ p, name }: { p: Personality; name: string }) {
+export interface Review { game: string; base: string; changes: { label: string; from: number; to: number }[]; tested: string | null }
+
+export function PublishPanel({ p, name, review }: { p: Personality; name: string; review: Review }) {
   const { user, token, ask } = useAccount();
   const toast = useToast();
   const [step, setStep] = useState<Step>('idle');
@@ -51,6 +53,7 @@ export function PublishPanel({ p, name }: { p: Personality; name: string }) {
   const [bal, setBal] = useState<{ okb: bigint; bem: bigint; nand: bigint } | null>(null);
   const [faucet, setFaucet] = useState<number | null>(null);
   const [done, setDone] = useState<{ id: number; tx: string } | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const c = compileScorer(p.scorer);
 
   useEffect(() => {
@@ -135,7 +138,7 @@ export function PublishPanel({ p, name }: { p: Personality; name: string }) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5" aria-label="Publish">
-      <p className="eyebrow">Publish</p>
+      <p className="eyebrow">5 · Review and publish</p>
       <ul className="mt-3 space-y-1.5 text-sm text-bone-2">
         <li>• Taped out on the Kavren processor as <span className="text-bone">{c.gates} NAND gates</span>; the circuit NFT is yours.</li>
         <li>• TapeOut’s fee: <span className="text-bone">0.0013 OKB</span> plus a little gas, paid from your wallet.</li>
@@ -151,9 +154,40 @@ export function PublishPanel({ p, name }: { p: Personality; name: string }) {
             <a className="text-brass underline underline-offset-4" href="/circuits">See the gallery</a>
           </div>
         </div>
+      ) : reviewing || step !== 'idle' ? (
+        <div className="mt-4 rounded-xl border border-line-strong bg-raised/50 p-4">
+          <p className="text-sm font-semibold">Check before it goes on chain</p>
+          <p className="mt-1 text-xs text-muted">A tapeout cannot be edited or deleted afterwards.</p>
+          <dl className="mt-3 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5 text-sm">
+            <dt className="text-muted">Name</dt><dd className="font-semibold">{name.trim()}</dd>
+            <dt className="text-muted">Game</dt><dd>{review.game}</dd>
+            <dt className="text-muted">Based on</dt><dd>{review.base}</dd>
+            <dt className="text-muted">Changes</dt>
+            <dd>
+              {review.changes.length === 0 ? (
+                <span className="text-ember">None: this would publish a copy of {review.base}.</span>
+              ) : (
+                <ul className="space-y-0.5 font-mono text-xs">
+                  {review.changes.map((c) => (
+                    <li key={c.label}><span className="text-bone-2">{c.label}</span> {c.from} → <span className={c.to > c.from ? 'text-win' : 'text-ember'}>{c.to}</span></li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+            <dt className="text-muted">Tested</dt><dd>{review.tested ?? <span className="text-ember">Not yet. Run the test above first if you want to know how it plays.</span>}</dd>
+            <dt className="text-muted">Size</dt><dd>{c.gates} NAND gates</dd>
+            <dt className="text-muted">Cost</dt><dd>0.0013 OKB + gas{faucet !== null && faucet < c.gates ? ' + 0.01 BEM' : ''}</dd>
+          </dl>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" onClick={publish} disabled={step !== 'idle' || name.trim().length < 2} className="rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-ink disabled:opacity-60">
+              {step === 'idle' ? (user ? 'Confirm and publish' : 'Pick a name to publish') : label[step]}
+            </button>
+            {step === 'idle' && <button type="button" onClick={() => setReviewing(false)} className="rounded-full border border-line-strong px-4 py-2.5 text-sm hover:border-bone-2">Keep editing</button>}
+          </div>
+        </div>
       ) : (
-        <button type="button" onClick={publish} disabled={step !== 'idle' || name.trim().length < 2} className="mt-4 rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-ink disabled:opacity-50">
-          {name.trim().length < 2 && step === 'idle' ? 'Name it first' : user ? label[step] : 'Pick a name to publish'}
+        <button type="button" onClick={() => setReviewing(true)} disabled={name.trim().length < 2} className="mt-4 rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-ink disabled:opacity-50">
+          {name.trim().length < 2 ? 'Name it first' : 'Review and publish'}
         </button>
       )}
       {bal && addr && (

@@ -50,6 +50,7 @@ export default function StudioPage() {
   const [result, setResult] = useState<(TestResult & { vs: string }) | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
   const run = useRef(0);
+  const incoming = useRef<{ game: GameId; w: number[] } | null | undefined>(undefined);
 
   const template = templates.find((t) => t.key === base) ?? templates[0];
   const mine = useMemo(() => makePersonality(game, name || 'My circuit', weights), [game, name, weights]);
@@ -57,9 +58,21 @@ export default function StudioPage() {
   const changed = weights.some((w, i) => w !== template.scorer.weights[i]);
 
   useEffect(() => {
+    // A remix link from the gallery: read it once, switch game first if needed.
+    if (incoming.current === undefined) {
+      const q = new URLSearchParams(window.location.search);
+      const g = q.get('game') as GameId | null;
+      const w = (q.get('w') ?? '').split(',').filter(Boolean).map(Number);
+      incoming.current = g && GAMES.some(([id]) => id === g) && w.length === FEATURE_GUIDE[g].length && w.every((x) => Number.isInteger(x) && x >= -15 && x <= 15) ? { game: g, w } : null;
+      if (incoming.current && incoming.current.game !== game) return setGame(incoming.current.game);
+    }
     const t = templatesFor(game);
-    setBase(t[0].key);
-    setWeights(t[0].scorer.weights.slice());
+    // Kept until the player picks another game, so a repeated effect run applies it again.
+    const remix = incoming.current && incoming.current.game === game ? incoming.current.w : null;
+    // A remix is compared against the template it is closest to.
+    const dist = (x: Personality) => x.scorer.weights.reduce((d, v, i) => d + Math.abs(v - (remix?.[i] ?? v)), 0);
+    setBase((remix ? [...t].sort((x, y) => dist(x) - dist(y))[0] : t[0]).key);
+    setWeights(remix ?? t[0].scorer.weights.slice());
     setResult(null);
     setSamples(null);
     samplePositions(game, t[0], t[t.length - 1]).then(setSamples);
@@ -96,7 +109,7 @@ export default function StudioPage() {
 
       <div className="mt-8 flex flex-wrap gap-2" role="radiogroup" aria-label="Game">
         {GAMES.map(([id, label]) => (
-          <button key={id} role="radio" aria-checked={game === id} onClick={() => setGame(id)} className={`rounded-full px-4 py-2 text-sm font-semibold ${game === id ? 'bg-brass text-ink' : 'border border-line-strong text-bone'}`}>
+          <button key={id} role="radio" aria-checked={game === id} onClick={() => { incoming.current = null; setGame(id); }} className={`rounded-full px-4 py-2 text-sm font-semibold ${game === id ? 'bg-brass text-ink' : 'border border-line-strong text-bone'}`}>
             {label}
           </button>
         ))}
@@ -130,11 +143,14 @@ export default function StudioPage() {
               </li>
             ))}
           </ul>
+          <p className="eyebrow mt-8">3 · Name it</p>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder="e.g. Back-row Wall" aria-label="Circuit name" className="mt-3 w-full rounded-lg border border-line bg-raised px-3 py-2.5 text-bone focus:border-brass" />
+          <p className="mt-1 text-xs text-muted">2–24 characters. This is the name players see in the opponent list.</p>
         </div>
 
         <div className="space-y-6">
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
-            <p className="eyebrow">Your circuit</p>
+            <p className="eyebrow">Specs</p>
             <dl className="mt-3 grid grid-cols-3 gap-3 text-center">
               <div className="rounded-xl bg-raised p-3"><dt className="text-[11px] text-muted">NAND gates</dt><dd className="display text-2xl">{st.gates}</dd></div>
               <div className="rounded-xl bg-raised p-3"><dt className="text-[11px] text-muted">Netlist</dt><dd className="display text-2xl">{st.bytes}<span className="text-xs text-muted"> B</span></dd></div>
@@ -144,38 +160,60 @@ export default function StudioPage() {
           </div>
 
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
-            <p className="eyebrow">3 · Test it</p>
+            <p className="eyebrow">4 · Test it</p>
             <p className="mt-2 text-sm text-bone-2">Plays {TEST_GAMES[game]} games against {template.name} in your browser, alternating who starts.</p>
             <button type="button" onClick={runTest} disabled={!!progress} className="mt-4 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold hover:border-bone-2 disabled:opacity-50">
               {progress ?? `Test against ${template.name}`}
             </button>
             {result && (
               <div className="mt-4" role="status">
-                <p className="text-sm">
-                  Against {result.vs}: <span className="text-win">{result.wins} won</span> · <span className="text-ember">{result.losses} lost</span> · {result.draws} drawn
+                <p className="display text-xl">{verdict(result)}</p>
+                <p className="mt-1 text-sm text-bone-2">
+                  Against {result.vs}: <span className="text-win">{result.wins} won</span> · <span className="text-ember">{result.losses} lost</span> · {result.draws} drawn, out of {result.games}.
                 </p>
                 <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-raised">
                   <span className="bg-win" style={{ width: `${(result.wins / result.games) * 100}%` }} />
                   <span className="bg-line-strong" style={{ width: `${(result.draws / result.games) * 100}%` }} />
                   <span className="bg-ember" style={{ width: `${(result.losses / result.games) * 100}%` }} />
                 </div>
-                {!changed && <p className="mt-2 text-xs text-muted">These weights are identical to {result.vs}: change something to see a difference.</p>}
+                {!changed ? (
+                  <p className="mt-2 text-xs text-muted">These weights are identical to {result.vs}: change something to see a difference.</p>
+                ) : (
+                  <p className="mt-2 text-xs text-muted">Played in your browser with the same circuits. {result.games} games is a small sample, so a gap of a game or two counts as even.</p>
+                )}
               </div>
             )}
           </div>
 
           <Comparison game={game} mine={mine} template={template} samples={samples} />
 
-          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
-            <p className="eyebrow">4 · Name it</p>
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder="e.g. Back-row Wall" aria-label="Circuit name" className="mt-3 w-full rounded-lg border border-line bg-raised px-3 py-2.5 text-bone focus:border-brass" />
-          </div>
-          <PublishPanel p={mine} name={name} />
+          <PublishPanel
+            p={mine}
+            name={name}
+            review={{
+              game: GAMES.find(([id]) => id === game)![1],
+              base: template.name,
+              changes: FEATURE_GUIDE[game].map((f, i) => ({ label: f.label, from: template.scorer.weights[i], to: weights[i] })).filter((c) => c.from !== c.to),
+              tested: result ? `${verdict(result)} (${result.wins}–${result.losses}${result.draws ? `–${result.draws}` : ''} against ${result.vs})` : null,
+            }}
+          />
           <p className="text-xs text-muted">Published circuits appear in the <Link href="/circuits" className="text-brass underline underline-offset-4">gallery</Link>.</p>
         </div>
       </div>
     </section>
   );
+}
+
+function verdict(r: TestResult) {
+  const decided = r.wins + r.losses;
+  if (!decided) return 'All drawn';
+  // Within a game or two (or a tenth of the games) is noise at these sample sizes.
+  if (Math.abs(r.wins - r.losses) <= Math.max(1, Math.round(r.games * 0.1))) return 'About even';
+  const share = r.wins / decided;
+  if (share >= 0.65) return 'Clearly stronger';
+  if (share > 0.5) return 'Slightly stronger';
+  if (share > 0.35) return 'Slightly weaker';
+  return 'Clearly weaker';
 }
 
 function Comparison({ game, mine, template, samples }: { game: GameId; mine: Personality; template: Personality; samples: any[] | null }) {
