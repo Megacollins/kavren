@@ -86,7 +86,7 @@ export default function Home() {
               Four classic games in one place. Play friends, players worldwide, or opponents whose every decision is a program anyone can inspect.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink href="/play" className="px-8 py-3.5 text-base shadow-[0_10px_30px_-10px_rgb(212_162_76/.7)]">Play Now</ButtonLink>
+              <ButtonLink href="/home" className="px-8 py-3.5 text-base shadow-[0_10px_30px_-10px_rgb(212_162_76/.7)]">Play Now</ButtonLink>
               <ButtonLink href="/online" variant="ghost" className="px-6 py-3.5 text-base">Play a friend</ButtonLink>
             </div>
             <p className="mt-6 text-sm text-muted">Free to play. No wallet needed.</p>
@@ -294,7 +294,7 @@ export default function Home() {
         <div aria-hidden="true" className="felt absolute inset-0 opacity-90" />
         <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-20 sm:px-6 md:flex-row md:items-center md:justify-between">
           <h2 className="display text-[2.4rem] sm:text-[3.2rem]">The table is set.</h2>
-          <ButtonLink href="/play" className="px-7 py-3.5 text-base">Play Now</ButtonLink>
+          <ButtonLink href="/home" className="px-7 py-3.5 text-base">Play Now</ButtonLink>
         </div>
       </section>
     </>

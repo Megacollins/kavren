@@ -26,7 +26,7 @@ export function ChessGame() {
   const personality = opp.kind === 'circuit' ? all.find((p) => p.key === opp.key) ?? roster[0] : null;
   useEffect(() => {
     const want = requestedOpponent();
-    if (want && community.some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
+    if (want && [...roster, ...community].some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
   }, [community]);
   const g = chessBoard(s);
   const outcome = chess.outcome(s);

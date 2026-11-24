@@ -60,7 +60,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <AccountChip />
-          <span className="hidden sm:block"><ButtonLink href="/play">Play Now</ButtonLink></span>
+          <span className="hidden sm:block"><ButtonLink href="/home">Play Now</ButtonLink></span>
           <button
             ref={button}
             type="button"
@@ -93,7 +93,7 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
-          <ButtonLink href="/play" className="mt-8 w-full py-3.5 text-base">Play Now</ButtonLink>
+          <ButtonLink href="/home" className="mt-8 w-full py-3.5 text-base">Play Now</ButtonLink>
         </nav>
       )}
     </header>
@@ -120,7 +120,7 @@ function MobileAccount({ close }: { close: () => void }) {
         <p className="text-xs text-muted">Guest on this device</p>
       </div>
       <Link href="/profile" onClick={close} className="rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold">Profile</Link>
-      <Link href="/online" onClick={close} className="rounded-full bg-brass px-3 py-1.5 text-xs font-semibold text-ink">Play online</Link>
+      <Link href="/home" onClick={close} className="rounded-full bg-brass px-3 py-1.5 text-xs font-semibold text-ink">Lobby</Link>
     </div>
   );
 }

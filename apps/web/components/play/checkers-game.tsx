@@ -25,7 +25,7 @@ export function CheckersGame() {
   const personality = opp.kind === 'circuit' ? all.find((p) => p.key === opp.key) ?? roster[0] : null;
   useEffect(() => {
     const want = requestedOpponent();
-    if (want && community.some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
+    if (want && [...roster, ...community].some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
   }, [community]);
   const outcome = checkers.outcome(s);
   const toAct = checkers.toAct(s);

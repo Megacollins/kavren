@@ -197,6 +197,7 @@ export function AccountChip() {
       {open && (
         <div role="menu" aria-label="Account" className="absolute right-0 top-[calc(100%+8px)] z-50 w-56 rounded-xl border border-line bg-surface p-1.5 shadow-[0_16px_40px_rgba(0,0,0,.5)]">
           <p className="px-3 pb-2 pt-1.5 text-xs text-muted">Playing as <span className="text-bone">{user.name}</span></p>
+          <Link role="menuitem" href="/home" className={item} onClick={() => setOpen(false)}>Lobby</Link>
           <Link role="menuitem" href="/profile" className={item} onClick={() => setOpen(false)}>Profile and history</Link>
           <Link role="menuitem" href="/online" className={item} onClick={() => setOpen(false)}>Play online</Link>
           <Link role="menuitem" href="/leaderboard" className={item} onClick={() => setOpen(false)}>Leaderboard</Link>

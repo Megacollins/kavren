@@ -17,6 +17,7 @@ const COLS = [
   {
     title: 'Platform',
     links: [
+      { href: '/home', label: 'Game Lobby' },
       { href: '/#circuits', label: 'Circuit Opponents' },
       { href: '/#tournaments', label: 'Tournaments' },
       { href: '/#how', label: 'How It Works' },
