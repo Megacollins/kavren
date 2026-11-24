@@ -51,7 +51,7 @@ const FEATURES = [
   { t: 'Circuit opponents', d: 'Bots whose decision logic is a real circuit published on X Layer. Anyone can check how they choose.' },
   { t: 'Circuit Studio', d: 'Pick a template, adjust what your opponent values, test it on real positions, then publish it as your own.' },
   { t: 'Tournaments', d: 'Single-elimination brackets whose entries, results and champion are recorded on X Layer.' },
-  { t: 'Ratings', d: 'A separate Elo rating for every game, moved by rated quick matches, with a public leaderboard.' },
+  { t: 'Ratings', d: 'A separate Elo rating for every game, moved by rated quick matches.' },
   { t: 'One profile', d: 'One name, avatar and history across all four games. No wallet unless you want one.' },
 ];
 
@@ -234,10 +234,10 @@ export default function Home() {
       {/* COMPETITIVE PREVIEW */}
       <section id="tournaments" className="border-t border-line bg-ink-2">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1fr]">
-          <SectionHead eyebrow="Tournaments and rankings" title="Climb, compete, keep the record">
+          <SectionHead eyebrow="Tournaments" title="Climb, compete, keep the record">
             Every game has its own rating, moved by rated quick matches. Tournaments are single-elimination brackets whose entries, results and champion are written to X Layer, so the record cannot be quietly changed afterwards.
           </SectionHead>
-          <LiveCompetition />
+          <LiveCompetition leaders={false} />
         </div>
       </section>
 

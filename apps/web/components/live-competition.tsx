@@ -17,7 +17,7 @@ const STATUS: Record<string, string> = { open: 'Entries open', running: 'In prog
 interface T { id: number; game: string; name: string; max_players: number; registration_ends: string; status: string; players: number }
 interface Row { id: string; name: string; avatar: string; rating: number; games: number }
 
-export function LiveCompetition() {
+export function LiveCompetition({ leaders = true }: { leaders?: boolean } = {}) {
   const [tours, setTours] = useState<T[] | null>(null);
   const [boards, setBoards] = useState<Record<string, Row[]> | null>(null);
   const [tourErr, setTourErr] = useState<'' | 'off' | 'down'>('');
@@ -30,13 +30,14 @@ export function LiveCompetition() {
         setTours([]);
         setTourErr(e?.status === 503 ? 'off' : 'down'); // 503 = this server has tournaments switched off
       });
+    if (!leaders) return;
     Promise.all(Object.keys(GAME_NAME).map((g) => api<Row[]>(`/api/leaderboard/${g}`).then((r) => [g, r.slice(0, 3)] as const)))
       .then((pairs) => setBoards(Object.fromEntries(pairs)))
       .catch(() => {
         setBoards({});
         setBoardErr(true);
       });
-  }, []);
+  }, [leaders]);
 
   const current = tours?.filter((t) => t.status === 'open' || t.status === 'running') ?? [];
   const ranked = boards ? Object.entries(boards).filter(([, r]) => r.length > 0) : [];
@@ -69,7 +70,7 @@ export function LiveCompetition() {
         </ul>
       </div>
 
-      <div className="rounded-[var(--radius-card)] border border-line bg-surface">
+      {leaders && <div className="rounded-[var(--radius-card)] border border-line bg-surface">
         <div className="flex items-center justify-between border-b border-line px-5 py-3">
           <p className="text-sm font-semibold">Top rated</p>
           <Link href="/leaderboard" className="text-xs text-bone-2 hover:text-bone">Full leaderboard →</Link>
@@ -95,7 +96,7 @@ export function LiveCompetition() {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
