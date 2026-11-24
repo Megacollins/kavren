@@ -61,7 +61,7 @@ export function PlatformHeader() {
         Skip to content
       </a>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/home" className="inline-flex items-center gap-2.5" aria-label="Kavren lobby">
+        <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Kavren home page">
           <Mark />
           <span className="display text-[1.15rem] tracking-[0.06em]">KAVREN</span>
           <span className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">Play</span>
