@@ -201,6 +201,7 @@ function Result({ snap, mySeat, userId }: { snap: Snapshot; mySeat: number; user
         ) : (
           <Link href={`/online?game=${snap.game}`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Play again</Link>
         )}
+        <Link href={`/replay/${snap.matchId}`} className="rounded-full border border-line-strong px-4 py-2 text-sm">Watch replay</Link>
         <Link href="/profile" className="rounded-full border border-line-strong px-4 py-2 text-sm">Your history</Link>
       </div>
     </div>

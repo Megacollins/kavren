@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Avatar } from '@/components/account';
 import { Loading, EmptyState, ErrorState, LinkButton } from '@/components/ui';
@@ -13,6 +14,10 @@ export default function Leaderboard() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState('');
   const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const g = new URLSearchParams(window.location.search).get('game');
+    if (g && GAMES.some(([id]) => id === g)) setGame(g);
+  }, []);
   useEffect(() => {
     setRows(null);
     setErr('');
@@ -44,7 +49,7 @@ export default function Leaderboard() {
             {rows.map((r, i) => (
               <li key={r.id} className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 px-5 py-3">
                 <span className="font-mono text-sm text-muted">{i + 1}</span>
-                <span className="flex items-center gap-3 truncate"><Avatar user={r} /> {r.name}</span>
+                <Link href={`/players/${r.id}`} className="flex min-w-0 items-center gap-3 hover:text-brass"><Avatar user={r} /> <span className="truncate">{r.name}</span></Link>
                 <span className="font-mono text-sm"><span className="text-bone">{r.rating}</span> <span className="text-muted">· {r.wins}W {r.losses}L {r.draws}D</span></span>
               </li>
             ))}

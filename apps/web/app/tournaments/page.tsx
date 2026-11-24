@@ -14,6 +14,8 @@ export default function TournamentsPage() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [cfg, setCfg] = useState<{ enabled: boolean; contract?: string } | null>(null);
   const [err, setErr] = useState('');
+  const [status, setStatus] = useState<'all' | 'open' | 'running' | 'finished'>('all');
+  const [game, setGame] = useState<string>('all');
   useEffect(() => {
     api<{ enabled: boolean; contract?: string }>('/api/tournaments/config')
       .then((c) => {
@@ -23,6 +25,12 @@ export default function TournamentsPage() {
       })
       .catch(() => setErr('Could not reach the game server.'));
   }, []);
+
+  // Open brackets first, then running, then the rest, newest first within each.
+  const rank: Record<string, number> = { open: 0, running: 1, finished: 2, cancelled: 3 };
+  const shown = (rows ?? [])
+    .filter((t) => (status === 'all' || t.status === status) && (game === 'all' || t.game === game))
+    .sort((a, b) => (rank[a.status] ?? 9) - (rank[b.status] ?? 9) || b.id - a.id);
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
@@ -37,7 +45,21 @@ export default function TournamentsPage() {
           <a className="text-bone-2 underline decoration-line-strong underline-offset-4 hover:text-brass" href={`https://www.okx.com/web3/explorer/xlayer/address/${cfg.contract}`} target="_blank" rel="noopener noreferrer">{cfg.contract}</a>
         </p>
       )}
-      <div className="mt-8 space-y-3">
+      {rows && rows.length > 0 && (
+        <div className="mt-8 flex flex-wrap gap-2">
+          <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Status" className="rounded-full border border-line bg-raised px-3 py-2 text-sm text-bone focus:border-brass">
+            <option value="all">Any status</option>
+            <option value="open">Registration open</option>
+            <option value="running">In progress</option>
+            <option value="finished">Finished</option>
+          </select>
+          <select value={game} onChange={(e) => setGame(e.target.value)} aria-label="Game" className="rounded-full border border-line bg-raised px-3 py-2 text-sm text-bone focus:border-brass">
+            <option value="all">All games</option>
+            {Object.entries(GAME_NAME).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
+          </select>
+        </div>
+      )}
+      <div className="mt-4 space-y-3">
         {err && <ErrorState onRetry={() => location.reload()}>{err}</ErrorState>}
         {!err && rows === null && <Loading label="Loading tournaments" lines={3} />}
         {rows && rows.length === 0 && (
@@ -47,7 +69,8 @@ export default function TournamentsPage() {
             <Link href="/online" className="mt-5 inline-block text-sm font-semibold text-brass">Play online →</Link>
           </div>
         )}
-        {rows?.map((t) => (
+        {rows && rows.length > 0 && shown.length === 0 && <p className="rounded-[var(--radius-card)] border border-line bg-surface px-6 py-8 text-center text-sm text-muted">No tournaments match these filters.</p>}
+        {shown.map((t) => (
           <Link key={t.id} href={`/tournaments/${t.id}`} className="block rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-colors hover:border-line-strong">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <span className="display text-2xl">{t.name}</span>

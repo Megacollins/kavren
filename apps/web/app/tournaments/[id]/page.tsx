@@ -121,7 +121,7 @@ export default function TournamentPage({ params }: { params: Promise<{ id: strin
           {t.players.map((p) => (
             <li key={p.address} className="flex items-center gap-3 text-sm">
               <Avatar user={p} />
-              <span className="flex-1 truncate">{p.name}</span>
+              <Link href={`/players/${p.user_id}`} className="flex-1 truncate hover:text-brass">{p.name}</Link>
               <a className="font-mono text-[11px] text-muted underline underline-offset-4 hover:text-brass" href={`${EXPLORER}/tx/${p.tx}`} target="_blank" rel="noopener noreferrer">{short(p.address)}</a>
             </li>
           ))}

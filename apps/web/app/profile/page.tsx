@@ -5,14 +5,7 @@ import Link from 'next/link';
 import { Avatar, AVATAR, useAccount } from '@/components/account';
 import { api } from '@/lib/api';
 import { ButtonLink } from '@/components/brand';
-
-const GAME_NAME: Record<string, string> = { pool: '8-Ball Pool', chess: 'Chess', checkers: 'Checkers', ludo: 'Ludo' };
-
-interface Profile {
-  user: { id: string; name: string; avatar: string; created_at: string };
-  ratings: { game: string; rating: number; games: number; wins: number; losses: number; draws: number }[];
-  matches: { id: string; game: string; rated: boolean; players: { userId: string; name: string; seat: number }[]; winners: number[]; reason: string; ended_at: string }[];
-}
+import { Matches, Ratings, type Profile } from '@/components/profile-parts';
 
 export default function ProfilePage() {
   const { ready, user, token, ask, update, signOut } = useAccount();
@@ -82,48 +75,19 @@ export default function ProfilePage() {
             <button disabled={saving} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink disabled:opacity-40">Save name</button>
             <button type="button" onClick={signOut} className="rounded-full border border-line-strong px-4 py-2 text-sm">Sign out</button>
           </div>
-          <p className="mt-3 text-xs text-muted">Signing out of a guest profile on this device cannot be undone yet. Account linking comes later.</p>
+          <p className="mt-3 text-xs text-muted">A guest profile lives only on this device. If you sign out, it cannot be recovered.</p>
         </form>
 
-        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
-          <p className="eyebrow">Ratings</p>
-          {p && p.ratings.length === 0 && <p className="mt-3 text-sm text-muted">No rated games yet. Quick match games are rated.</p>}
-          <ul className="mt-3 divide-y divide-line">
-            {p?.ratings.map((r) => (
-              <li key={r.game} className="flex items-baseline justify-between py-2.5">
-                <span>{GAME_NAME[r.game]}</span>
-                <span className="font-mono text-sm"><span className="text-bone">{r.rating}</span> <span className="text-muted">· {r.wins}W {r.losses}L {r.draws}D</span></span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <Ratings rows={p?.ratings} empty="No rated games yet. Quick match games are rated." />
       </div>
 
-      <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-5">
-        <p className="eyebrow">Recent matches</p>
-        {p && p.matches.length === 0 && (
-          <div className="mt-3 text-sm text-muted">
-            No online matches yet. <Link href="/online" className="text-brass hover:text-brass-bright">Play online →</Link>
-          </div>
-        )}
-        <ul className="mt-3 divide-y divide-line">
-          {p?.matches.map((m) => {
-            const mine = m.players.find((x) => x.userId === me.id);
-            const res = m.winners.length === 0 ? 'Draw' : mine && m.winners.includes(mine.seat) ? 'Won' : 'Lost';
-            const opp = m.players.filter((x) => x.userId !== me.id).map((x) => x.name).join(', ');
-            return (
-              <li key={m.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-sm">
-                <span>
-                  <span className={res === 'Won' ? 'text-win' : res === 'Lost' ? 'text-ember' : 'text-bone-2'}>{res}</span>{' '}
-                  {GAME_NAME[m.game]} vs {opp || '—'} <span className="text-muted">· {m.reason}{m.rated ? ' · rated' : ''}</span>
-                </span>
-                <span className="font-mono text-xs text-muted">{new Date(m.ended_at).toLocaleString()}</span>
-              </li>
-            );
-          })}
-        </ul>
+      <div className="mt-6">
+        <Matches rows={p?.matches} me={me.id} empty={<>No online matches yet. <Link href="/online" className="text-brass hover:text-brass-bright">Play online →</Link></>} />
       </div>
-      <ButtonLink href="/online" className="mt-8">Play online</ButtonLink>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <ButtonLink href="/online">Play online</ButtonLink>
+        <ButtonLink href={`/players/${me.id}`} variant="ghost">See your public profile</ButtonLink>
+      </div>
     </section>
   );
 }
