@@ -11,6 +11,7 @@ import { compileScorer, bytesToHex, KAVREN_PROCESSOR, BEM, type Personality } fr
 import { connectXLayer } from '@/lib/wallet';
 import { api } from '@/lib/api';
 import { useAccount } from '../account';
+import { useToast } from '../toast';
 
 const RPC = 'https://rpc.xlayer.tech';
 const EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
@@ -43,6 +44,7 @@ type Step = 'idle' | 'connect' | 'faucet' | 'approve' | 'mint' | 'tapeout' | 'si
 
 export function PublishPanel({ p, name }: { p: Personality; name: string }) {
   const { user, token, ask } = useAccount();
+  const toast = useToast();
   const [step, setStep] = useState<Step>('idle');
   const [err, setErr] = useState('');
   const [addr, setAddr] = useState<string | null>(null);
@@ -116,10 +118,12 @@ export function PublishPanel({ p, name }: { p: Personality; name: string }) {
       setStep('register');
       await api('/api/circuits', { method: 'POST', token, body: JSON.stringify({ id, game: p.game, name: clean, weights: p.scorer.weights, tx: r.transactionHash, signature }) });
       setDone({ id, tx: r.transactionHash });
+      toast({ tone: 'success', text: `Circuit #${id} is live on X Layer.`, href: `${EXPLORER}/tx/${r.transactionHash}`, linkText: 'Transaction' });
       setStep('done');
       await refresh(address);
     } catch (e: any) {
       setErr(e?.code === 4001 ? 'Cancelled in your wallet.' : e.message);
+      toast({ tone: 'error', text: e?.code === 4001 ? 'Cancelled in your wallet.' : 'Publishing stopped. Details are in the publish panel.' });
       setStep('idle');
     }
   }

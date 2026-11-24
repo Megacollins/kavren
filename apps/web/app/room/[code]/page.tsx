@@ -3,6 +3,7 @@
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Avatar, useAccount } from '@/components/account';
+import { useToast } from '@/components/toast';
 import { getSocket, emitAck } from '@/lib/socket';
 import { OnlineBoard } from '@/components/online/boards';
 import type { Snapshot } from '@/components/online/types';
@@ -22,6 +23,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
   const [conn, setConn] = useState<'connecting' | 'online' | 'offline'>('connecting');
   const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState(false);
+  const toast = useToast();
   const pending = useRef(false);
 
   useEffect(() => {
@@ -120,7 +122,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
             <p className="mt-2 text-sm text-bone-2">Send this link. The game starts as soon as every seat is taken.</p>
             <div className="mt-4 flex gap-2">
               <input readOnly value={link} aria-label="Invite link" className="min-w-0 flex-1 rounded-lg border border-line bg-raised px-3 py-2 font-mono text-xs" onFocus={(e) => e.target.select()} />
-              <button type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">
+              <button type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => { setCopied(true); toast({ tone: 'success', text: 'Invite link copied. Send it to a friend.' }); setTimeout(() => setCopied(false), 1500); }, () => toast({ tone: 'error', text: 'Could not copy. Select the link and copy it yourself.' }))} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">
                 {copied ? 'Copied' : 'Copy'}
               </button>
             </div>

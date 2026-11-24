@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Avatar, useAccount } from '@/components/account';
 import { connectXLayer, signTypedData } from '@/lib/wallet';
+import { useToast } from '@/components/toast';
 
 const EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
 const GAME_NAME: Record<string, string> = { pool: '8-Ball Pool', chess: 'Chess', checkers: 'Checkers', ludo: 'Ludo' };
@@ -21,6 +22,7 @@ interface T {
 export default function TournamentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { user, token, ask } = useAccount();
+  const toast = useToast();
   const [t, setT] = useState<T | null>(null);
   const [err, setErr] = useState('');
   const [step, setStep] = useState<'' | 'wallet' | 'sign' | 'relay'>('');
@@ -45,6 +47,7 @@ export default function TournamentPage({ params }: { params: Promise<{ id: strin
       setStep('relay');
       const r = await api<{ tx: string }>(`/api/tournaments/${id}/register`, { method: 'POST', token, body: JSON.stringify({ address, deadline, signature }) });
       setDone(r.tx);
+      toast({ tone: 'success', text: 'You are entered. Your entry is recorded on X Layer.', href: `${EXPLORER}/tx/${r.tx}`, linkText: 'Transaction' });
       await load();
     } catch (e: any) {
       setErr(e?.code === 4001 ? 'Signature cancelled.' : e.message);

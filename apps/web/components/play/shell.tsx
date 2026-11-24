@@ -1,6 +1,7 @@
 'use client';
 
 import type { Personality } from '@kavren/circuits';
+import { Button } from '../ui';
 
 export type Opponent = { kind: 'friend' } | { kind: 'circuit'; key: string };
 
@@ -64,13 +65,8 @@ export function GameLayout({ title, board, side, wide = false, online }: { title
 
 export function SmallButton({ onClick, children, primary = false, disabled = false }: { onClick: () => void; children: React.ReactNode; primary?: boolean; disabled?: boolean }) {
   return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${primary ? 'bg-brass text-ink hover:bg-brass-bright' : 'border border-line-strong text-bone hover:border-bone-2'}`}
-    >
+    <Button variant={primary ? 'primary' : 'secondary'} disabled={disabled} onClick={onClick}>
       {children}
-    </button>
+    </Button>
   );
 }

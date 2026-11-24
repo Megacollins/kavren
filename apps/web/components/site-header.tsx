@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Wordmark, ButtonLink } from './brand';
-import { AccountChip } from './account';
+import { AccountChip, Avatar, useAccount } from './account';
 
 const NAV = [
   { href: '/#games', label: 'Games' },
@@ -60,7 +60,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <AccountChip />
-          <ButtonLink href="/play" className="hidden sm:inline-flex">Play Now</ButtonLink>
+          <span className="hidden sm:block"><ButtonLink href="/play">Play Now</ButtonLink></span>
           <button
             ref={button}
             type="button"
@@ -83,6 +83,7 @@ export function SiteHeader() {
 
       {open && (
         <nav id="mobile-nav" aria-label="Mobile" className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink px-4 pb-10 pt-4 lg:hidden">
+          <MobileAccount close={() => setOpen(false)} />
           <ul className="divide-y divide-line">
             {NAV.map((n) => (
               <li key={n.href}>
@@ -96,5 +97,30 @@ export function SiteHeader() {
         </nav>
       )}
     </header>
+  );
+}
+
+function MobileAccount({ close }: { close: () => void }) {
+  const { ready, user, ask } = useAccount();
+  if (!ready) return null;
+  if (!user)
+    return (
+      <div className="mb-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
+        <p className="text-sm text-bone-2">Pick a name to play online, keep ratings and enter tournaments. No email or wallet.</p>
+        <button type="button" onClick={() => { close(); ask(); }} className="mt-3 w-full rounded-full border border-line-strong py-2.5 text-sm font-semibold">
+          Pick a name
+        </button>
+      </div>
+    );
+  return (
+    <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3">
+      <Avatar user={user} size={36} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold">{user.name}</p>
+        <p className="text-xs text-muted">Guest on this device</p>
+      </div>
+      <Link href="/profile" onClick={close} className="rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold">Profile</Link>
+      <Link href="/online" onClick={close} className="rounded-full bg-brass px-3 py-1.5 text-xs font-semibold text-ink">Play online</Link>
+    </div>
   );
 }

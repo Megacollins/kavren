@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { Avatar } from '@/components/account';
+import { Loading, EmptyState, ErrorState, LinkButton } from '@/components/ui';
 
 const GAMES = [['pool', '8-Ball Pool'], ['chess', 'Chess'], ['checkers', 'Checkers'], ['ludo', 'Ludo']] as const;
 type Row = { id: string; name: string; avatar: string; rating: number; games: number; wins: number; losses: number; draws: number };
@@ -11,11 +12,12 @@ export default function Leaderboard() {
   const [game, setGame] = useState<string>('pool');
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState('');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     setRows(null);
     setErr('');
     api<Row[]>(`/api/leaderboard/${game}`).then(setRows).catch(() => setErr('Could not reach the game server.'));
-  }, [game]);
+  }, [game, attempt]);
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
@@ -30,13 +32,12 @@ export default function Leaderboard() {
         ))}
       </div>
       <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface" role="tabpanel">
-        {err && <p className="px-6 py-10 text-center text-sm text-ember">{err}</p>}
-        {!err && rows === null && <p className="px-6 py-10 text-center text-sm text-muted">Loading…</p>}
+        {err && <div className="p-5"><ErrorState onRetry={() => setAttempt((a) => a + 1)}>{err}</ErrorState></div>}
+        {!err && rows === null && <div className="px-5 py-6"><Loading label="Loading rankings" lines={4} /></div>}
         {rows && rows.length === 0 && (
-          <div className="px-6 py-14 text-center">
-            <p className="font-semibold">No rated matches yet</p>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-muted">The first rated quick match in this game puts both players on the board.</p>
-          </div>
+          <EmptyState title="No rated matches yet" action={<LinkButton href={`/online?game=${game}`} variant="primary">Find a rated match</LinkButton>}>
+            The first rated quick match in this game puts both players on the board.
+          </EmptyState>
         )}
         {rows && rows.length > 0 && (
           <ol className="divide-y divide-line">

@@ -7,6 +7,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Avatar } from './account';
+import { Skeleton as SharedSkeleton } from './ui';
+
+const Skeleton = ({ lines }: { lines: number }) => <div className="px-5 py-5"><SharedSkeleton lines={lines} /></div>;
 
 const GAME_NAME: Record<string, string> = { pool: '8-Ball Pool', chess: 'Chess', checkers: 'Checkers', ludo: 'Ludo' };
 const STATUS: Record<string, string> = { open: 'Entries open', running: 'In progress', finished: 'Finished', cancelled: 'Cancelled' };
@@ -93,16 +96,6 @@ export function LiveCompetition() {
           ))}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Skeleton({ lines }: { lines: number }) {
-  return (
-    <div className="space-y-3 px-5 py-5" aria-hidden="true">
-      {Array.from({ length: lines }, (_, i) => (
-        <div key={i} className="h-4 animate-pulse rounded bg-raised" style={{ width: `${80 - i * 15}%` }} />
-      ))}
     </div>
   );
 }

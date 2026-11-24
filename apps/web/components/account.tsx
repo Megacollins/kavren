@@ -135,8 +135,42 @@ function NameDialog({ onClose, onSubmit }: { onClose: () => void; onSubmit: (nam
   );
 }
 
+/** Header account control: "Sign in" for visitors, an account menu for signed-in players. */
 export function AccountChip() {
-  const { ready, user, ask } = useAccount();
+  const { ready, user, ask, signOut } = useAccount();
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const first = wrap.current?.querySelector<HTMLElement>('[role=menuitem]');
+    first?.focus();
+    const onDown = (e: MouseEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const items = [...(wrap.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])];
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        button.current?.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        items[(i + 1) % items.length]?.focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[(i - 1 + items.length) % items.length]?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   if (!ready) return <span className="h-9 w-9" />;
   if (!user)
     return (
@@ -144,10 +178,42 @@ export function AccountChip() {
         Sign in
       </button>
     );
+  const item = 'block w-full rounded-lg px-3 py-2 text-left text-sm text-bone-2 outline-none hover:bg-raised hover:text-bone focus-visible:bg-raised focus-visible:text-bone';
   return (
-    <Link href="/profile" className="inline-flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-3 text-sm hover:border-line-strong" aria-label={`Your profile, ${user.name}`}>
-      <Avatar user={user} />
-      <span className="hidden max-w-[8rem] truncate sm:inline">{user.name}</span>
-    </Link>
+    <div ref={wrap} className="relative">
+      <button
+        ref={button}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-3 text-sm hover:border-line-strong"
+      >
+        <Avatar user={user} />
+        <span className="hidden max-w-[8rem] truncate sm:inline">{user.name}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`}><path d="M2 3.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" /></svg>
+        <span className="sr-only">Account menu</span>
+      </button>
+      {open && (
+        <div role="menu" aria-label="Account" className="absolute right-0 top-[calc(100%+8px)] z-50 w-56 rounded-xl border border-line bg-surface p-1.5 shadow-[0_16px_40px_rgba(0,0,0,.5)]">
+          <p className="px-3 pb-2 pt-1.5 text-xs text-muted">Playing as <span className="text-bone">{user.name}</span></p>
+          <Link role="menuitem" href="/profile" className={item} onClick={() => setOpen(false)}>Profile and history</Link>
+          <Link role="menuitem" href="/online" className={item} onClick={() => setOpen(false)}>Play online</Link>
+          <Link role="menuitem" href="/leaderboard" className={item} onClick={() => setOpen(false)}>Leaderboard</Link>
+          <div className="my-1 border-t border-line" />
+          <button
+            role="menuitem"
+            type="button"
+            className={item}
+            onClick={() => {
+              setOpen(false);
+              if (confirm('Sign out of this guest profile? You cannot get back into it on this device afterwards.')) signOut();
+            }}
+          >
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

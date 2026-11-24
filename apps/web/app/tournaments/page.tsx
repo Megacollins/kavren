@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { Loading, ErrorState, Pill } from '@/components/ui';
 
 const GAME_NAME: Record<string, string> = { pool: '8-Ball Pool', chess: 'Chess', checkers: 'Checkers', ludo: 'Ludo' };
 const STATUS: Record<string, string> = { open: 'Registration open', running: 'In progress', finished: 'Finished', cancelled: 'Cancelled' };
@@ -37,8 +38,8 @@ export default function TournamentsPage() {
         </p>
       )}
       <div className="mt-8 space-y-3">
-        {err && <p className="text-sm text-ember">{err}</p>}
-        {!err && rows === null && <p className="text-sm text-muted">Loading…</p>}
+        {err && <ErrorState onRetry={() => location.reload()}>{err}</ErrorState>}
+        {!err && rows === null && <Loading label="Loading tournaments" lines={3} />}
         {rows && rows.length === 0 && (
           <div className="rounded-[var(--radius-card)] border border-line bg-surface px-6 py-14 text-center">
             <p className="font-semibold">{cfg?.enabled === false ? 'Tournaments open soon' : 'No tournaments yet'}</p>
@@ -50,7 +51,7 @@ export default function TournamentsPage() {
           <Link key={t.id} href={`/tournaments/${t.id}`} className="block rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-colors hover:border-line-strong">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <span className="display text-2xl">{t.name}</span>
-              <span className={`rounded-full px-2.5 py-1 font-mono text-[10px] ${t.status === 'open' ? 'border border-felt-light/60 bg-felt-deep text-win' : 'border border-line text-muted'}`}>{STATUS[t.status] ?? t.status}</span>
+              <Pill tone={t.status === 'open' ? 'live' : t.status === 'running' ? 'warn' : 'neutral'}>{STATUS[t.status] ?? t.status}</Pill>
             </div>
             <p className="mt-2 text-sm text-bone-2">
               {GAME_NAME[t.game]} · {t.players}/{t.max_players} players · {t.status === 'open' ? `entries close ${new Date(t.registration_ends).toLocaleString()}` : `#${t.id} on X Layer`}

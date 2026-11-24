@@ -3,7 +3,7 @@
 // Interactive boards shared by local and online play. They render a state and report moves;
 // they never decide whose turn it is or apply anything themselves.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { chess, chessBoard, checkersMoves, encodeCheckersMove, sqName, isKing, checkersOwner, type ChessState, type CheckersState } from '@kavren/engine';
 import { Piece } from '../chess-pieces';
 
@@ -13,6 +13,11 @@ const NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 
 export function ChessBoardInteractive({ state, canMove, onMove, flip = false }: { state: ChessState; canMove: boolean; onMove: (uci: string) => void; flip?: boolean }) {
   const [sel, setSel] = useState<string | null>(null);
   const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
+  // A new position (opponent replied, new game) clears any half-made selection.
+  useEffect(() => {
+    setSel(null);
+    setPromo(null);
+  }, [state]);
   const g = chessBoard(state);
   const legal = useMemo(() => (canMove ? chess.legalActions(state) : []), [state, canMove]);
   const last = state.moves[state.moves.length - 1];
@@ -109,6 +114,7 @@ export function Man({ seat, king }: { seat: number; king: boolean }) {
 export function CheckersBoardInteractive({ state, canMove, onMove, lastPath = [], flip = false }: { state: CheckersState; canMove: boolean; onMove: (action: string, path: number[]) => void; lastPath?: number[]; flip?: boolean }) {
   const [sel, setSel] = useState<number | null>(null);
   const moves = useMemo(() => (canMove ? checkersMoves(state) : []), [state, canMove]);
+  useEffect(() => setSel(null), [state]);
   const mustCapture = moves.some((m) => m.captures.length > 0);
   const targets = new Set(sel !== null ? moves.filter((m) => m.path[0] === sel).map((m) => m.path[m.path.length - 1]) : []);
   const movable = new Set(moves.map((m) => m.path[0]));
