@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useCommunity, requestedOpponent } from '../community';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pool, poolShoot, poolTargets, canPlace, encodePool, groupOf, HEAD_STRING_X, TABLE, BALL_R, type PoolState, type SimResult } from '@kavren/engine';
 import { PERSONALITIES, poolCandidates, withAimError, decide, type Decision } from '@kavren/circuits';
@@ -124,7 +125,13 @@ export function PoolGame() {
   const [message, setMessage] = useState<string>('');
   const gen = useRef(0);
 
-  const personality = opp.kind === 'circuit' ? roster.find((p) => p.key === opp.key)! : null;
+  const community = useCommunity('pool');
+  const all = [...roster, ...community];
+  const personality = opp.kind === 'circuit' ? all.find((p) => p.key === opp.key) ?? roster[0] : null;
+  useEffect(() => {
+    const want = requestedOpponent();
+    if (want && community.some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
+  }, [community]);
   const toAct = pool.toAct(s);
   const isCircuit = personality !== null && toAct === 1;
   const humanTurn = toAct !== null && !isCircuit && !playback && !thinking;
@@ -290,7 +297,7 @@ export function PoolGame() {
       board={board}
       side={
         <>
-          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={roster} />
+          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={all} />
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
             <StatusLine tone={tone}>{status}</StatusLine>
             <p className="mt-1 min-h-[2.5em] text-xs text-bone-2" aria-live="polite">{outcome.over ? outcome.reason : message}</p>

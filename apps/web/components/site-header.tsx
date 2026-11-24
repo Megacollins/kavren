@@ -7,8 +7,8 @@ import { AccountChip } from './account';
 
 const NAV = [
   { href: '/#games', label: 'Games' },
-  { href: '/#features', label: 'Features' },
-  { href: '/#circuits', label: 'Circuit Opponents' },
+  { href: '/circuits', label: 'Circuits' },
+  { href: '/studio', label: 'Studio' },
   { href: '/tournaments', label: 'Tournaments' },
   { href: '/#how', label: 'How It Works' },
   { href: '/leaderboard', label: 'Leaderboard' },

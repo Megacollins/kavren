@@ -22,6 +22,11 @@ import type { Game, User } from './store.ts';
 import { GAMES } from './store.ts';
 
 const abi = abiJson as any;
+const KAVREN_TRANSISTORS = '0xcbc0cedc1804a4949cec62106845f15148c20457' as Address;
+const nandAbi = [
+  { type: 'function', name: 'balanceOf', stateMutability: 'view', inputs: [{ type: 'address' }, { type: 'uint256' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'safeTransferFrom', stateMutability: 'nonpayable', inputs: [{ type: 'address' }, { type: 'address' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'bytes' }], outputs: [] },
+] as const;
 const STATUS = ['none', 'open', 'running', 'finished', 'cancelled'] as const;
 
 export interface BracketMatch {
@@ -89,9 +94,9 @@ export class Tournaments {
   }
 
   /** Organizer transactions go out one at a time (simple nonce safety). */
-  private send(functionName: string, args: unknown[]): Promise<{ hash: Hex; logs: any[] }> {
+  private send(functionName: string, args: unknown[], target: { address: Address; abi: any } = { address: this.address, abi }): Promise<{ hash: Hex; logs: any[] }> {
     const run = async () => {
-      const hash = await this.wc.writeContract({ address: this.address, abi, functionName, args, chain: this.wc.chain, account: this.wc.account! } as any);
+      const hash = await this.wc.writeContract({ address: target.address, abi: target.abi, functionName, args, chain: this.wc.chain, account: this.wc.account! } as any);
       const r = await this.pc.waitForTransactionReceipt({ hash });
       if (r.status !== 'success') throw new Error(`${functionName} reverted (${hash})`);
       return { hash, logs: r.logs };
@@ -145,6 +150,25 @@ export class Tournaments {
     await this.db.query("update tournaments set status = 'running', start_tx = $2, bracket = $3 where id = $1", [id, hash, JSON.stringify(bracket)]);
     await this.advance(id);
     return { tx: hash, bracket };
+  }
+
+  // ---------------- transistor faucet (Circuit Studio) ----------------
+  /** NAND transistors the organizer holds on the Kavren processor, available to give to players. */
+  async faucetBalance(): Promise<bigint> {
+    return this.pc.readContract({ address: KAVREN_TRANSISTORS, abi: nandAbi, functionName: 'balanceOf', args: [this.organizer, 0n] } as any) as Promise<bigint>;
+  }
+
+  /** Gives a player enough NAND to tape out one Studio circuit (one claim per user per day). */
+  async giveTransistors(user: User, to: Address, amount: number) {
+    if (!Number.isInteger(amount) || amount < 1 || amount > 400) throw new Error('amount must be 1-400 gates');
+    await this.db.query('create table if not exists faucet_claims (user_id text not null, address text not null, amount integer not null, tx text not null, created_at timestamptz not null default now())');
+    const [recent] = await this.db.query<any>("select 1 from faucet_claims where user_id = $1 and created_at > now() - interval '1 day'", [user.id]);
+    if (recent) throw new Error('One transistor gift per day. Try again tomorrow.');
+    const have = await this.faucetBalance();
+    if (have < BigInt(amount)) throw new Error('The Kavren transistor faucet is empty right now. You can mint your own (0.01 BEM per mint).');
+    const { hash } = await this.send('safeTransferFrom', [this.organizer, to, 0n, BigInt(amount), '0x'], { address: KAVREN_TRANSISTORS, abi: nandAbi });
+    await this.db.query('insert into faucet_claims (user_id, address, amount, tx) values ($1,$2,$3,$4)', [user.id, to.toLowerCase(), amount, hash]);
+    return { tx: hash, amount };
   }
 
   // ---------------- registration ----------------

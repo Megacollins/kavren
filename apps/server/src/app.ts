@@ -6,6 +6,7 @@ import { openDb } from './db.ts';
 import { Store, GAMES, cleanName, type Game, type User } from './store.ts';
 import { Lobby } from './rooms.ts';
 import { Tournaments } from './tournaments.ts';
+import { CommunityCircuits } from './circuits.ts';
 import { timingSafeEqual } from 'node:crypto';
 
 export async function startServer(port = Number(process.env.PORT ?? 3241)) {
@@ -19,6 +20,8 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
   const sweeper = setInterval(() => lobby.sweep(), 5_000);
   const tournaments = Tournaments.fromEnv(db, lobby);
   if (tournaments) await tournaments.init();
+  const community = new CommunityCircuits(db);
+  await community.init();
   const adminToken = process.env.ADMIN_TOKEN ?? '';
   const isAdmin = (req: IncomingMessage) => {
     const got = Buffer.from((req.headers.authorization ?? '').replace(/^Bearer /, ''));
@@ -58,6 +61,33 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
       return void res.end();
     }
     if (p === '/health') return send(res, 200, { ok: true }, req);
+    // ----- community circuits (Circuit Studio) -----
+    if (p === '/api/circuits' && req.method === 'GET') return send(res, 200, await community.list(url.searchParams.get('game') ?? undefined), req);
+    if (p === '/api/circuits' && req.method === 'POST') {
+      const u = await auth(req);
+      if (!u) return send(res, 401, { error: 'not signed in' }, req);
+      try {
+        return send(res, 200, await community.register(u, await body(req)), req);
+      } catch (e: any) {
+        return send(res, 400, { error: String(e?.message ?? e) }, req);
+      }
+    }
+    if (p === '/api/studio/faucet' && req.method === 'GET') {
+      if (!tournaments) return send(res, 200, { available: 0 }, req);
+      return send(res, 200, { available: Number(await tournaments.faucetBalance().catch(() => 0n)), organizer: tournaments.organizer }, req);
+    }
+    if (p === '/api/studio/faucet' && req.method === 'POST') {
+      const u = await auth(req);
+      if (!u) return send(res, 401, { error: 'not signed in' }, req);
+      if (!tournaments) return send(res, 503, { error: 'The transistor faucet is not configured on this server.' }, req);
+      const b = await body(req);
+      if (!/^0x[0-9a-fA-F]{40}$/.test(b.address ?? '')) return send(res, 400, { error: 'bad address' }, req);
+      try {
+        return send(res, 200, await tournaments.giveTransistors(u, b.address, Number(b.amount)), req);
+      } catch (e: any) {
+        return send(res, 400, { error: String(e?.shortMessage ?? e?.message ?? e) }, req);
+      }
+    }
     // ----- tournaments -----
     if (p === '/api/tournaments/config') return send(res, 200, tournaments ? { enabled: true, contract: tournaments.address, organizer: tournaments.organizer, chainId: 196 } : { enabled: false }, req);
     if (p.startsWith('/api/tournaments') || p.startsWith('/api/admin/tournaments')) {

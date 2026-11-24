@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCommunity, requestedOpponent } from './community';
 import { checkers, checkersMoves, encodeCheckersMove, sqName, isKing, checkersOwner, type CheckersState } from '@kavren/engine';
 import { PERSONALITIES, checkersCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
@@ -34,7 +35,13 @@ export function CheckersGame() {
   const [thinking, setThinking] = useState(false);
   const gen = useRef(0);
 
-  const personality = opp.kind === 'circuit' ? roster.find((p) => p.key === opp.key)! : null;
+  const community = useCommunity('checkers');
+  const all = [...roster, ...community];
+  const personality = opp.kind === 'circuit' ? all.find((p) => p.key === opp.key) ?? roster[0] : null;
+  useEffect(() => {
+    const want = requestedOpponent();
+    if (want && community.some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
+  }, [community]);
   const outcome = checkers.outcome(s);
   const toAct = checkers.toAct(s);
   const humanTurn = toAct !== null && (opp.kind === 'friend' || toAct === 0) && !thinking;
@@ -133,7 +140,7 @@ export function CheckersGame() {
       board={board}
       side={
         <>
-          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={roster} />
+          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={all} />
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
             <StatusLine tone={tone}>{status}</StatusLine>
             <p className="mt-1 text-xs text-muted">

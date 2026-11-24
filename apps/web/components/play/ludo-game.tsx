@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCommunity, requestedOpponent } from './community';
 import { ludo, die, movableTokens, ludoAbsolute, LUDO_SAFE, HOME, type LudoState, type Colour } from '@kavren/engine';
 import { PERSONALITIES, ludoCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
@@ -155,7 +156,13 @@ export function LudoGame() {
   const [shown, setShown] = useState<number | null>(null);
   const gen = useRef(0);
 
-  const personality = opp.kind === 'circuit' ? roster.find((p) => p.key === opp.key)! : null;
+  const community = useCommunity('ludo');
+  const all = [...roster, ...community];
+  const personality = opp.kind === 'circuit' ? all.find((p) => p.key === opp.key) ?? roster[0] : null;
+  useEffect(() => {
+    const want = requestedOpponent();
+    if (want && community.some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
+  }, [community]);
   const isCircuitSeat = (seat: number) => personality !== null && seat !== 0;
   const outcome = ludo.outcome(s);
   const toAct = ludo.toAct(s);
@@ -234,7 +241,7 @@ export function LudoGame() {
       board={<Board s={s} movable={humanTurn ? movable : []} onToken={(t) => setS((cur) => ludo.apply(cur, { t: 'move', token: t }))} />}
       side={
         <>
-          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={roster} friendLabel="Friends on this device" />
+          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={all} friendLabel="Friends on this device" />
           <div className="flex gap-2" role="group" aria-label="Number of players">
             {[2, 4].map((n) => (
               <SmallButton key={n} primary={players === n} onClick={() => { setPlayers(n as 2 | 4); reset(n as 2 | 4); }}>{n} players</SmallButton>

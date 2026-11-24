@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCommunity, requestedOpponent } from './community';
 import { chess, chessBoard, type ChessState } from '@kavren/engine';
 import { PERSONALITIES, chessCandidates, decide, type Decision } from '@kavren/circuits';
 import { Piece } from '../chess-pieces';
@@ -22,7 +23,13 @@ export function ChessGame() {
   const [thinking, setThinking] = useState(false);
   const gen = useRef(0);
 
-  const personality = opp.kind === 'circuit' ? roster.find((p) => p.key === opp.key)! : null;
+  const community = useCommunity('chess');
+  const all = [...roster, ...community];
+  const personality = opp.kind === 'circuit' ? all.find((p) => p.key === opp.key) ?? roster[0] : null;
+  useEffect(() => {
+    const want = requestedOpponent();
+    if (want && community.some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
+  }, [community]);
   const g = chessBoard(s);
   const outcome = chess.outcome(s);
   const toAct = chess.toAct(s);
@@ -143,7 +150,7 @@ export function ChessGame() {
       board={board}
       side={
         <>
-          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={roster} />
+          <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={all} />
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
             <StatusLine tone={tone}>{status}</StatusLine>
             <p className="mt-1 text-xs text-muted">{opp.kind === 'circuit' ? 'You play White.' : 'Pass the device after each move.'}</p>

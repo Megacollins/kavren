@@ -13,3 +13,4 @@ apps/server/data-localchain
 
 .vercel
 .env*
+apps/server/data-dev

@@ -9,6 +9,7 @@ COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 RUN npm ci --workspace @kavren/server --omit=dev --no-audit --no-fund
 COPY packages/engine packages/engine
+COPY packages/circuits packages/circuits
 COPY apps/server/src apps/server/src
 USER node
 EXPOSE 3241
