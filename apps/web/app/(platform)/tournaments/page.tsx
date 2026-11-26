@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { withLiveStatus } from '@/lib/tournament';
 import { Loading, ErrorState, Pill } from '@/components/ui';
 
 const GAME_NAME: Record<string, string> = { pool: '8-Ball Pool', chess: 'Chess', checkers: 'Checkers', ludo: 'Ludo' };
-const STATUS: Record<string, string> = { open: 'Registration open', running: 'In progress', finished: 'Finished', cancelled: 'Cancelled' };
+const STATUS: Record<string, string> = { open: 'Registration open', closed: 'Registration closed', running: 'In progress', finished: 'Finished', cancelled: 'Cancelled' };
 
 interface Row { id: number; game: string; name: string; max_players: number; registration_ends: string; status: string; players: number }
 
@@ -20,14 +21,14 @@ export default function TournamentsPage() {
     api<{ enabled: boolean; contract?: string }>('/api/tournaments/config')
       .then((c) => {
         setCfg(c);
-        if (c.enabled) return api<Row[]>('/api/tournaments').then(setRows);
+        if (c.enabled) return api<Row[]>('/api/tournaments').then((r) => setRows(r.map(withLiveStatus)));
         setRows([]);
       })
       .catch(() => setErr('Could not reach the game server.'));
   }, []);
 
   // Open brackets first, then running, then the rest, newest first within each.
-  const rank: Record<string, number> = { open: 0, running: 1, finished: 2, cancelled: 3 };
+  const rank: Record<string, number> = { open: 0, running: 1, closed: 2, finished: 3, cancelled: 4 };
   const shown = (rows ?? [])
     .filter((t) => (status === 'all' || t.status === status) && (game === 'all' || t.game === game))
     .sort((a, b) => (rank[a.status] ?? 9) - (rank[b.status] ?? 9) || b.id - a.id);
@@ -77,7 +78,7 @@ export default function TournamentsPage() {
               <Pill tone={t.status === 'open' ? 'live' : t.status === 'running' ? 'warn' : 'neutral'}>{STATUS[t.status] ?? t.status}</Pill>
             </div>
             <p className="mt-2 text-sm text-bone-2">
-              {GAME_NAME[t.game]} · {t.players}/{t.max_players} players · {t.status === 'open' ? `entries close ${new Date(t.registration_ends).toLocaleString()}` : `#${t.id} on X Layer`}
+              {GAME_NAME[t.game]} · {t.players}/{t.max_players} players · {t.status === 'open' ? `entries close ${new Date(t.registration_ends).toLocaleString()}` : t.status === 'closed' ? `entries closed ${new Date(t.registration_ends).toLocaleDateString()}` : `#${t.id} on X Layer`}
             </p>
           </Link>
         ))}

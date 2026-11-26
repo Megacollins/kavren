@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { withLiveStatus } from '@/lib/tournament';
 import { Skeleton as SharedSkeleton } from './ui';
 
 const Skeleton = ({ lines }: { lines: number }) => <div className="px-5 py-5"><SharedSkeleton lines={lines} /></div>;
@@ -21,7 +22,7 @@ export function LiveCompetition() {
 
   useEffect(() => {
     api<T[]>('/api/tournaments')
-      .then(setTours)
+      .then((r) => setTours(r.map(withLiveStatus)))
       .catch((e) => {
         setTours([]);
         setTourErr(e?.status === 503 ? 'off' : 'down'); // 503 = this server has tournaments switched off

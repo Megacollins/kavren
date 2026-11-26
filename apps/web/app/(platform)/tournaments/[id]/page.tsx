@@ -3,6 +3,7 @@
 import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { withLiveStatus } from '@/lib/tournament';
 import { Avatar, useAccount } from '@/components/account';
 import { connectXLayer, signTypedData } from '@/lib/wallet';
 import { useToast } from '@/components/toast';
@@ -28,7 +29,7 @@ export default function TournamentPage({ params }: { params: Promise<{ id: strin
   const [step, setStep] = useState<'' | 'wallet' | 'sign' | 'relay'>('');
   const [done, setDone] = useState<string | null>(null);
 
-  const load = useCallback(() => api<T>(`/api/tournaments/${id}`).then(setT).catch((e) => setErr(e.message)), [id]);
+  const load = useCallback(() => api<T>(`/api/tournaments/${id}`).then((x) => setT(withLiveStatus(x))).catch((e) => setErr(e.message)), [id]);
   useEffect(() => {
     load();
     const i = setInterval(load, 5000);
@@ -87,7 +88,7 @@ export default function TournamentPage({ params }: { params: Promise<{ id: strin
       <div className="mt-8 grid gap-6 md:grid-cols-[1fr_1fr]">
         <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
           <p className="eyebrow">Entry</p>
-          <p className="mt-2 text-sm text-bone-2">{t.chain.players}/{t.max_players} players · {t.status === 'open' ? `closes ${new Date(t.registration_ends).toLocaleString()}` : t.status}</p>
+          <p className="mt-2 text-sm text-bone-2">{t.chain.players}/{t.max_players} players · {t.status === 'open' ? `closes ${new Date(t.registration_ends).toLocaleString()}` : t.status === 'closed' ? `registration closed ${new Date(t.registration_ends).toLocaleString()}` : t.status}</p>
           {t.status === 'open' && !mine && (
             <>
               <p className="mt-3 text-sm text-bone-2">Entering links your Kavren name to a wallet with one signature. Kavren pays the gas; there is no fee.</p>
