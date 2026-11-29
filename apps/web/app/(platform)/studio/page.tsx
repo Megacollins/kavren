@@ -167,7 +167,8 @@ export default function StudioPage() {
             </button>
             {result && (
               <div className="mt-4" role="status">
-                <p className="display text-xl">{verdict(result)}</p>
+                {/* Same weights = same circuit; any gap is dice and move order, so don't call it weaker or stronger. */}
+                <p className="display text-xl">{changed ? verdict(result) : `Same as ${result.vs}`}</p>
                 <p className="mt-1 text-sm text-bone-2">
                   Against {result.vs}: <span className="text-win">{result.wins} won</span> · <span className="text-ember">{result.losses} lost</span> · {result.draws} drawn, out of {result.games}.
                 </p>
@@ -177,7 +178,7 @@ export default function StudioPage() {
                   <span className="bg-ember" style={{ width: `${(result.losses / result.games) * 100}%` }} />
                 </div>
                 {!changed ? (
-                  <p className="mt-2 text-xs text-muted">These weights are identical to {result.vs}: change something to see a difference.</p>
+                  <p className="mt-2 text-xs text-muted">These weights are identical to {result.vs}, so the score above is only luck of the draw and who moved first. Change a weight to see a real difference.</p>
                 ) : (
                   <p className="mt-2 text-xs text-muted">Played in your browser with the same circuits. {result.games} games is a small sample, so a gap of a game or two counts as even.</p>
                 )}
