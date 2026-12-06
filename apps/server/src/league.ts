@@ -94,6 +94,7 @@ export class League {
   play: Play;
   auto: boolean;
   private busy = false;
+  private entering = false;
   private timer: ReturnType<typeof setInterval> | null = null;
 
   static fromEnv(db: Db, t: Tournaments | null): League | null {
@@ -156,6 +157,15 @@ export class League {
   }
 
   private async enterHouse(id: number, game: GameId) {
+    if (this.entering) return; // create() and the background loop must not enter the same circuit twice
+    this.entering = true;
+    try {
+      await this.enterHouseNow(id, game);
+    } finally {
+      this.entering = false;
+    }
+  }
+  private async enterHouseNow(id: number, game: GameId) {
     for (const c of PUBLISHED_CIRCUITS.filter((x) => x.game === game)) {
       if (await this.read<boolean>('entered', [BigInt(id), c.id])) continue;
       const { hash, logs } = await this.send('enterHouse', [BigInt(id), c.id]);
@@ -329,7 +339,9 @@ export async function leagueMatch(db: Db, id: string) {
   const [m] = await db.query<any>(
     "select m.*, l.season, l.record_tx from league_matches m join leagues l on l.id = m.league_id where m.id = $1 and m.status = 'done'", [id]);
   if (!m) return null;
-  return { ...m, record: leagueRecord({ game: m.game, seed: m.seed, circuits: m.circuits, actions: m.actions }) };
+  const names = [];
+  for (const c of m.circuits) names.push(PUBLISHED_CIRCUITS.find((x) => Number(x.id) === c)?.name ?? (await db.query<any>('select name from community_circuits where id = $1', [c]))[0]?.name ?? 'Circuit');
+  return { ...m, names, record: leagueRecord({ game: m.game, seed: m.seed, circuits: m.circuits, actions: m.actions }) };
 }
 
 export type { LeagueDecision };

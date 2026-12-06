@@ -13,6 +13,7 @@ import { getSocket, emitAck } from '@/lib/socket';
 import { PoolTableArt, CheckersArt, LudoArt } from '@/components/game-art';
 import { ChessBoard } from '@/components/chess-board';
 import { LiveCompetition } from '@/components/live-competition';
+import { LeagueTeaser } from '@/components/league-teaser';
 import { GAME_NAME, Matches, type Profile } from '@/components/profile-parts';
 import type { CommunityRow } from '@/components/play/community';
 import { Skeleton } from '@/components/ui';
@@ -150,6 +151,7 @@ export default function Lobby() {
         </section>
       </div>
 
+      <LeagueTeaser />
       <Circuits />
     </div>
   );

@@ -10,6 +10,7 @@ import { GameLayout, OpponentPicker, SmallButton, StatusLine, type Opponent } fr
 import { newSeed, xLayerClient } from '@/lib/chain';
 import { BALL } from '@/components/game-art';
 import type { Guide, Playback } from './scene';
+import { useReportPlay } from '@/lib/league';
 
 const PoolScene = dynamic(() => import('./scene').then((m) => m.PoolScene), {
   ssr: false,
@@ -287,6 +288,7 @@ export function PoolGame() {
 
   const shown = preview ? { ...s, balls: preview.balls } : pendingState && !playback ? pendingState : s;
   const outcome = pool.outcome(s);
+  useReportPlay(personality, personality && outcome.over ? (!outcome.winners.length ? 'draw' : outcome.winners[0] === 0 ? 'win' : 'loss') : null, seed);
   const name = (seat: number) => (personality ? (seat === 0 ? 'You' : personality.name) : `Player ${seat + 1}`);
   let status: string;
   let tone: 'neutral' | 'win' | 'loss' | 'turn' = 'turn';

@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import type { Decision, Personality } from '@kavren/circuits';
+import { VerifyScores } from '../verify';
 
 const EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
 
@@ -13,7 +15,7 @@ export function DecisionCard({ p, d, thinking, relabel = (l) => l, wideLabels = 
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="eyebrow">Circuit opponent</p>
-          <p className="mt-1 font-semibold">{p.name}</p>
+          <p className="mt-1 font-semibold">{p.onchain ? <Link href={`/circuits/${p.onchain.id}`} className="hover:text-brass" title="Record and history">{p.name}</Link> : p.name}</p>
           <p className="text-xs text-muted">{p.blurb}</p>
         </div>
         {p.onchain ? (
@@ -55,6 +57,7 @@ export function DecisionCard({ p, d, thinking, relabel = (l) => l, wideLabels = 
               {d.source === 'local-fallback' && <>X Layer did not answer in time. Scored locally with the same circuit.</>}
               {d.source === 'local-unpublished' && <>Scored locally by this circuit. It is not on X Layer yet.</>}
             </p>
+            {p.onchain && <VerifyScores key={`${p.key}-${d.action}-${d.ms}`} circuit={Number(p.onchain.id)} candidates={d.candidates} check={(x) => x.every((v, i) => v === d.scores[i])} />}
           </>
         )}
       </div>

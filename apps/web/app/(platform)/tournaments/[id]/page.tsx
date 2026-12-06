@@ -3,6 +3,7 @@
 import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { ErrorState, Loading } from '@/components/ui';
 import { withLiveStatus } from '@/lib/tournament';
 import { Avatar, useAccount } from '@/components/account';
 import { connectXLayer, signTypedData } from '@/lib/wallet';
@@ -57,7 +58,7 @@ export default function TournamentPage({ params }: { params: Promise<{ id: strin
     }
   }
 
-  if (!t) return <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6"><p className="text-sm text-muted" role="status">{err || 'Loading…'}</p></section>;
+  if (!t) return <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6">{err ? <ErrorState onRetry={() => { setErr(''); load(); }}>{err}</ErrorState> : <Loading label="Loading the tournament" lines={4} />}</section>;
 
   const nameOf = (addr: string | null) => (addr ? t.players.find((p) => p.address === addr)?.name ?? short(addr) : null);
   const mine = user ? t.players.find((p) => p.user_id === user.id) : undefined;

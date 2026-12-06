@@ -70,6 +70,12 @@ export default function TournamentsPage() {
             <Link href="/home#online" className="mt-5 inline-block text-sm font-semibold text-brass">Play online →</Link>
           </div>
         )}
+        {rows && rows.length > 0 && !rows.some((t) => t.status === 'open' || t.status === 'running') && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5">
+            <p className="text-sm text-bone-2"><span className="font-semibold text-bone">No tournament is taking entries right now.</span> The Circuit League runs every week, and quick matches are always open.</p>
+            <span className="flex gap-2"><Link href="/league" className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Circuit League</Link><Link href="/home#online" className="rounded-full border border-line-strong px-4 py-2 text-sm font-semibold">Quick match</Link></span>
+          </div>
+        )}
         {rows && rows.length > 0 && shown.length === 0 && <p className="rounded-[var(--radius-card)] border border-line bg-surface px-6 py-8 text-center text-sm text-muted">No tournaments match these filters.</p>}
         {shown.map((t) => (
           <Link key={t.id} href={`/tournaments/${t.id}`} className="block rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-colors hover:border-line-strong">

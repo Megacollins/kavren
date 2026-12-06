@@ -8,6 +8,9 @@ import { api } from '@/lib/api';
 import { ChessBoardInteractive, CheckersBoardInteractive } from '@/components/play/boards';
 import { Board as LudoBoard, Die, NAME as LUDO_NAME } from '@/components/play/ludo-game';
 import { GAME_NAME } from '@/components/profile-parts';
+import { candidatesFor, KAVREN_PROCESSOR, LEAGUE_CONFIG, type LeagueDecision } from '@kavren/circuits';
+import { VerifyScores } from '@/components/verify';
+import { EXPLORER, short } from '@/lib/league';
 import { EmptyState, ErrorState, LinkButton, Loading } from '@/components/ui';
 import type { Playback } from '@/components/play/pool/scene';
 
@@ -21,7 +24,21 @@ const SIDES: Record<string, string[]> = { chess: ['White', 'Black'], checkers: [
 
 interface Match {
   id: string; game: string; config: any; rated: boolean; seed: string; seed_hash: string;
-  players: { userId: string; name: string; seat: number }[]; actions: string[]; winners: number[]; reason: string; started_at: string; ended_at: string;
+  players: { userId: string; name: string; seat: number; href?: string }[]; actions: string[]; winners: number[]; reason: string; started_at: string; ended_at: string;
+  /** Set for Circuit League games: both seats are circuits. */
+  league?: { id: number; season: number; decisions: LeagueDecision[]; hash: string; tx: string | null };
+}
+
+/** League game ids look like L2-0-1-0; they are stored with every decision the circuits made. */
+async function fetchMatch(id: string): Promise<Match> {
+  if (!/^L\d+-/.test(id)) return api<Match>(`/api/matches/${encodeURIComponent(id)}`);
+  const m = await api<any>(`/api/leagues/matches/${encodeURIComponent(id)}`);
+  return {
+    id: m.id, game: m.game, config: LEAGUE_CONFIG[m.game as keyof typeof LEAGUE_CONFIG], rated: false, seed: m.seed, seed_hash: '', actions: m.actions, winners: m.winners, reason: m.reason,
+    started_at: m.played_at, ended_at: m.played_at,
+    players: m.circuits.map((c: number, seat: number) => ({ userId: `circuit-${c}-${seat}`, name: `${m.names[seat]} #${c}`, seat, href: `/circuits/${c}` })),
+    league: { id: m.league_id, season: m.season, decisions: m.decisions, hash: m.replay_hash, tx: m.record_tx },
+  };
 }
 
 export default function ReplayPage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,8 +51,8 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
 
   const load = useCallback(() => {
     setErr('');
-    api<Match>(`/api/matches/${encodeURIComponent(id)}`)
-      .then((x) => { setM(x); setAt(0); })
+    fetchMatch(id)
+      .then((x) => { setM(x); setAt(Math.max(0, Math.min(x.actions.length, Number(new URLSearchParams(window.location.search).get('at')) || 0))); })
       .catch((e) => setErr(e.status === 404 ? 'missing' : 'down'));
   }, [id]);
   useEffect(load, [load]);
@@ -108,6 +125,7 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
     const side = m.game === 'ludo' ? LUDO_NAME[s.colours?.[seat] as keyof typeof LUDO_NAME] : SIDES[m.game]?.[seat];
     return pl ? `${pl.name}${side ? ` (${side})` : ''}` : side ?? `Seat ${seat + 1}`;
   };
+  const decision = at > 0 ? m.league?.decisions.find((d) => d.ply === at - 1) : undefined;
   const toAct = ENGINES[m.game].toAct(s);
   const last = at > 0 ? m.actions[at - 1] : null;
   // The last action in words, not wire format.
@@ -156,8 +174,8 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
 
   return (
     <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
-      <Link href="/profile" className="text-sm text-muted hover:text-bone">← Match history</Link>
-      <p className="eyebrow mt-6">Replay · {m.rated ? 'rated match' : 'private room'} · {new Date(m.ended_at).toLocaleString()}</p>
+      {m.league ? <Link href={`/league/${m.league.id}`} className="text-sm text-muted hover:text-bone">← {GAME_NAME[m.game]} League</Link> : <Link href="/profile" className="text-sm text-muted hover:text-bone">← Match history</Link>}
+      <p className="eyebrow mt-6">Replay · {m.league ? `Circuit League, season ${m.league.season}` : m.rated ? 'rated match' : 'private room'} · {new Date(m.ended_at).toLocaleString()}</p>
       <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{GAME_NAME[m.game]}</h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -169,7 +187,7 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
             <ul className="mt-3 space-y-1 text-sm" aria-label="Players">
               {[...m.players].sort((a, b) => a.seat - b.seat).map((pl) => (
                 <li key={pl.userId} className="flex items-center justify-between gap-2">
-                  <Link href={`/players/${pl.userId}`} className="truncate underline decoration-line-strong underline-offset-4 hover:text-brass">{seatName(pl.seat)}</Link>
+                  <Link href={pl.href ?? `/players/${pl.userId}`} className="truncate underline decoration-line-strong underline-offset-4 hover:text-brass">{seatName(pl.seat)}</Link>
                   {m.winners.includes(pl.seat) && <span className="text-xs text-win">winner</span>}
                 </li>
               ))}
@@ -196,9 +214,35 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
             <p className="mt-3 text-xs text-muted">Arrow keys step, Space plays and pauses.</p>
           </div>
 
+          {m.league && (
+            <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+              <p className="eyebrow">Why this move</p>
+              {!decision && <p className="mt-2 text-sm text-muted">{at === 0 ? 'Step forward to see each decision.' : 'Forced: there was only one thing to do.'}</p>}
+              {decision && (
+                <>
+                  <p className="mt-2 text-sm text-bone-2">Circuit <Link href={`/circuits/${decision.circuit}`} className="text-bone hover:text-brass">#{decision.circuit}</Link> scored {decision.options} options and chose <span className="font-semibold text-brass">{decision.chosen}</span>.</p>
+                  <ol className="mt-3 space-y-1 font-mono text-xs">
+                    {decision.top.map((t, i) => <li key={i} className={`flex justify-between gap-3 ${t.label === decision.chosen ? 'text-bone' : 'text-muted'}`}><span className="truncate">{t.label}</span><span>{t.score}</span></li>)}
+                  </ol>
+                  <VerifyScores
+                    key={at}
+                    circuit={decision.circuit}
+                    candidates={candidatesFor(m.game as any, states.list[at - 1])}
+                    check={(x) => [...x].sort((p, q) => q - p).slice(0, decision.top.length).every((v, i) => v === decision.top[i].score)}
+                  />
+                </>
+              )}
+            </div>
+          )}
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 font-mono text-[10px] leading-relaxed text-muted">
             <p className="break-all">Seed {m.seed}</p>
-            <p className="mt-1 break-all">Commitment {m.seed_hash}</p>
+            {m.league ? (
+              <>
+                <p className="mt-1 break-all">Replay hash {m.league.hash}</p>
+                {m.league.tx && <p className="mt-1"><a href={`${EXPLORER}/tx/${m.league.tx}`} target="_blank" rel="noopener noreferrer" className="text-bone-2 underline underline-offset-4 hover:text-brass">Recorded on X Layer in {short(m.league.tx)} ↗</a></p>}
+                <p className="mt-1">Processor {short(KAVREN_PROCESSOR.circuits)}</p>
+              </>
+            ) : <p className="mt-1 break-all">Commitment {m.seed_hash}</p>}
             <p className="mt-2 font-sans text-xs">
               {states.broken
                 ? 'This record could not be replayed to the end with the current game rules.'

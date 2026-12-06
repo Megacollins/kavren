@@ -11,6 +11,9 @@ import { keccak256, toBytes } from 'viem';
 import { chess, checkers, ludo, pool, type GameId, type LudoState, type PoolState } from '@kavren/engine';
 import { chessCandidates, checkersCandidates, ludoCandidates, poolCandidates, withAimError, type Personality, type Candidate } from './strategy.ts';
 import { decide, type Decision } from './decide.ts';
+import { pack, bytesToHex, hexToBytes } from './netlist.ts';
+import { evalMany } from './tapeout.ts';
+import { KAVREN_PROCESSOR } from './deployment.ts';
 
 export interface LeagueDecision {
   ply: number;
@@ -30,6 +33,12 @@ export interface LeagueGame {
   decisions: LeagueDecision[];
   winners: number[]; // seats
   reason: string;
+}
+
+/** Scores straight from the circuit on X Layer, for anyone re-checking a decision. */
+export async function scoreOnChain(pc: PublicClient, circuit: number, candidates: Candidate[]): Promise<number[]> {
+  const outs = await evalMany(pc, KAVREN_PROCESSOR.circuits, BigInt(circuit), candidates.map((c) => bytesToHex(pack(c.features))));
+  return outs.map((o) => hexToBytes(o).reduce((s, x, i) => s + x * 256 ** i, 0));
 }
 
 /** Caps keep a game bounded; reaching one is a draw by move limit. */

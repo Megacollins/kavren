@@ -6,6 +6,8 @@ import { ChessBoard } from '@/components/chess-board';
 import { KAVREN_PROCESSOR, PUBLISHED_CIRCUITS } from '@kavren/circuits/deployment';
 import { Faq } from '@/components/faq';
 import { LiveCompetition } from '@/components/live-competition';
+import { LeagueTeaser } from '@/components/league-teaser';
+import { StatsStrip } from '@/components/stats-strip';
 
 const EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
 
@@ -109,6 +111,8 @@ export default function Home() {
           </nav>
         </div>
       </section>
+
+      <StatsStrip />
 
       {/* GAME LIBRARY */}
       <section id="games" className="border-t border-line bg-ink-2">
@@ -237,7 +241,7 @@ export default function Home() {
           <SectionHead eyebrow="Tournaments" title="Climb, compete, keep the record">
             Every game has its own rating, moved by rated quick matches. Tournaments are single-elimination brackets whose entries, results and champion are written to X Layer, so the record cannot be quietly changed afterwards.
           </SectionHead>
-          <LiveCompetition />
+          <div><LiveCompetition /><LeagueTeaser compact /></div>
         </div>
       </section>
 

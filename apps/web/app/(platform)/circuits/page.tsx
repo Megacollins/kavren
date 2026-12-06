@@ -6,6 +6,7 @@ import { PERSONALITIES, FEATURE_GUIDE, KAVREN_PROCESSOR, PUBLISHED_CIRCUITS, mak
 import type { GameId } from '@kavren/engine';
 import { api } from '@/lib/api';
 import type { CommunityRow } from '@/components/play/community';
+import { playHref, type CircuitStat } from '@/lib/league';
 import { EmptyState, ErrorState, Loading, LinkButton, Pill } from '@/components/ui';
 
 const EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
@@ -54,17 +55,22 @@ function Weights({ game, weights }: { game: GameId; weights: number[] }) {
   );
 }
 
-function Card({ e }: { e: Entry }) {
+function Card({ e, s }: { e: Entry; s?: CircuitStat }) {
+  const owner = s?.owner ?? e.author;
   const link = 'underline decoration-line-strong underline-offset-4 hover:text-brass';
   return (
     <li className="flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate font-semibold">{e.name}</p>
+          <p className="truncate font-semibold"><Link href={`/circuits/${e.id}`} className="hover:text-brass">{e.name}</Link></p>
           <p className="text-xs text-muted">{GAME_NAME[e.game]} · {e.kind === 'kavren' ? 'by Kavren' : <>by {e.authorName ?? 'a player'}</>}</p>
         </div>
         <Pill tone={e.kind === 'kavren' ? 'info' : 'live'}>#{e.id}</Pill>
       </div>
+      <p className="mt-1 text-xs text-muted">
+        {owner && <>Owner <a className={`font-mono ${link}`} href={`${EXPLORER}/address/${owner}`} target="_blank" rel="noopener noreferrer">{short(owner)}</a></>}
+        {s && <>{owner && ' · '}{s.plays} {s.plays === 1 ? 'play' : 'plays'}{s.league.played > 0 && <> · league {s.league.wins}W {s.league.draws}D {s.league.losses}L</>}{s.league.titles > 0 && <span className="text-brass"> · {s.league.titles}× champion</span>}</>}
+      </p>
       <p className="mt-2 text-xs text-bone-2">{e.about}</p>
       <Weights game={e.game} weights={e.weights} />
       <details className="group mt-3 rounded-lg border border-line bg-raised/40 px-3 py-2 text-xs">
@@ -76,7 +82,7 @@ function Card({ e }: { e: Entry }) {
           <dt className="text-muted">Size</dt><dd>{e.gates} NAND gates · {e.bytes} B netlist</dd>
           <dt className="text-muted">Inputs</dt><dd>8 move features in · {e.outputs}-bit score out</dd>
           <dt className="text-muted">Owner</dt>
-          <dd>{e.author ? <a className={link} href={`${EXPLORER}/address/${e.author}`} target="_blank" rel="noopener noreferrer">{short(e.author)} ↗</a> : 'Kavren'}</dd>
+          <dd>{owner ? <a className={link} href={`${EXPLORER}/address/${owner}`} target="_blank" rel="noopener noreferrer">{short(owner)} ↗</a> : 'Kavren'}</dd>
           <dt className="text-muted">Tapeout</dt>
           <dd>{e.tx ? <a className={link} href={`${EXPLORER}/tx/${e.tx}`} target="_blank" rel="noopener noreferrer">{short(e.tx)} ↗</a> : 'not recorded'}</dd>
           <dt className="text-muted">Processor</dt>
@@ -85,6 +91,7 @@ function Card({ e }: { e: Entry }) {
       </details>
       <div className="mt-auto flex flex-wrap items-center gap-4 pt-4 text-sm">
         <Link className="font-semibold text-brass hover:text-brass-bright" href={e.play}>Play it →</Link>
+        <Link className="text-bone-2 hover:text-bone" href={`/circuits/${e.id}`}>Record</Link>
         <Link className="text-bone-2 hover:text-bone" href={`/studio?game=${e.game}&w=${e.weights.join(',')}`}>Remix in Studio</Link>
       </div>
     </li>
@@ -97,11 +104,13 @@ export default function CircuitsPage() {
   const [sort, setSort] = useState<Sort>('newest');
   const [community, setCommunity] = useState<CommunityRow[] | null>(null);
   const [err, setErr] = useState(false);
+  const [nums, setNums] = useState<Map<number, CircuitStat>>(new Map());
 
   const load = useCallback(() => {
     setErr(false);
     setCommunity(null);
     api<CommunityRow[]>('/api/circuits').then(setCommunity).catch(() => setErr(true));
+    api<CircuitStat[]>('/api/circuits/stats').then((r) => setNums(new Map(r.map((x) => [x.id, x])))).catch(() => {});
   }, []);
   useEffect(load, [load]);
 
@@ -112,7 +121,7 @@ export default function CircuitsPage() {
         const st = stats(p);
         return {
           key: p.key, kind: 'kavren', id: Number(p.onchain?.id ?? 0), name: p.name, game: p.game, about: p.blurb, weights: p.scorer.weights,
-          gates: rec?.gates ?? st.gates, bytes: st.bytes, outputs: st.outputs, tx: p.onchain?.tx ?? null, author: null, authorName: null, play: `/play/${p.game}`,
+          gates: rec?.gates ?? st.gates, bytes: st.bytes, outputs: st.outputs, tx: p.onchain?.tx ?? null, author: null, authorName: null, play: playHref(p.game, Number(p.onchain?.id ?? 0), true),
         };
       }),
     [],
@@ -148,6 +157,7 @@ export default function CircuitsPage() {
   );
   const mine = filter(kavren);
   const others = filter(theirs);
+  const popular = [...nums.values()].filter((c) => c.plays > 0 && (game === 'all' || c.game === game)).sort((a, b) => b.plays - a.plays || b.league.wins - a.league.wins).slice(0, 5);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -185,6 +195,20 @@ export default function CircuitsPage() {
         <LinkButton href="/studio" variant="secondary" className="sm:ml-auto">Build your own →</LinkButton>
       </div>
 
+      {popular.length > 0 && (
+        <>
+          <h2 className="eyebrow mt-10">Most played circuits</h2>
+          <ol className="mt-4 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface px-5">
+            {popular.map((c, i) => (
+              <li key={c.id} className="flex items-baseline justify-between gap-3 py-3 text-sm">
+                <span className="min-w-0 truncate"><span className="mr-3 font-mono text-xs text-muted">{i + 1}</span><Link href={`/circuits/${c.id}`} className="font-semibold hover:text-brass">{c.name} #{c.id}</Link> <span className="text-muted">· {GAME_NAME[c.game]} · by {c.author ?? 'a player'}</span></span>
+                <span className="shrink-0 font-mono text-xs text-bone-2">{c.plays} {c.plays === 1 ? 'play' : 'plays'}</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+
       <h2 className="eyebrow mt-10">From the community {community && <span className="text-muted">· {others.length}</span>}</h2>
       {err && <div className="mt-4"><ErrorState onRetry={load}>Could not load community circuits from the game server.</ErrorState></div>}
       {!err && community === null && <div className="mt-4"><Loading label="Loading community circuits" lines={2} /></div>}
@@ -200,13 +224,13 @@ export default function CircuitsPage() {
         </div>
       )}
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {others.map((e) => <Card key={e.key} e={e} />)}
+        {others.map((e) => <Card key={e.key} e={e} s={nums.get(e.id)} />)}
       </ul>
 
       <h2 className="eyebrow mt-12">Kavren opponents <span className="text-muted">· {mine.length}</span></h2>
       {mine.length === 0 && <p className="mt-4 text-sm text-muted">Nothing matches.</p>}
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {mine.map((e) => <Card key={e.key} e={e} />)}
+        {mine.map((e) => <Card key={e.key} e={e} s={nums.get(e.id)} />)}
       </ul>
     </section>
   );

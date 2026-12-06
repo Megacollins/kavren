@@ -5,6 +5,7 @@ import { useCommunity, requestedOpponent } from './community';
 import { ludo, die, movableTokens, ludoAbsolute, LUDO_SAFE, HOME, type LudoState, type Colour } from '@kavren/engine';
 import { PERSONALITIES, ludoCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
+import { useReportPlay } from '@/lib/league';
 import { GameLayout, OpponentPicker, SmallButton, StatusLine, GameOverPanel, type Opponent } from './shell';
 import { newSeed, xLayerClient } from '@/lib/chain';
 
@@ -200,6 +201,7 @@ export function LudoGame() {
   }, [community]);
   const isCircuitSeat = (seat: number) => personality !== null && seat !== 0;
   const outcome = ludo.outcome(s);
+  useReportPlay(personality, personality && outcome.over ? (!outcome.winners.length ? 'draw' : outcome.winners[0] === 0 ? 'win' : 'loss') : null, s.seed);
   const toAct = ludo.toAct(s);
   const movable = movableTokens(s);
   const humanTurn = toAct !== null && !isCircuitSeat(toAct);

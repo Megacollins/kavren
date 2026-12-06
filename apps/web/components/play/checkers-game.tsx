@@ -6,6 +6,7 @@ import { checkers, checkersMoves, encodeCheckersMove, type CheckersState } from 
 import { CheckersBoardInteractive, CHECKERS_SIDE as SIDE } from './boards';
 import { PERSONALITIES, checkersCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
+import { useReportPlay } from '@/lib/league';
 import { GameLayout, OpponentPicker, SmallButton, StatusLine, GameOverPanel, type Opponent } from './shell';
 import { newSeed, xLayerClient } from '@/lib/chain';
 
@@ -28,6 +29,7 @@ export function CheckersGame() {
     if (want && [...roster, ...community].some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
   }, [community]);
   const outcome = checkers.outcome(s);
+  useReportPlay(personality, personality && outcome.over ? (!outcome.winners.length ? 'draw' : outcome.winners[0] === 0 ? 'win' : 'loss') : null, seed);
   const toAct = checkers.toAct(s);
   const humanTurn = toAct !== null && (opp.kind === 'friend' || toAct === 0) && !thinking;
   const moves = useMemo(() => checkersMoves(s), [s]);

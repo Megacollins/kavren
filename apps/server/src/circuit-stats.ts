@@ -111,7 +111,8 @@ export class CircuitStats {
   /** Platform totals for the website. `txs` counts distinct transaction hashes Kavren has on record. */
   async totals() {
     const one = async (sql: string) => Number((await this.db.query<any>(sql))[0]?.n ?? 0);
-    const online = await one('select count(*) as n from matches');
+    // GO87_kNDyVtn is a scripted deployment check by the team, not a game between players.
+    const online = await one("select count(*) as n from matches where id <> 'GO87_kNDyVtn'");
     const league = await one("select count(*) as n from league_matches where status = 'done'");
     const versus = await one('select count(*) as n from circuit_plays');
     const hashes = new Set<string>([KAVREN_PROCESSOR.createTx, ...PUBLISHED_CIRCUITS.map((c) => c.tx)]);

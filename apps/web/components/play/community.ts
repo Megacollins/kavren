@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { makePersonality, KAVREN_PROCESSOR, type Personality } from '@kavren/circuits';
+import { makePersonality, KAVREN_PROCESSOR, PERSONALITIES, type Personality } from '@kavren/circuits';
 import type { GameId } from '@kavren/engine';
 import { api } from '@/lib/api';
 
@@ -25,8 +25,10 @@ export function useCommunity(game: GameId): Personality[] {
   return list;
 }
 
-/** `?opponent=community:12` (from the Studio or gallery) selects that circuit once it is loaded. */
+/** `?opponent=community:12` selects a player-made circuit once it is loaded; `?opponent=id:9` a Kavren one. */
 export function requestedOpponent(): string | null {
   if (typeof window === 'undefined') return null;
-  return new URLSearchParams(window.location.search).get('opponent');
+  const q = new URLSearchParams(window.location.search).get('opponent');
+  const id = /^id:(\d+)$/.exec(q ?? '')?.[1];
+  return id ? PERSONALITIES.find((p) => p.onchain?.id === BigInt(id))?.key ?? null : q;
 }

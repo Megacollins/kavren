@@ -51,13 +51,13 @@ export function PublishPanel({ p, name, review }: { p: Personality; name: string
   const [err, setErr] = useState('');
   const [addr, setAddr] = useState<string | null>(null);
   const [bal, setBal] = useState<{ okb: bigint; bem: bigint; nand: bigint } | null>(null);
-  const [faucet, setFaucet] = useState<number | null>(null);
+  const [faucet, setFaucet] = useState<number | null | 'unknown'>(null);
   const [done, setDone] = useState<{ id: number; tx: string } | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const c = compileScorer(p.scorer);
 
   useEffect(() => {
-    api<{ available: number }>('/api/studio/faucet').then((f) => setFaucet(f.available)).catch(() => setFaucet(0));
+    api<{ available: number }>('/api/studio/faucet').then((f) => setFaucet(f.available)).catch(() => setFaucet('unknown'));
   }, []);
 
   async function refresh(a: string) {
@@ -86,7 +86,7 @@ export function PublishPanel({ p, name, review }: { p: Personality; name: string
       let b = await refresh(address);
       if (b.okb < TAPEOUT_FEE + 30_000_000_000_000n) throw new Error(`You need about 0.0014 OKB on X Layer for the tapeout fee and gas (you have ${(Number(b.okb) / 1e18).toFixed(5)}).`);
       if (b.nand < BigInt(c.gates)) {
-        if ((faucet ?? 0) >= c.gates) {
+        if (typeof faucet === 'number' && faucet >= c.gates) {
           setStep('faucet');
           await api('/api/studio/faucet', { method: 'POST', token, body: JSON.stringify({ address, amount: c.gates }) });
         } else {
@@ -142,7 +142,7 @@ export function PublishPanel({ p, name, review }: { p: Personality; name: string
       <ul className="mt-3 space-y-1.5 text-sm text-bone-2">
         <li>• Taped out on the Kavren processor as <span className="text-bone">{c.gates} NAND gates</span>; the circuit NFT is yours.</li>
         <li>• TapeOut’s fee: <span className="text-bone">0.0013 OKB</span> plus a little gas, paid from your wallet.</li>
-        <li>• Transistors: {faucet === null ? '…' : faucet >= c.gates ? <span className="text-win">free from the Kavren faucet</span> : <>mint your own for <span className="text-bone">0.01 BEM</span> (the free faucet is empty)</>}.</li>
+        <li>• Transistors: {faucet === null ? 'checking the free faucet' : faucet === 'unknown' ? <>{c.gates} needed. The free faucet could not be checked; minting your own costs <span className="text-bone">0.01 BEM</span></> : faucet >= c.gates ? <span className="text-win">free from the Kavren faucet</span> : <>mint your own for <span className="text-bone">0.01 BEM</span> (the free faucet is empty)</>}.</li>
         <li>• Once published, anyone can pick it as an opponent, scored by its circuit on X Layer.</li>
       </ul>
       {done ? (
@@ -176,7 +176,7 @@ export function PublishPanel({ p, name, review }: { p: Personality; name: string
             </dd>
             <dt className="text-muted">Tested</dt><dd>{review.tested ?? <span className="text-ember">Not yet. Run the test above first if you want to know how it plays.</span>}</dd>
             <dt className="text-muted">Size</dt><dd>{c.gates} NAND gates</dd>
-            <dt className="text-muted">Cost</dt><dd>0.0013 OKB + gas{faucet !== null && faucet < c.gates ? ' + 0.01 BEM' : ''}</dd>
+            <dt className="text-muted">Cost</dt><dd>0.0013 OKB + gas{faucet !== null && (faucet === 'unknown' || faucet < c.gates) ? ' + 0.01 BEM' : ''}</dd>
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" onClick={publish} disabled={step !== 'idle' || name.trim().length < 2} className="rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-ink disabled:opacity-60">

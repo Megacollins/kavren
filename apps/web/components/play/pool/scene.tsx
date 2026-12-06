@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TABLE, BALL_R, POCKETS, type Ball, type Frame } from '@kavren/engine';
@@ -282,9 +282,71 @@ function Pointer({ onPointer }: { onPointer: SceneProps['onPointer'] }) {
   );
 }
 
-export function PoolScene(p: SceneProps) {
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext(); // phones allow few contexts; give this one back
+    return !!gl;
+  } catch {
+    return false;
+  }
+}
+
+function NoTable({ lost, onRetry }: { lost: boolean; onRetry: () => void }) {
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ fov: 38, near: 0.05, far: 50 }} gl={{ antialias: true }} style={{ touchAction: 'none' }}>
+    <div role="alert" className="grid h-full place-items-center bg-ink p-4 text-center text-sm text-bone-2">
+      <div className="max-w-xs">
+        <p className="font-semibold text-bone">{lost ? 'The 3D table stopped' : 'This browser cannot draw the 3D table'}</p>
+        <p className="mt-1">{lost ? 'The device ran out of graphics memory. Your game is still here.' : 'It needs WebGL 2. Turn on hardware acceleration, or open Kavren in Chrome or Safari.'}</p>
+        <p className="mt-3 flex justify-center gap-4"><button type="button" onClick={onRetry} className="font-semibold text-brass">Try again</button><a href="/home" className="underline underline-offset-4">Other games</a></p>
+      </div>
+    </div>
+  );
+}
+
+class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** The table, or a plain explanation with a retry when the device cannot draw it. */
+export function PoolScene(p: SceneProps) {
+  const [ok, setOk] = useState(hasWebGL);
+  const [lost, setLost] = useState(false);
+  const [n, setN] = useState(0);
+  const fail = useCallback(() => { setLost(true); setOk(false); }, []);
+  if (!ok) return <NoTable lost={lost} onRetry={() => { setOk(hasWebGL()); setN((x) => x + 1); }} />;
+  return <SceneBoundary key={n} onError={fail}><Scene {...p} onLost={fail} /></SceneBoundary>;
+}
+
+function Scene({ onLost, ...p }: SceneProps & { onLost: () => void }) {
+  const [phone] = useState(() => window.matchMedia('(pointer: coarse)').matches);
+  // The renderer loses its context on purpose when it unmounts; only report losses while the table is shown.
+  const off = useRef<(() => void) | null>(null);
+  useEffect(() => () => off.current?.(), []);
+  return (
+    <Canvas
+      shadows={!phone}
+      dpr={phone ? [1, 1.5] : [1, 2]}
+      camera={{ fov: 38, near: 0.05, far: 50 }}
+      gl={{ antialias: !phone, powerPreference: phone ? 'default' : 'high-performance' }}
+      style={{ touchAction: 'none' }}
+      onCreated={({ gl }) => {
+        const el = gl.domElement;
+        off.current?.();
+        el.addEventListener('webglcontextlost', onLost);
+        off.current = () => el.removeEventListener('webglcontextlost', onLost);
+      }}
+    >
       <color attach="background" args={['#0b0d0c']} />
       <hemisphereLight args={['#fff7e6', '#0b0d0c', 0.35]} />
       {[-0.8, 0, 0.8].map((x) => (

@@ -28,11 +28,16 @@ export function saveSession(s: { token: string; user: Me } | null) {
   }
 }
 
-export async function api<T>(path: string, init: RequestInit & { token?: string } = {}): Promise<T> {
-  const { token, ...rest } = init;
+export async function api<T>(path: string, init: RequestInit & { token?: string; timeoutMs?: number } = {}): Promise<T> {
+  const { token, timeoutMs, ...rest } = init;
+  // Writes can wait for an X Layer transaction; reads should fail soon enough to offer a retry.
+  const wait = timeoutMs ?? (rest.method && rest.method !== 'GET' ? 60_000 : 15_000);
   const r = await fetch(SERVER + path, {
     ...rest,
+    signal: AbortSignal.timeout(wait),
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...(rest.headers ?? {}) },
+  }).catch((e) => {
+    throw Object.assign(new Error(e?.name === 'TimeoutError' ? 'The game server took too long to answer.' : 'Could not reach the game server.'), { status: 0 });
   });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) {

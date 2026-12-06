@@ -65,6 +65,7 @@ export default function StudioPage() {
       const w = (q.get('w') ?? '').split(',').filter(Boolean).map(Number);
       incoming.current = g && GAMES.some(([id]) => id === g) && w.length === FEATURE_GUIDE[g].length && w.every((x) => Number.isInteger(x) && x >= -15 && x <= 15) ? { game: g, w } : null;
       if (incoming.current && incoming.current.game !== game) return setGame(incoming.current.game);
+      if (!incoming.current && g && g !== game && GAMES.some(([id]) => id === g)) return setGame(g);
     }
     const t = templatesFor(game);
     // Kept until the player picks another game, so a repeated effect run applies it again.
@@ -75,7 +76,9 @@ export default function StudioPage() {
     setWeights(remix ?? t[0].scorer.weights.slice());
     setResult(null);
     setSamples(null);
-    samplePositions(game, t[0], t[t.length - 1]).then(setSamples);
+    let live = true;
+    samplePositions(game, t[0], t[t.length - 1]).then((x) => live && setSamples(x)).catch(() => live && setSamples([]));
+    return () => { live = false; };
   }, [game]);
 
   function pickTemplate(key: string) {
@@ -228,7 +231,7 @@ function Comparison({ game, mine, template, samples }: { game: GameId; mine: Per
         const [a, b] = await Promise.all([decide(mine, c, 'compare', i), decide(template, c, 'compare', i)]);
         return { mine: a.label, theirs: b.label };
       }),
-    ).then((r) => alive && setRows(r));
+    ).then((r) => alive && setRows(r)).catch(() => alive && setRows([]));
     return () => {
       alive = false;
     };
@@ -238,7 +241,8 @@ function Comparison({ game, mine, template, samples }: { game: GameId; mine: Per
     <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
       <p className="eyebrow">Same position, different choice?</p>
       {!rows && <p className="mt-3 text-sm text-muted">Setting up sample positions…</p>}
-      {rows && (
+      {rows?.length === 0 && <p className="mt-3 text-sm text-muted">Sample positions could not be prepared for this game. The test above still works.</p>}
+      {rows && rows.length > 0 && (
         <>
           <p className="mt-2 text-sm text-bone-2">In {rows.length} positions from real games, yours chooses differently {differ === 0 ? 'in none' : `in ${differ}`}.</p>
           <table className="mt-3 w-full text-left font-mono text-xs">

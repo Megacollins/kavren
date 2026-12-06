@@ -9,9 +9,11 @@ import { AccountChip, Avatar, useAccount } from './account';
 /** Platform sections. `match` decides which tab lights up for nested routes. */
 const NAV = [
   { href: '/home', label: 'Lobby', short: 'Lobby', match: ['/home', '/play', '/online', '/room'] },
-  { href: '/tournaments', label: 'Tournaments', short: 'Compete', match: ['/tournaments'] },
+  { href: '/league', label: 'League', short: 'League', match: ['/league'] },
   { href: '/circuits', label: 'Circuits', short: 'Circuits', match: ['/circuits'] },
   { href: '/studio', label: 'Studio', short: 'Studio', match: ['/studio'] },
+  { href: '/tournaments', label: 'Tournaments', short: 'Compete', match: ['/tournaments'] },
+  { href: '/leaderboard', label: 'Leaderboard', short: 'Ranks', match: ['/leaderboard', '/players'] },
 ];
 
 const active = (path: string, match: string[]) => match.some((m) => path === m || path.startsWith(m + '/'));
@@ -45,7 +47,7 @@ function Icon({ name }: { name: string }) {
           <path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15 15c2.6-.4 4.8.9 5.5 3.5" {...p} />
         </>
       )}
-      {name === 'Compete' && <path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3M16 6h3a3 3 0 0 1-3 3M12 12v4M9 20h6" {...p} />}
+      {name === 'League' && <path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3M16 6h3a3 3 0 0 1-3 3M12 12v4M9 20h6" {...p} />}
       {name === 'More' && (
         <>
           <circle cx="6" cy="12" r="1.4" fill="currentColor" />
