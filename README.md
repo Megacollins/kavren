@@ -70,3 +70,7 @@ The web app expects the game server at `NEXT_PUBLIC_GAME_SERVER` (default `http:
 - TAP-02 evaluator ported from the reference implementation in [TapeOutProtocol/TAPs](https://github.com/TapeOutProtocol/TAPs) (spec CC0, code MIT).
 - TapeOut ABI fragments follow [NetLayerLabs/Cerebr](https://github.com/NetLayerLabs/Cerebr) `sdk/src/tapeout` (MIT).
 - Chess rules by [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause). Chess pieces, board art and the logo are Kavren's own.
+
+## License
+
+[MIT](LICENSE). Third-party code keeps its own license, as listed under Credits.
