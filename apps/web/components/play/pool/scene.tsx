@@ -259,11 +259,12 @@ function CameraRig({ view }: { view: 'player' | 'top' }) {
       const need = aspect >= 1.6 ? (W + 0.4) / 2 : (L + 0.4) / (2 * aspect);
       const dist = need / Math.tan((cam.fov * Math.PI) / 360);
       cam.position.set(0, dist, 0.0001);
+      cam.lookAt(0, 0, 0); // any sideways offset here would turn the table on its end
     } else {
       const fit = Math.max(1, 1.7 / aspect);
       cam.position.set(-1.75 * fit, 1.55 * fit, 0);
+      cam.lookAt(0.08, 0, 0);
     }
-    cam.lookAt(0.08, 0, 0);
     cam.updateProjectionMatrix();
   });
   return null;
