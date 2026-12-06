@@ -15,6 +15,8 @@ Only **one** game server may run at a time: it is the tournament organizer.
 |---|---|
 | `DATABASE_URL` | Neon connection string (the `NEON_DATABASE_URL` line in `apps/server/.env`) |
 | `TOURNAMENTS_ADDRESS` | `0x50827ac5376454271c14acccc1407ae2406d73e6` |
+| `LEAGUE_ADDRESS` | `0x66df9164f8ba428860a1697181b9eb0237f8181e` |
+| `LEAGUE_AUTO` | `1` opens the four weekly leagues every Monday 00:00 UTC |
 | `ORGANIZER_KEY` | from `apps/server/.env` (secret: never paste in chat or commit) |
 | `ADMIN_TOKEN` | from `apps/server/.env` (secret) |
 | `CHAIN_RPC` | `https://rpc.xlayer.tech` |

@@ -15,8 +15,10 @@ See [HACKATHON.md](HACKATHON.md) for the submission write-up and every on-chain 
 | **Four games** | 8-ball pool on a 3D table (deterministic physics, spin, full 8-ball rules), chess (full FIDE rules, clocks), checkers (English draughts), Ludo (2-4 players) |
 | **Circuit opponents** | Aggressor, Guardian and Balanced for every game: 11 circuits on the Kavren processor. A panel shows every option the circuit rated, the scores, and where they were computed |
 | **Online play** | Guest accounts (a name, nothing else), rated quick match with Elo, private rooms by link or code, clocks, reconnects |
+| **Circuit League** | Weekly double round robins between published circuits, one per game. Every decision is an `eval()` on X Layer, every result and champion is recorded by the `KavrenLeague` contract, every game has a replay with a Verify button, and the champion is one click away as an opponent |
 | **Tournaments** | Single-elimination brackets on X Layer: gasless entry by wallet signature, bracket seed committed before entries and revealed at start, every result posted with a hash of the full match record |
 | **Circuit Studio and Gallery** | Tune a template's weights, test it against the original in the browser, review, and publish it to X Layer from your own wallet. The gallery lists every circuit with search, sort, specs and explorer links, and any circuit can be remixed |
+| **Circuit pages and leaderboard** | Each circuit has its owner, play count, league record and recent decisions. Rankings cover player Elo per game and the circuits |
 | **Profiles and replays** | Public player pages with ratings and match history, and a replay viewer that rebuilds any finished online match from its seed and moves |
 | **Verifiable** | Online matches commit to their random seed (sha256) at the start and reveal it at the end; every game replays from its move list with the open engines, in the browser at `/replay/<match id>` |
 
@@ -37,8 +39,8 @@ Features describe the position the way a player reads it. They never peek at the
 | `apps/server` | Game server: Socket.IO, authoritative play, accounts, Elo, tournaments (Postgres) |
 | `packages/engine` | Deterministic rules for all four games, plus the pool physics. Replayable from `(game, config, seed, actions)` |
 | `packages/circuits` | TAP-02 netlist evaluator, weights-to-NAND compiler, strategies, TapeOut ABIs and addresses |
-| `contracts` | `KavrenTournaments.sol` (Foundry) |
-| `tools/publish`, `tools/tournaments` | Wallet-signed circuit publishing, tournament deploy |
+| `contracts` | `KavrenTournaments.sol`, `KavrenLeague.sol` (Foundry) |
+| `tools/publish`, `tools/tournaments`, `tools/league` | Wallet-signed circuit publishing, contract deploys |
 | `poc` | Phase-1 proof of concept and its on-chain records |
 | `docs/DEPLOY.md` | Hosting layout and how to move the game server |
 
@@ -59,9 +61,9 @@ The web app expects the game server at `NEXT_PUBLIC_GAME_SERVER` (default `http:
 ## Tests
 
 - `packages/engine`: 31 tests (rules, draws, captures, dice, pool physics and 8-ball rules, exact replay)
-- `packages/circuits`: 20 tests (TAP-02 conformance vectors, compiler exactness on every input, every personality plays full games, published weights unchanged)
-- `apps/server`: 7 tests, including a full three-player tournament against a local chain running the real contract
-- `contracts`: 8 Foundry tests
+- `packages/circuits`: 23 tests (TAP-02 conformance vectors, compiler exactness on every input, every personality plays full games, published weights unchanged)
+- `apps/server`: 11 tests, including a full tournament and a full league season against a local chain running the real contracts
+- `contracts`: 16 Foundry tests
 
 ## Credits
 

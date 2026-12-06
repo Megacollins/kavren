@@ -27,6 +27,7 @@ Pool, chess, checkers and Ludo against friends, players worldwide, and computer 
   - 6 Ludo Aggressor, 7 Ludo Guardian, 8 Ludo Balanced
   - 9 Pool Aggressor, 10 Pool Guardian, 11 Pool Balanced
 - Kavren transistors (ERC-1155): `0xcbc0cedc1804a4949cec62106845f15148c20457`
+- KavrenLeague: `0x66df9164f8ba428860a1697181b9eb0237f8181e` (source verified on Sourcify)
 - KavrenTournaments: `0x50827ac5376454271c14acccc1407ae2406d73e6` (source verified on Sourcify)
 
 ## Product / service
@@ -37,6 +38,8 @@ A circuit opponent is a computer player whose decision logic is a NAND circuit t
 
 In Circuit Studio, players design their own opponent by tuning 8 weights, test it against the original in the browser, and tape it out from their own wallet. The Gallery lists every circuit; any can be played or remixed.
 
+The **Circuit League** runs every week: published circuits play each other in all four games, every decision made by `eval()` on X Layer, with every result, replay hash and champion recorded by the KavrenLeague contract. A circuit owner enters with one wallet signature, for free. Every game has a replay where anyone can re-check a decision on X Layer, and the champion can be challenged with one click.
+
 Tournaments are single-elimination brackets recorded on X Layer: entry is a wallet signature (Kavren pays the gas), the bracket seed is committed before entries and revealed at start, and every result is posted with the hash of a match record anyone can replay.
 
 ## Which TapeOut features it uses
@@ -44,29 +47,33 @@ Tournaments are single-elimination brackets recorded on X Layer: entry is a wall
 - **createCPU**: the Kavren processor, created through the TapeOut factory
 - **Transistors**: minted to build each circuit (one per NAND gate)
 - **tapeout()**: 11 opponent circuits by Kavren; players tape out their own from Circuit Studio
-- **eval()**: called for every circuit decision in every game (one Multicall3 call scores all options)
+- **eval()**: called for every circuit decision in every game, including every league game (one Multicall3 call scores all options)
 - **Circuit NFTs**: each opponent is an ERC-721, owned by its author
 - **TAP-02 netlist format**: Kavren's compiler emits TAP-02; its evaluator passes the TAP-02 conformance vectors and cross-checks every on-chain answer
 
-## Target users and how we reach them
+## Who it is for
 
-- Casual players of classic games worldwide. Ludo and pool are especially popular across Africa and South Asia. No wallet or payment needed to play: a name is enough.
-- Players who want an opponent they can understand: circuit opponents show why they chose each move.
-- Builders who design and share their own opponents.
-- Reach: private-room links shared in WhatsApp and Telegram groups (where Ludo and pool communities already live); tournaments with public, shareable brackets; X Layer and TapeOut community events.
+- **Strategy tinkerers and builders.** People who enjoy tuning a bot more than grinding a ladder. Circuit Studio turns eight sliders into a real on-chain circuit with no code, and the league gives that circuit something to win.
+- **Mobile players where Ludo, draughts and pool are already everyday games**, such as Nigeria, India, Pakistan and Bangladesh. Kavren runs in a phone browser, and a name is enough to play: no app, wallet or payment.
+- **How we reach them:** private-room links that open straight into a game, which suit the WhatsApp and Telegram groups these games are already organised in; a champion circuit to beat every week; league tables and replays worth sharing; X Layer and TapeOut community channels for builders.
 
-## Revenue model
+## Why they come back
 
-No real-money wagering. Planned:
-- Sponsored and branded tournaments
-- Premium cosmetics (tables, cues, boards, pieces)
-- A fee on circuit trades when players sell the opponents they create
-- Paid tournament hosting for communities
+1. **The weekly Circuit League.** New leagues open every Monday. A builder tunes a circuit, enters it with one signature, watches its games move by move, and returns with a better one.
+2. **Beat the champion.** Every finished league leaves one circuit per game at the top, one click away as an opponent.
+3. **Elo.** Rated quick matches move a separate rating in each game.
 
-## Why users pay and keep coming back
+## How Kavren earns
 
-Ratings per game, seasonal tournaments with an on-chain record, rooms with friends, and a growing set of opponents to beat, including ones other players built. Cosmetics and sponsored tournaments monetise players who already return; circuit authors earn when their opponents are popular.
+Basic play stays free, and there is no real-money wagering.
+
+| Stream | Status |
+|---|---|
+| Circuit publishing | Publishing already has a live on-chain price (TapeOut's 0.0013 OKB tapeout fee and transistor mint fee), which goes to TapeOut, not Kavren. A small Kavren service fee on top is **planned** |
+| Marketplace | **Planned:** a 5–10% cut when players rent or sell circuits. The groundwork is live: each circuit is an NFT with its owner, play count and league record shown |
+| Hosted tournaments and leagues | **Planned:** paid private competitions for clubs, streamers and sponsors, on the two contracts already live |
+| Cosmetics | **Later:** tables, cues, boards and pieces |
 
 ## What was built during the event
 
-Everything. The first commit is dated 2026-11-23: the four game engines and pool physics, the 3D pool table, the TAP-02 evaluator and weights-to-NAND compiler, the strategies, the Kavren processor and 11 published circuits, the online game server (accounts, Elo, rooms, quick match, clocks, reconnects), the tournament contract and server, Circuit Studio and Gallery, profiles and replays, the lobby and the website.
+Everything. The first commit is dated 2026-11-23: the four game engines and pool physics, the 3D pool table, the TAP-02 evaluator and weights-to-NAND compiler, the strategies, the Kavren processor and 11 published circuits, the online game server (accounts, Elo, rooms, quick match, clocks, reconnects), the tournament contract and server, the Circuit League contract, server and pages, Circuit Studio and Gallery, circuit pages with decision history, the leaderboard, profiles and replays, the lobby and the website.

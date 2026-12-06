@@ -13,7 +13,7 @@
 import { randomBytes } from 'node:crypto';
 import { keccak256, toBytes, parseEventLogs, parseSignature, verifyTypedData, encodePacked, type Address, type Hex } from 'viem';
 import {
-  PERSONALITIES, PUBLISHED_CIRCUITS, KAVREN_PROCESSOR, circuitsAbi, makePersonality, playLeagueGame, leagueRecord, replayHash,
+  PERSONALITIES, PUBLISHED_CIRCUITS, KAVREN_PROCESSOR, circuitsAbi, client, makePersonality, playLeagueGame, leagueRecord, replayHash,
   type Personality, type LeagueGame, type LeagueDecision,
 } from '@kavren/circuits';
 import type { GameId } from '@kavren/engine';
@@ -92,6 +92,7 @@ export class League {
   t: Tournaments; // shares the organizer wallet, its transaction queue and the RPC client
   address: Address;
   play: Play;
+  evalClient: ReturnType<typeof client>; // knows Multicall3, which every eval() batch goes through
   auto: boolean;
   private busy = false;
   private entering = false;
@@ -107,7 +108,8 @@ export class League {
     this.t = t;
     this.address = address;
     this.auto = !!opts.auto;
-    this.play = opts.play ?? ((game, seats, seed) => playLeagueGame(game, seats, seed, t.pc as any, { pauseMs: 60 }));
+    this.evalClient = client(process.env.CHAIN_RPC || undefined);
+    this.play = opts.play ?? ((game, seats, seed) => playLeagueGame(game, seats, seed, this.evalClient, { pauseMs: 60 }));
   }
 
   static async schema(db: Db) {

@@ -67,6 +67,7 @@ export async function playLeagueGame(
   const decisions: LeagueDecision[] = [];
 
   const onChain = async (seat: number, cands: Candidate[], ply: number): Promise<Decision> => {
+    let why = '';
     for (let i = 0; i <= retries; i++) {
       const d = await decide(seats[seat], cands, seed, ply, pc, 20_000);
       if (d.source === 'x-layer' && d.agreed === true) {
@@ -76,9 +77,10 @@ export async function playLeagueGame(
         return d;
       }
       if (d.source === 'x-layer' && d.agreed === false) throw new Error(`circuit #${circuits[seat]}: X Layer and the local netlist disagree at ply ${ply}`);
+      why = d.error ?? 'no reason given';
       await new Promise((r) => setTimeout(r, 2000 * (i + 1)));
     }
-    throw new Error(`X Layer did not answer for circuit #${circuits[seat]} at ply ${ply}`);
+    throw new Error(`no answer from X Layer for circuit #${circuits[seat]} at ply ${ply} (${why})`);
   };
 
   let winners: number[] = [];

@@ -18,6 +18,7 @@ export interface Decision {
   source: 'x-layer' | 'local-fallback' | 'local-unpublished';
   ms: number;
   agreed: boolean | null; // local == chain, when the chain answered
+  error?: string; // why the chain was not used, when it was asked
 }
 
 const compiled = new Map<string, { c: Compiled; circuit: Circuit }>();
@@ -56,6 +57,7 @@ export async function decide(
   let scores = local;
   let source: Decision['source'] = p.onchain ? 'local-fallback' : 'local-unpublished';
   let agreed: boolean | null = null;
+  let error: string | undefined;
   const t0 = performance.now();
   if (p.onchain && pc) {
     try {
@@ -66,8 +68,8 @@ export async function decide(
       scores = outs.map((o) => toInt(hexToBytes(o)));
       source = 'x-layer';
       agreed = scores.every((s, i) => s === local[i]);
-    } catch {
-      /* keep local scores, labelled local-fallback */
+    } catch (e) {
+      error = /^.*/.exec(String((e as Error).message))?.[0]; // first line only; keep local scores, labelled local-fallback
     }
   }
   const top = Math.max(...scores);
@@ -82,5 +84,6 @@ export async function decide(
     source,
     ms: Math.round(performance.now() - t0),
     agreed,
+    error,
   };
 }

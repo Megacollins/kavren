@@ -88,7 +88,12 @@ test('standings use points, then wins, then the games between the tied circuits,
 test('a league game is never produced without X Layer', async () => {
   const dead = { multicall: async () => { throw new Error('down'); }, readContract: async () => { throw new Error('down'); }, call: async () => { throw new Error('down'); } } as any;
   const seats = [3, 4].map((id) => PERSONALITIES.find((p) => Number(p.onchain?.id) === id)!) as any;
-  await assert.rejects(playLeagueGame('checkers', seats, 'x', dead, { retries: 0 }), /did not answer/);
+  await assert.rejects(playLeagueGame('checkers', seats, 'x', dead, { retries: 0 }), /no answer from X Layer.*\(down\)/);
+});
+
+test('the runner scores through a client that can batch eval() calls', () => {
+  const runner = new mod.League(db, league.t, league.address);
+  assert.ok(runner.evalClient.chain.contracts.multicall3.address);
 });
 
 test('a season runs from creation to champion with every result on chain', async () => {

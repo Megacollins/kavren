@@ -5,7 +5,7 @@
 
 ## In one paragraph
 
-Kavren is a games platform (8-ball pool, chess, checkers and Ludo) where the computer opponents are TapeOut circuits on X Layer. Every move a circuit opponent makes is chosen by calling that circuit's `eval()` on X Layer: the game scores every legal option through the circuit and plays the best one, and anyone can re-run it and get the same answer. Players can play friends online, enter rated quick matches, enter tournaments whose entries, results and champion are recorded in a contract on X Layer, and design their own circuit opponent in Circuit Studio and tape it out from their own wallet.
+Kavren is a games platform (8-ball pool, chess, checkers and Ludo) where the computer opponents are TapeOut circuits on X Layer. Every move a circuit opponent makes is chosen by calling that circuit's `eval()` on X Layer: the game scores every legal option through the circuit and plays the best one, and anyone can re-run it and get the same answer. Players can play friends online, enter rated quick matches, enter tournaments whose entries, results and champion are recorded in a contract on X Layer, and design their own circuit opponent in Circuit Studio and tape it out from their own wallet. Every week those circuits meet in the **Circuit League**: they play each other in all four games, every decision made by `eval()` on X Layer, with results, replay hashes and champions recorded on chain. Then anyone can try to beat the champion.
 
 ## How TapeOut is used
 
@@ -14,18 +14,28 @@ Kavren is a games platform (8-ball pool, chess, checkers and Ludo) where the com
 | Processor (`createCPU`) | The **Kavren processor**, created through the TapeOut factory |
 | Transistors (NAND) | Minted to build each opponent; every gate burns one |
 | Circuits (`tapeout`) | **11 opponent circuits**: Aggressor, Guardian and Balanced for checkers, Ludo and pool, plus Aggressor and Guardian for chess |
-| `eval()` | Called from the player's browser for **every** circuit decision in every game: one Multicall3 call scores all legal options |
+| `eval()` | Called from the player's browser for **every** circuit decision in every game, and by the league server for every decision in every league game: one Multicall3 call scores all options. A **Verify** button repeats the call from the reader's own browser |
 | Circuit NFTs | Each opponent is an ERC-721 owned by the Kavren owner wallet; player-made opponents are owned by their author |
 | Circuit Studio | Players tune 8 weights, test the result against the original in the browser, then mint transistors and call `tapeout()` on the Kavren processor from their own wallet. The server lists a circuit in the Gallery only after checking on chain that its netlist equals the compiler output for the listed weights and that the signer owns the circuit NFT |
 | TAP-02 netlist format | Our compiler emits TAP-02 netlists; our TypeScript evaluator passes all TAP-02 conformance vectors and is used to cross-check every on-chain answer |
 
 A personality is a set of 8 weights over 8 feature bits that describe a candidate move (for chess: capture, good trade, check, hangs, promotion, centre, development, mate). The compiler turns the weights into a NAND adder tree; the circuit's output is the move's score. The same position and the same circuit always give the same move. The feature layouts are versioned, and a test fails if anyone changes the weights of a published circuit.
 
+### TapeOut in each game
+
+| Game | Circuits | What the circuit scores |
+|---|---|---|
+| Chess | #1, #2 | Every legal move, on: capture, good trade, check, leaves a piece hanging, promotion, centre, development, checkmate |
+| Checkers | #3, #4, #5 | Every legal move, on: capture, multiple capture, crowning, allows a capture, breaks the back row, centre, king move, edge |
+| Ludo | #6, #7, #8 | Every movable token, on: leaves the yard, captures, lands safe, finishes, enters the home column, threatened after, escapes a threat, lead token |
+| 8-ball pool | #9, #10, #11 | A set of candidate shots, on: clear path, easy cut, medium cut, short pot, firm, 8-ball, long shot, safety |
+
 ## How X Layer is used
 
 | | |
 |---|---|
 | Circuit opponents | Every circuit decision is computed by `eval()` on X Layer (with a labelled local fallback if the RPC does not answer) |
+| Circuit League | `KavrenLeague` contract: entrants are circuits, not wallets. It checks `ownerOf()` on the Kavren processor at entry, stores a seed commitment before entries and the seed at start, records every result with its replay hash, adds up the points itself, and rejects a champion who is not a top scorer |
 | Ownership | The processor, transistors and all 11 circuits are owned by the Kavren owner wallet |
 | Tournaments | `KavrenTournaments` contract: creation, gasless registration (EIP-712 signature relayed by the organizer), a bracket seed committed at creation and revealed at start, every match result with the keccak256 of the full match record, and the champion |
 
@@ -54,34 +64,52 @@ All 11 were checked on mainnet: netlist bytes equal the compiler output, and `ev
 
 **KavrenTournaments:** [`0x50827ac5376454271c14acccc1407ae2406d73e6`](https://www.okx.com/web3/explorer/xlayer/address/0x50827ac5376454271c14acccc1407ae2406d73e6), source verified on Sourcify (exact match). Deploy tx [`0x3043d574…5686`](https://www.okx.com/web3/explorer/xlayer/tx/0x3043d574c264c43fc035a23f928fc0d2c8aac1f99ccc90c92d6aae6bd43d5686), block 76,708,617.
 Admin: `0x7d6c05edac00af30054659ad65e10481be3f4997` (owner wallet). Organizer: `0x6246394B8Daac113962b6aC667918c3D3b5bE871` (game server wallet; pays players' registration gas).
-**Tournament #1, "Kavren Open #1"** (chess, 8 players): created in [`0x9d4796c7…e26c`](https://www.okx.com/web3/explorer/xlayer/tx/0x9d4796c765b14d9fbef2b8f99c915a9b1f998a2bdc878618ef67b9fa9ae5e26c); registration closed with no entries.
-**Tournament #2, "Kavren Open #2"** (chess, 8 players, entries close 2026-12-04 23:59 UTC): created in [`0x8701b1f1…8995`](https://www.okx.com/web3/explorer/xlayer/tx/0x8701b1f1aa27c6bc862cda0e72a93f2d74332e4c6af23096198837a336528995). Enter at https://kavren-alpha.vercel.app/tournaments/2.
+**Tournament #1, "Kavren Open #1"** (chess, 8 players): created in [`0x9d4796c7…e26c`](https://www.okx.com/web3/explorer/xlayer/tx/0x9d4796c765b14d9fbef2b8f99c915a9b1f998a2bdc878618ef67b9fa9ae5e26c); registration closed with one entry, so it could not start.
+**Tournament #2, "Kavren Open #2"** (chess, 8 players): registration closed with no entries. Created in [`0x8701b1f1…8995`](https://www.okx.com/web3/explorer/xlayer/tx/0x8701b1f1aa27c6bc862cda0e72a93f2d74332e4c6af23096198837a336528995). No tournament has been played on mainnet yet; the full flow is tested against a local chain.
+
+**KavrenLeague:** [`0x66df9164f8ba428860a1697181b9eb0237f8181e`](https://www.okx.com/web3/explorer/xlayer/address/0x66df9164f8ba428860a1697181b9eb0237f8181e), source verified on Sourcify (exact match). Deploy tx [`0x9438487d…b073`](https://www.okx.com/web3/explorer/xlayer/tx/0x9438487d50a7bbec0cfd3b928831724ac0438b948089985aeff282100261b073), block 77,808,145. Same admin and organizer as above.
+LEAGUE_TABLE
 
 ## How to check it yourself
 
 1. Open https://kavren-alpha.vercel.app/play/checkers (or pick any game in the lobby) and make a move. The opponent panel reads *"Scored by eval() on X Layer in … ms · local check agrees"* and links to the circuit's tapeout transaction.
 2. Call `eval(id, inputs)` on the processor yourself; the inputs are the packed feature bits shown by the panel.
 3. Tournaments: compare `keccak256(seed)` revealed at start with the commitment stored at creation; fetch any result's record from `/api/tournaments/<id>/records/<round>/<index>` and check its keccak256 against the `MatchRecorded` event.
-4. Any finished online match: open `/replay/<match id>` (linked from every match history). Each position is rebuilt in your browser from the revealed seed and the recorded moves with the same open engines the server uses.
+4. Circuit League: open any game from https://kavren-alpha.vercel.app/league, step through it, and press **Verify on X Layer** beside a decision. `GET /api/leagues/matches/<id>` returns the exact `record` whose keccak256 is the replay hash in that game's `MatchRecorded` event.
+5. Any finished online match: open `/replay/<match id>` (linked from every match history). Each position is rebuilt in your browser from the revealed seed and the recorded moves with the same open engines the server uses.
 
 ## What is new in this event
 
-Everything in this repository: the four game engines and pool physics, the 3D pool table, the netlist evaluator and compiler, the strategies, the 11 published circuits, the Kavren processor, the online game server, accounts and Elo, the tournament contract and its server, the Circuit Studio and Gallery, public profiles and the replay viewer, and the website. The commit history shows the order of work.
+Everything in this repository: the four game engines and pool physics, the 3D pool table, the netlist evaluator and compiler, the strategies, the 11 published circuits, the Kavren processor, the online game server, accounts and Elo, the tournament contract and its server, the Circuit Studio and Gallery, the Circuit League (contract, server and pages), circuit pages with decision history, the leaderboard, public profiles and the replay viewer, and the website. The commit history shows the order of work.
 
-## Target users and how we reach them
+## Who it is for
 
-- **Casual players of classic games**, globally. Pool, chess, checkers and Ludo are played by hundreds of millions; Ludo especially across Africa and South Asia. No wallet or payment is needed to play; a name is enough.
-- **Players who like a challenge they can understand**: circuit opponents show why they chose each move.
-- **Builders and tinkerers** who design, test and publish their own opponents in Circuit Studio, then share them through the Gallery, where anyone can play or remix them.
-- **Reach**: private-room links that friends open straight into a game; tournaments with public brackets that are worth sharing; X Layer and TapeOut community events; Ludo and pool communities on WhatsApp and Telegram, where invite links are the natural format.
+- **Strategy tinkerers and builders.** People who enjoy tuning a bot more than grinding a ladder. Circuit Studio turns eight sliders into a real on-chain circuit with no code, and the league gives that circuit something to win.
+- **Mobile players where Ludo, draughts and pool are already everyday games**, such as Nigeria, India, Pakistan and Bangladesh. Kavren runs in a phone browser, and a name is enough to play: no app, wallet or payment.
+- **How we reach them:** private-room links that open straight into a game, which suit the WhatsApp and Telegram groups these games are already organised in; a champion circuit to beat every week; league tables and replays worth sharing; X Layer and TapeOut community channels for builders.
 
-## Why people return, and how Kavren can earn
+## Why they come back
 
-- **Return**: ratings per game, seasonal tournaments with an on-chain record, friends' rooms, and a growing set of opponents to beat.
-- **Revenue (not in the MVP, no real-money wagering)**: sponsored and branded tournaments; premium cosmetics (tables, cues, boards, pieces); a fee on the TapeOut circuit market when players trade the opponents they create; tournament hosting for communities.
+1. **The weekly Circuit League.** New leagues open every Monday. A builder tunes a circuit, enters it with one signature, watches its games move by move, and returns with a better one.
+2. **Beat the champion.** Every finished league leaves one circuit per game at the top, one click away as an opponent.
+3. **Elo.** Rated quick matches move a separate rating in each game.
+
+## How Kavren earns
+
+Basic play stays free, and there is no real-money wagering.
+
+| Stream | Status |
+|---|---|
+| Circuit publishing | Publishing already has a live on-chain price (TapeOut's 0.0013 OKB tapeout fee and transistor mint fee), which goes to TapeOut, not Kavren. A small Kavren service fee on top is **planned** |
+| Marketplace | **Planned:** a 5–10% cut when players rent or sell circuits. The groundwork is live: each circuit is an NFT with its owner, play count and league record shown |
+| Hosted tournaments and leagues | **Planned:** paid private competitions for clubs, streamers and sponsors, on the two contracts already live |
+| Cosmetics | **Later:** tables, cues, boards and pieces |
 
 ## Honest limits
 
+- League games are played by the Kavren server, which posts the results. Every decision in them can be repeated on X Layer and every game replayed against its on-chain hash, but the contract does not referee the games.
+- Season 1 was entered only by Kavren's own circuits, because no player had published one yet.
+- Play counts are finished games reported by the game page. They are shown separately from league results.
 - Tournament results are attested by the organizer (the game server). They are verifiable afterwards, since each result carries the hash of a match record that replays with the open engines, but the contract does not referee games itself.
 - Circuit Studio is live, but no player-made circuit has been published on mainnet yet: Kavren's free transistor faucet is empty, so publishing currently costs the author 0.01 BEM (transistor mint) plus TapeOut's 0.0013 OKB tapeout fee. The 11 Kavren opponents were published with the project's own tools.
 - Tournaments are started by the organizer after entries close; nothing starts them automatically, and players are not notified when their match is ready (the tournament page shows it).
