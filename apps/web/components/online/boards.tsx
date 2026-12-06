@@ -4,7 +4,6 @@
 // the player's action. Pool re-simulates each shot locally from the previous state (the physics is
 // deterministic) to animate it, and checks the result against the server's state.
 
-import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ludo, movableTokens, poolShoot, poolTargets, canPlace, encodePool, HEAD_STRING_X, TABLE, BALL_R, type PoolState } from '@kavren/engine';
 import { ChessBoardInteractive, CheckersBoardInteractive } from '../play/boards';
@@ -13,7 +12,7 @@ import { traceGuide, SpinPicker } from '../play/pool/pool-game';
 import type { Playback } from '../play/pool/scene';
 import type { Snapshot } from './types';
 
-const PoolScene = dynamic(() => import('../play/pool/scene').then((m) => m.PoolScene), { ssr: false });
+import { PoolScene } from '../play/pool/lazy-scene';
 
 interface Props {
   snap: Snapshot;

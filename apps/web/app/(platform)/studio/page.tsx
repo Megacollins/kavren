@@ -224,6 +224,7 @@ function Comparison({ game, mine, template, samples }: { game: GameId; mine: Per
   const [rows, setRows] = useState<{ mine: string; theirs: string }[] | null>(null);
   useEffect(() => {
     let alive = true;
+    setRows(null);
     if (!samples) return;
     Promise.all(
       samples.map(async (s, i) => {

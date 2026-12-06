@@ -68,7 +68,7 @@ const PILL: Record<Tone, string> = {
 
 /** Small status label, e.g. "Entries open", "X Layer #5", "not yet published". */
 export function Pill({ tone = 'neutral', children, className = '' }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] leading-none ${PILL[tone]} ${className}`}>{children}</span>;
+  return <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] leading-none ${PILL[tone]} ${className}`}>{children}</span>;
 }
 
 export function Skeleton({ lines = 3, className = '' }: { lines?: number; className?: string }) {

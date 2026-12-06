@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useCommunity, requestedOpponent } from '../community';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pool, poolShoot, poolTargets, canPlace, encodePool, decodePool, groupOf, HEAD_STRING_X, TABLE, BALL_R, type PoolState, type SimResult } from '@kavren/engine';
@@ -9,13 +8,10 @@ import { DecisionCard } from '../decision-card';
 import { GameLayout, OpponentPicker, SmallButton, StatusLine, type Opponent } from '../shell';
 import { newSeed, xLayerClient } from '@/lib/chain';
 import { BALL } from '@/components/game-art';
+import { PoolScene } from './lazy-scene';
 import type { Guide, Playback } from './scene';
 import { useReportPlay } from '@/lib/league';
 
-const PoolScene = dynamic(() => import('./scene').then((m) => m.PoolScene), {
-  ssr: false,
-  loading: () => <div className="grid h-full place-items-center text-sm text-muted">Setting up the table…</div>,
-});
 
 const roster = PERSONALITIES.filter((p) => p.game === 'pool');
 const R = BALL_R;

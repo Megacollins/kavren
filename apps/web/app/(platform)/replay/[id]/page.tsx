@@ -2,7 +2,6 @@
 
 import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { chess, chessBoard, checkers, ludo, pool, die, checkersMoves, encodeCheckersMove, poolShoot, type GameEngine } from '@kavren/engine';
 import { api } from '@/lib/api';
 import { ChessBoardInteractive, CheckersBoardInteractive } from '@/components/play/boards';
@@ -12,12 +11,9 @@ import { candidatesFor, KAVREN_PROCESSOR, LEAGUE_CONFIG, type LeagueDecision } f
 import { VerifyScores } from '@/components/verify';
 import { EXPLORER, short } from '@/lib/league';
 import { EmptyState, ErrorState, LinkButton, Loading } from '@/components/ui';
+import { PoolScene } from '@/components/play/pool/lazy-scene';
 import type { Playback } from '@/components/play/pool/scene';
 
-const PoolScene = dynamic(() => import('@/components/play/pool/scene').then((m) => m.PoolScene), {
-  ssr: false,
-  loading: () => <div className="grid h-full place-items-center text-sm text-muted">Setting up the table…</div>,
-});
 
 const ENGINES: Record<string, GameEngine<any, any, any>> = { chess, checkers, ludo, pool };
 const SIDES: Record<string, string[]> = { chess: ['White', 'Black'], checkers: ['Red', 'White'], pool: ['Player 1', 'Player 2'] };
