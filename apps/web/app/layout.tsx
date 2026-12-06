@@ -8,8 +8,14 @@ import { ToastProvider } from '@/components/toast';
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono-face', display: 'swap' });
 
+const TITLE = 'Kavren · Pool, Chess, Checkers and Ludo';
+const SHARE = 'Play friends, people online, or opponents you can inspect and build. Free in your browser, no wallet needed.';
+
 export const metadata: Metadata = {
-  title: { default: 'Kavren · Pool, Chess, Checkers and Ludo', template: '%s · Kavren' },
+  metadataBase: new URL('https://kavren-alpha.vercel.app'),
+  openGraph: { title: TITLE, description: SHARE, siteName: 'Kavren', type: 'website' },
+  twitter: { card: 'summary_large_image', title: TITLE, description: SHARE },
+  title: { default: TITLE, template: '%s · Kavren' },
   description:
     'Play 8-ball pool, chess, checkers and Ludo against friends, players worldwide and programmable opponents. Free to play, no wallet needed.',
   icons: { icon: '/icon.svg' },

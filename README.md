@@ -62,7 +62,7 @@ The web app expects the game server at `NEXT_PUBLIC_GAME_SERVER` (default `http:
 
 - `packages/engine`: 31 tests (rules, draws, captures, dice, pool physics and 8-ball rules, exact replay)
 - `packages/circuits`: 23 tests (TAP-02 conformance vectors, compiler exactness on every input, every personality plays full games, published weights unchanged)
-- `apps/server`: 11 tests, including a full tournament and a full league season against a local chain running the real contracts
+- `apps/server`: 13 tests, including a full tournament and a full league season against a local chain running the real contracts
 - `contracts`: 16 Foundry tests
 
 ## Credits

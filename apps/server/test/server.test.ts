@@ -5,6 +5,7 @@ import { io as connect, type Socket } from 'socket.io-client';
 
 process.env.DATA_DIR = 'memory';
 process.env.ABANDON_MS = '1500';
+process.env.GUEST_AWAY_MS = '1000';
 const { startServer } = await import('../src/app.ts');
 
 let srv: Awaited<ReturnType<typeof startServer>>;
@@ -139,6 +140,36 @@ test('reconnect returns the player to their seat; abandoning loses', async () =>
   const end = await ca.next((s) => s.status === 'over');
   assert.equal(end.result.reason, 'abandoned');
   assert.deepEqual(end.result.winners, [0]);
+});
+
+test('a room survives its host leaving to send the invite, and starts when everyone is there', async () => {
+  const a = await guest('Host');
+  const b = await guest('Friend');
+  const ca = await client(a.token);
+  const { code } = await emit(ca, 'room:create', { game: 'checkers' });
+  ca.disconnect(); // the phone switched to another app
+  await new Promise((r) => setTimeout(r, 200));
+  const cb = await client(b.token);
+  const joined = await emit(cb, 'room:join', { code });
+  assert.equal(joined.seat, 1);
+  assert.equal(joined.snapshot.status, 'lobby'); // no clock runs against an absent host
+  assert.equal(joined.snapshot.seats[0].connected, false);
+  const back = await client(a.token);
+  const r = await emit(back, 'room:join', { code });
+  assert.equal(r.seat, 0);
+  assert.equal(r.snapshot.status, 'playing');
+});
+
+test('a guest who leaves before the start frees the seat', async () => {
+  const a = await guest('Host two');
+  const b = await guest('Leaver');
+  const ca = await client(a.token);
+  const { code } = await emit(ca, 'room:create', { game: 'ludo', config: { players: 3 } });
+  const cb = await client(b.token);
+  await emit(cb, 'room:join', { code });
+  cb.disconnect();
+  await ca.next((s) => s.code === code && s.seats[1] && !s.seats[1].connected);
+  await ca.next((s) => s.code === code && s.seats[1] === null); // cleared by the next sweep
 });
 
 test('pool shots are simulated by the server', async () => {

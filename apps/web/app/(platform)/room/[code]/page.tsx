@@ -91,6 +91,8 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
 
   const mySeat = snap.seats.findIndex((x) => x?.id === user.id);
   const link = typeof window !== 'undefined' ? `${window.location.origin}/room/${snap.code}` : '';
+  const invite = `Play ${GAME_NAME[snap.game]} with me on Kavren. Tap to join, no app needed:`;
+  const away = snap.status === 'lobby' && snap.seats.every(Boolean) ? snap.seats.filter((x) => x && !x.connected).map((x) => x!.name) : [];
   const toAct = snap.toAct;
   const live = snap.clock.ms.map((ms, i) => (snap.status === 'playing' && (snap.clock.kind === 'turn' || i === toAct) ? ms - (now - snap.clock.at) : ms));
 
@@ -119,13 +121,21 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
             <p className="font-semibold">Invite friends</p>
-            <p className="mt-2 text-sm text-bone-2">Send this link. The game starts as soon as every seat is taken.</p>
+            <p className="mt-2 text-sm text-bone-2">Send this link. You can switch apps to send it: your seat is kept for 30 minutes, and the game starts when everyone is here.</p>
             <div className="mt-4 flex gap-2">
               <input readOnly value={link} aria-label="Invite link" className="min-w-0 flex-1 rounded-lg border border-line bg-raised px-3 py-2 font-mono text-xs" onFocus={(e) => e.target.select()} />
               <button type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => { setCopied(true); toast({ tone: 'success', text: 'Invite link copied. Send it to a friend.' }); setTimeout(() => setCopied(false), 1500); }, () => toast({ tone: 'error', text: 'Could not copy. Select the link and copy it yourself.' }))} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">
                 {copied ? 'Copied' : 'Copy'}
               </button>
             </div>
+            <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
+              <a href={`https://wa.me/?text=${encodeURIComponent(`${invite} ${link}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line-strong px-4 py-2 hover:border-bone-2">WhatsApp</a>
+              <a href={`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(invite)}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line-strong px-4 py-2 hover:border-bone-2">Telegram</a>
+              {typeof navigator !== 'undefined' && 'share' in navigator && (
+                <button type="button" onClick={() => navigator.share({ text: invite, url: link }).catch(() => {})} className="rounded-full border border-line-strong px-4 py-2 hover:border-bone-2">More…</button>
+              )}
+            </div>
+            {away.length > 0 && <p role="status" className="mt-3 text-sm text-brass">Waiting for {away.join(' and ')} to come back to this page.</p>}
             <p className="mt-3 text-sm text-muted">Or share the code <span className="font-mono tracking-[0.2em] text-bone">{snap.code}</span></p>
           </div>
           <Seats snap={snap} live={live} />
@@ -171,7 +181,7 @@ function Seats({ snap, live }: { snap: Snapshot; live: number[] }) {
             {s ? <Avatar user={s} /> : <span className="h-7 w-7 rounded-full border border-dashed border-line-strong" />}
             <span className="min-w-0 flex-1 truncate">
               {s ? s.name : <span className="text-muted">Waiting for a player…</span>}
-              {s && !s.connected && <span className="ml-2 text-xs text-ember">disconnected</span>}
+              {s && !s.connected && <span className="ml-2 text-xs text-ember">{snap.status === 'lobby' ? 'away' : 'disconnected'}</span>}
             </span>
             <span className="text-xs text-muted">{snap.seatLabels[i]}</span>
             {ms !== null && snap.status !== 'lobby' && (

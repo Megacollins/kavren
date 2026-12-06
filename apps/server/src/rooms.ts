@@ -11,6 +11,9 @@ import { ADAPTERS, type Adapter } from './games.ts';
 import { GAMES, newId, type Game, type Store, type User } from './store.ts';
 
 const ABANDON_MS = Number(process.env.ABANDON_MS ?? 90_000);
+// Before a private game starts. The host often leaves the browser to send the invite, so their seat is kept longer.
+const HOST_AWAY_MS = Number(process.env.HOST_AWAY_MS ?? 30 * 60_000);
+const GUEST_AWAY_MS = Number(process.env.GUEST_AWAY_MS ?? 2 * 60_000);
 const NO_SHOW_MS = Number(process.env.NO_SHOW_MS ?? 10 * 60_000);
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
@@ -149,7 +152,7 @@ export class Lobby {
     const free = room.seats.findIndex((s) => s === null);
     if (free < 0) return -1;
     room.seats[free] = { user, connected: true, goneSince: null };
-    if (room.seats.every(Boolean)) this.start(room);
+    if (room.seats.every((s) => s?.connected)) this.start(room); // otherwise it starts when the missing player returns
     return free;
   }
 
@@ -247,6 +250,8 @@ export class Lobby {
         this.end(room, here.length === 1 ? here : [], here.length === 1 ? 'opponent did not show' : 'nobody showed');
         continue;
       }
+      if (room.status === 'lobby' && !room.reserved)
+        for (const s of [...room.seats]) if (s?.goneSince && now - s.goneSince > (s.user.id === room.host ? HOST_AWAY_MS : GUEST_AWAY_MS)) this.leaveLobby(room, s.user.id);
       if (room.status !== 'playing' || room.seats.length !== 2) continue;
       room.seats.forEach((s, i) => {
         if (s && !s.connected && s.goneSince && now - s.goneSince > ABANDON_MS) this.end(room, [this.other(room, i)], 'abandoned');
@@ -322,8 +327,7 @@ export class Lobby {
     for (const room of this.rooms.values()) {
       const seat = room.seats.find((s) => s?.user.id === user.id);
       if (!seat) continue;
-      if (room.status === 'lobby' && !room.reserved) this.leaveLobby(room, user.id);
-      else if (room.status !== 'over') {
+      if (room.status !== 'over') {
         seat.connected = false;
         seat.goneSince = Date.now();
         this.broadcast(room);
