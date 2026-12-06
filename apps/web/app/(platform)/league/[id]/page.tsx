@@ -32,6 +32,7 @@ export default function LeagueDetail({ params }: { params: Promise<{ id: string 
     return <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">{err ? <ErrorState onRetry={load}>Could not reach the game server.</ErrorState> : <Loading label="Loading the league" lines={5} />}</section>;
 
   const champ = l.champion !== null ? l.entries.find((e) => e.circuit === l.champion) : null;
+  const level = l.standings.filter((x) => x.circuit !== l.champion && x.points === l.standings[0].points);
   const name = (c: number) => l.entries.find((e) => e.circuit === c)?.name ?? `#${c}`;
   const open = l.status === 'open' && Date.parse(l.entries_close) > Date.now();
   return (
@@ -50,6 +51,7 @@ export default function LeagueDetail({ params }: { params: Promise<{ id: string 
           <div>
             <p className="eyebrow">Champion</p>
             <p className="display mt-1 text-2xl"><Link href={`/circuits/${champ.circuit}`} className="hover:text-brass">{champ.name} #{champ.circuit}</Link></p>
+            {level.length > 0 && <p className="mt-1 text-sm text-bone-2">Level on points with {level.map((x) => `${x.name} #${x.circuit}`).join(' and ')}; placed first by the tiebreak below.</p>}
             <p className="mt-1 font-mono text-xs text-muted"><Tx hash={l.tx.finish}>Crowned in</Tx></p>
           </div>
           <LinkButton href={playHref(l.game, champ.circuit, champ.house)} variant="primary" size="lg">Beat the champion</LinkButton>

@@ -68,7 +68,17 @@ Admin: `0x7d6c05edac00af30054659ad65e10481be3f4997` (owner wallet). Organizer: `
 **Tournament #2, "Kavren Open #2"** (chess, 8 players): registration closed with no entries. Created in [`0x8701b1f1…8995`](https://www.okx.com/web3/explorer/xlayer/tx/0x8701b1f1aa27c6bc862cda0e72a93f2d74332e4c6af23096198837a336528995). No tournament has been played on mainnet yet; the full flow is tested against a local chain.
 
 **KavrenLeague:** [`0x66df9164f8ba428860a1697181b9eb0237f8181e`](https://www.okx.com/web3/explorer/xlayer/address/0x66df9164f8ba428860a1697181b9eb0237f8181e), source verified on Sourcify (exact match). Deploy tx [`0x9438487d…b073`](https://www.okx.com/web3/explorer/xlayer/tx/0x9438487d50a7bbec0cfd3b928831724ac0438b948089985aeff282100261b073), block 77,808,145. Same admin and organizer as above.
-LEAGUE_TABLE
+
+**Season 1** (6 December 2026, all four leagues finished): 20 games, 1,327 decisions made by `eval()` on X Layer. Chess and checkers ended level on points and were settled by the published tiebreak.
+
+| League | Game | Games | Champion | Created | Started | Results | Champion tx |
+|---|---|---|---|---|---|---|---|
+| [#1](https://kavren-alpha.vercel.app/league/1) | Chess | 2 | Aggressor #1 (tiebreak) | [`0x6add4458…2062`](https://www.okx.com/web3/explorer/xlayer/tx/0x6add4458455f075bec32c26fcb3b60be3490b6bba6df75c5bb9121311e4c2062) | [`0x675073b5…384d`](https://www.okx.com/web3/explorer/xlayer/tx/0x675073b5b8f6630c0fbff7ab36a49b8d36834d988a0c9e8808f881f8d5a7384d) | [`0x1120cbad…5efb`](https://www.okx.com/web3/explorer/xlayer/tx/0x1120cbad7978e2563cedb4a989687f7a2453b7e51d11b7f1b9444f30845c5efb) | [`0xddd34206…e133`](https://www.okx.com/web3/explorer/xlayer/tx/0xddd3420666801c55e552c4dfa9cee1171523292a955eef248fd786de0268e133) |
+| [#2](https://kavren-alpha.vercel.app/league/2) | Checkers | 6 | Aggressor #3 (tiebreak) | [`0x898c2559…d3f7`](https://www.okx.com/web3/explorer/xlayer/tx/0x898c2559b997c491b22d2ecc0bf048d5e9307246e80853680c3e44719a17d3f7) | [`0x628a271e…9bc8`](https://www.okx.com/web3/explorer/xlayer/tx/0x628a271e91c5a2a025a565c5968601ef6b0c9065e3ff39a3d534f864754f9bc8) | [`0x99991a5d…3a5d`](https://www.okx.com/web3/explorer/xlayer/tx/0x99991a5df4ce05d7676c646aea31b5117900484d94b5bd65b5c99f4e90073a5d) | [`0xe2c3d25e…adb4`](https://www.okx.com/web3/explorer/xlayer/tx/0xe2c3d25e190161843192e250f5d8243c50214d593ecb9a04c624fe766c2eadb4) |
+| [#3](https://kavren-alpha.vercel.app/league/3) | Ludo | 6 | Guardian #7 | [`0xc99f44da…dc4d`](https://www.okx.com/web3/explorer/xlayer/tx/0xc99f44daa2bc2599906a33270294ca33269447761f61729df8fb97d5a758dc4d) | [`0x0474cddd…8028`](https://www.okx.com/web3/explorer/xlayer/tx/0x0474cddd51306f4c0e614cadc1f18bed43c22f563de9be3408766e01cd948028) | [`0x872b7a7e…06e0`](https://www.okx.com/web3/explorer/xlayer/tx/0x872b7a7ec4390786b116c011b8c20675e8a778fbc01813e37bdee86b79c806e0) | [`0x7d3576bd…5aa3`](https://www.okx.com/web3/explorer/xlayer/tx/0x7d3576bde3a99984bc0dd554152e8879ea4b77adfbf42a14663f3d99b0eb5aa3) |
+| [#4](https://kavren-alpha.vercel.app/league/4) | 8-ball pool | 6 | Balanced #11 | [`0xbe0bca43…7ee4`](https://www.okx.com/web3/explorer/xlayer/tx/0xbe0bca439f8849cc66cc33b08ce11332d63948fe2aea8295193ea8d62e327ee4) | [`0x22cb9026…5710`](https://www.okx.com/web3/explorer/xlayer/tx/0x22cb90265b409ec23f5a304607bafcbde9a76ddfd26895f42d27eca935785710) | [`0xe462df51…e421`](https://www.okx.com/web3/explorer/xlayer/tx/0xe462df513d88fd1be27d509e942182f791092b6b87c99731e250dc121061e421) | [`0x15535078…8454`](https://www.okx.com/web3/explorer/xlayer/tx/0x155350780a3661a34c0177165af462fbd42cf923242a15307575ac1de3348454) |
+
+Every transaction in one list: [docs/ONCHAIN.md](docs/ONCHAIN.md).
 
 ## How to check it yourself
 
