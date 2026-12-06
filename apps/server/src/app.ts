@@ -7,6 +7,8 @@ import { Store, GAMES, cleanName, type Game, type User } from './store.ts';
 import { Lobby } from './rooms.ts';
 import { Tournaments } from './tournaments.ts';
 import { League, leagueMatch } from './league.ts';
+import { rulesetProblem } from './games.ts';
+import { ratingKey } from '@kavren/engine';
 import { CircuitStats } from './circuit-stats.ts';
 import { CommunityCircuits } from './circuits.ts';
 import { timingSafeEqual } from 'node:crypto';
@@ -96,7 +98,7 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
         if (p === '/api/admin/leagues' && req.method === 'POST') {
           if (!isAdmin(req)) return send(res, 403, { error: 'admin only' }, req);
           const b = await body(req);
-          return send(res, 200, await league.create(b.game, new Date(Date.now() + Number(b.minutes) * 60_000)), req);
+          return send(res, 200, await league.create(b.game, new Date(Date.now() + Number(b.minutes) * 60_000), undefined, b.ruleset), req);
         }
         const m = /^\/api\/leagues\/(\d+)(\/typed-data|\/enter)?$/.exec(p);
         if (m && !m[2] && req.method === 'GET') {
@@ -229,8 +231,8 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
       const match = await store.match(m[1]);
       return match ? send(res, 200, match, req) : send(res, 404, { error: 'no such match' }, req);
     }
-    m = /^\/api\/leaderboard\/(\w+)$/.exec(p);
-    if (m && req.method === 'GET' && (GAMES as readonly string[]).includes(m[1])) return send(res, 200, await store.leaderboard(m[1] as Game), req);
+    m = /^\/api\/leaderboard\/(\w+)(?:(?::|%3A)(\w+))?$/i.exec(p);
+    if (m && req.method === 'GET' && (GAMES as readonly string[]).includes(m[1])) return send(res, 200, await store.leaderboard(ratingKey(m[1], { ruleset: m[2] })), req);
     return send(res, 404, { error: 'not found' }, req);
   }
 
@@ -258,6 +260,8 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
 
     socket.on('room:create', (p, ack) => {
       if (!isGame(p?.game)) return fail(ack, 'unknown game');
+      const no = rulesetProblem(p.game, p.config?.ruleset);
+      if (no) return fail(ack, no);
       const room = lobby.create(user, p.game, p.config, false);
       socket.join(room.code);
       lobby.broadcast(room);
@@ -279,7 +283,9 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
     });
     socket.on('queue:join', (p, ack) => {
       if (!isGame(p?.game)) return fail(ack, 'unknown game');
-      const room = lobby.enqueue(user, socket, p.game);
+      const no = rulesetProblem(p.game, p.ruleset);
+      if (no) return fail(ack, no);
+      const room = lobby.enqueue(user, socket, p.game, p.ruleset);
       ok(ack, { matched: !!room, code: room?.code ?? null });
     });
     socket.on('queue:leave', () => lobby.dequeue(user.id));

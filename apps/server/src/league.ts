@@ -16,7 +16,7 @@ import {
   PERSONALITIES, PUBLISHED_CIRCUITS, KAVREN_PROCESSOR, circuitsAbi, client, makePersonality, playLeagueGame, leagueRecord, replayHash,
   type Personality, type LeagueGame, type LeagueDecision,
 } from '@kavren/circuits';
-import type { GameId } from '@kavren/engine';
+import { ratingKey, rulesetOf, type GameId } from '@kavren/engine';
 import abiJson from './league-abi.json' with { type: 'json' };
 import type { Db } from './db.ts';
 import type { Tournaments } from './tournaments.ts';
@@ -42,6 +42,8 @@ const SCHEMA = [
     id integer primary key, game text not null, season integer not null, entries_close timestamptz not null,
     seed text not null, status text not null, champion integer, create_tx text not null, start_tx text,
     record_tx text, finish_tx text, created_at timestamptz not null default now())`,
+  // Empty = the game's default ruleset, which every league before this column used.
+  `alter table leagues add column if not exists ruleset text not null default ''`,
   `create table if not exists league_entries (
     league_id integer not null, circuit integer not null, idx integer not null, owner text not null,
     house boolean not null, tx text not null, primary key (league_id, circuit))`,
@@ -85,7 +87,7 @@ export function gameSeed(leagueSeed: Hex, a: number, b: number, leg: number): He
   return keccak256(encodePacked(['bytes32', 'uint32', 'uint32', 'uint8'], [leagueSeed, a, b, leg]));
 }
 
-type Play = (game: GameId, seats: [Personality, Personality], seed: string) => Promise<LeagueGame>;
+type Play = (game: GameId, seats: [Personality, Personality], seed: string, ruleset?: string) => Promise<LeagueGame>;
 
 export class League {
   db: Db;
@@ -109,7 +111,7 @@ export class League {
     this.address = address;
     this.auto = !!opts.auto;
     this.evalClient = client(process.env.CHAIN_RPC || undefined);
-    this.play = opts.play ?? ((game, seats, seed) => playLeagueGame(game, seats, seed, this.evalClient, { pauseMs: 60 }));
+    this.play = opts.play ?? ((game, seats, seed, ruleset) => playLeagueGame(game, seats, seed, this.evalClient, { pauseMs: 60, ruleset }));
   }
 
   static async schema(db: Db) {
@@ -138,16 +140,19 @@ export class League {
   }
 
   // ---------------- lifecycle ----------------
-  async create(game: GameId, entriesClose: Date, season = League.season()) {
+  /** The weekly cycle uses the default rulesets; a regional league is opened by the admin with its ruleset. */
+  async create(game: GameId, entriesClose: Date, season = League.season(), rules?: string) {
     if (!LEAGUE_GAMES.includes(game)) throw new Error('unknown game');
-    const [dup] = await this.db.query("select id from leagues where game = $1 and season = $2 and status <> 'cancelled'", [game, season]);
+    const name = ratingKey(game, { ruleset: rules }); // "ludo", or "ludo:naija"; this is what goes on chain
+    const ruleset = name === game ? '' : rulesetOf(game, { ruleset: rules })!.id;
+    const [dup] = await this.db.query("select id from leagues where game = $1 and season = $2 and ruleset = $3 and status <> 'cancelled'", [game, season, ruleset]);
     if (dup) throw new Error(`season ${season} of the ${game} league already exists`);
     const seed = ('0x' + randomBytes(32).toString('hex')) as Hex;
     const closes = BigInt(Math.floor(entriesClose.getTime() / 1000));
-    const { hash, logs } = await this.send('createLeague', [game, season, closes, keccak256(toBytes(JSON.stringify(LEAGUE_RULES))), keccak256(seed)]);
+    const { hash, logs } = await this.send('createLeague', [name, season, closes, keccak256(toBytes(JSON.stringify(LEAGUE_RULES))), keccak256(seed)]);
     const id = Number((parseEventLogs({ abi, logs, eventName: 'LeagueCreated' })[0] as any).args.id);
-    await this.db.query('insert into leagues (id, game, season, entries_close, seed, status, create_tx) values ($1,$2,$3,$4,$5,$6,$7)',
-      [id, game, season, new Date(Number(closes) * 1000).toISOString(), seed, 'open', hash]);
+    await this.db.query('insert into leagues (id, game, season, entries_close, seed, status, create_tx, ruleset) values ($1,$2,$3,$4,$5,$6,$7,$8)',
+      [id, game, season, new Date(Number(closes) * 1000).toISOString(), seed, 'open', hash, ruleset]);
     await this.enterHouse(id, game);
     return { id, tx: hash };
   }
@@ -230,7 +235,7 @@ export class League {
     const closes = new Date(SEASON_ONE + (season - 1) * WEEK + 2 * 86_400_000);
     if (closes.getTime() - Date.now() < 3_600_000) return; // too late in the week to take entries
     for (const game of LEAGUE_GAMES) {
-      const [has] = await this.db.query('select 1 from leagues where game = $1 and season = $2', [game, season]);
+      const [has] = await this.db.query("select 1 from leagues where game = $1 and season = $2 and ruleset = ''", [game, season]);
       if (!has) await this.create(game, closes, season);
     }
   }
@@ -290,7 +295,7 @@ export class League {
     await this.db.query("update league_matches set status = 'playing', tried_at = now(), error = null where id = $1", [m.id]);
     try {
       const seats = (await Promise.all(m.circuits.map((c: number) => this.personality(l.game, c)))) as [Personality, Personality];
-      const g = await this.play(l.game, seats, m.seed);
+      const g = await this.play(l.game, seats, m.seed, l.ruleset || undefined);
       const winner = g.winners.length ? g.circuits[g.winners[0]] : null;
       const a = m.leg === 0 ? m.circuits[0] : m.circuits[1];
       const outcome = winner === null ? 0 : winner === a ? 1 : 2;
@@ -316,7 +321,7 @@ export class League {
       'select id, a, b, leg, circuits, status, winners, reason, outcome, replay_hash, error, played_at, jsonb_array_length(decisions) as decisions, jsonb_array_length(actions) as moves from league_matches where league_id = $1 order by leg, a, b', [l.id]);
     const table = standings(entries, matches.filter((m) => m.status === 'done'));
     return {
-      id: l.id, game: l.game, season: l.season, entries_close: l.entries_close, status: l.status, champion: l.champion,
+      id: l.id, game: l.game, ruleset: l.ruleset || null, season: l.season, entries_close: l.entries_close, status: l.status, champion: l.champion,
       seed: l.status === 'open' || l.status === 'cancelled' ? null : l.seed, // secret until start() reveals it
       seed_commit: keccak256(l.seed),
       tx: { create: l.create_tx, start: l.start_tx, record: l.record_tx, finish: l.finish_tx },
@@ -339,11 +344,11 @@ export class League {
 /** A played league game in full, with the exact preimage of its on-chain replay hash. */
 export async function leagueMatch(db: Db, id: string) {
   const [m] = await db.query<any>(
-    "select m.*, l.season, l.record_tx from league_matches m join leagues l on l.id = m.league_id where m.id = $1 and m.status = 'done'", [id]);
+    "select m.*, l.season, l.record_tx, l.ruleset from league_matches m join leagues l on l.id = m.league_id where m.id = $1 and m.status = 'done'", [id]);
   if (!m) return null;
   const names = [];
   for (const c of m.circuits) names.push(PUBLISHED_CIRCUITS.find((x) => Number(x.id) === c)?.name ?? (await db.query<any>('select name from community_circuits where id = $1', [c]))[0]?.name ?? 'Circuit');
-  return { ...m, names, record: leagueRecord({ game: m.game, seed: m.seed, circuits: m.circuits, actions: m.actions }) };
+  return { ...m, names, record: leagueRecord({ game: m.game, ruleset: m.ruleset || undefined, seed: m.seed, circuits: m.circuits, actions: m.actions }) };
 }
 
 export type { LeagueDecision };

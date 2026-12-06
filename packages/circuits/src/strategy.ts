@@ -11,6 +11,7 @@ import {
   movableTokens, ludoAbsolute, LUDO_SAFE, HOME,
   type ChessState, type CheckersState, type LudoState, type Cell, type GameId,
 } from '@kavren/engine';
+import { draughtsMoves, encodeDraughts, afterDraughts, naijaPlans, encodePlan, type DraughtsState, type NaijaState } from '@kavren/engine';
 import type { Scorer } from './compiler.ts';
 
 export interface Candidate {
@@ -65,7 +66,36 @@ export function chessCandidates(s: ChessState): Candidate[] {
 // ---------------- checkers, layout v1 ----------------
 export const CHECKERS_V1 = ['capture', 'multiCapture', 'crowns', 'allowsCapture', 'breaksBackRow', 'centre', 'kingMove', 'edge'];
 
-export function checkersCandidates(s: CheckersState): Candidate[] {
+/** The same eight bits on the 10x10 board: the centre is the middle 4x4, the edge the outer columns. */
+export function draughtsCandidates(s: DraughtsState): Candidate[] {
+  const other = s.turn === 0 ? 1 : 0;
+  return draughtsMoves(s)
+    .map((m) => {
+      const from = m.path[0], to = m.path[m.path.length - 1];
+      const row = Math.floor(to / 10), col = to % 10;
+      const king = isKing(s.board[from] as Cell);
+      const board = afterDraughts(s.board, m);
+      const name = encodeDraughts(m);
+      return {
+        action: name,
+        label: name,
+        features: [
+          m.captures.length > 0 ? 1 : 0,
+          m.captures.length > 1 ? 1 : 0,
+          !king && isKing(board[to]) ? 1 : 0,
+          draughtsMoves({ board, turn: other }).some((x) => x.captures.length > 0) ? 1 : 0,
+          !king && Math.floor(from / 10) === (s.turn === 0 ? 9 : 0) ? 1 : 0,
+          row >= 3 && row <= 6 && col >= 3 && col <= 6 ? 1 : 0,
+          king ? 1 : 0,
+          col === 0 || col === 9 ? 1 : 0,
+        ],
+      };
+    })
+    .sort((a, b) => (a.action < b.action ? -1 : 1));
+}
+
+export function checkersCandidates(s: CheckersState | DraughtsState): Candidate[] {
+  if ('ruleset' in s) return draughtsCandidates(s);
   return checkersMoves(s)
     .map((m) => {
       const from = m.path[0];
@@ -104,8 +134,8 @@ export function checkersCandidates(s: CheckersState): Candidate[] {
 export const LUDO_V1 = ['leavesYard', 'captures', 'landsSafe', 'finishes', 'entersHomeColumn', 'threatenedAfter', 'escapesThreat', 'leadToken'];
 
 /** Is an opponent token 1-6 squares behind absolute square `sq` (so it could land there next roll)? */
-function threatened(s: LudoState, seat: number, sq: number | null): boolean {
-  if (sq === null || LUDO_SAFE.has(sq)) return false;
+function threatened(s: Pick<LudoState, 'colours' | 'tokens'>, seat: number, sq: number | null, safe = true): boolean {
+  if (sq === null || (safe && LUDO_SAFE.has(sq))) return false;
   return s.colours.some((c, other) =>
     other !== seat &&
     s.tokens[other].some((p) => {
@@ -117,7 +147,47 @@ function threatened(s: LudoState, seat: number, sq: number | null): boolean {
   );
 }
 
-export function ludoCandidates(s: LudoState): Candidate[] {
+/**
+ * Naija Ludo: one candidate per whole turn (which die goes to which token). A bit is set when any part of the turn
+ * earns it, so each still fits the circuit's single input: two captures read the same as one. Plans that end in
+ * the same position are one candidate.
+ */
+export function naijaCandidates(s: NaijaState): Candidate[] {
+  const seat = s.turn;
+  const colour = s.colours[seat];
+  const mine = s.tokens[seat];
+  const safe = s.rules.safeSquares;
+  const lead = Math.max(...mine.filter((p) => p < HOME));
+  const seen = new Set<string>();
+  const out: Candidate[] = [];
+  for (const p of naijaPlans(s)) {
+    const k = JSON.stringify(p.tokens);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const after = { colours: s.colours, tokens: p.tokens };
+    const moved = [...new Set(p.steps.map((x) => x.token))].map((t) => ({ from: mine[t], to: p.tokens[seat][t] }));
+    const sq = (x: number) => ludoAbsolute(colour, x);
+    const any = (f: (m: { from: number; to: number }) => boolean) => (moved.some(f) ? 1 : 0);
+    out.push({
+      action: encodePlan(p),
+      label: p.steps.map((x) => `${s.dice![x.die]} → token ${x.token + 1}`).join(', '),
+      features: [
+        any((m) => m.from === -1),
+        p.captured.length ? 1 : 0,
+        any((m) => safe && sq(m.to) !== null && LUDO_SAFE.has(sq(m.to)!)),
+        any((m) => m.to === HOME),
+        any((m) => m.from <= 50 && m.to > 50),
+        any((m) => threatened(after, seat, sq(m.to), safe)),
+        any((m) => threatened(s, seat, sq(m.from), safe)),
+        any((m) => m.from === lead && m.from >= 0),
+      ],
+    });
+  }
+  return out;
+}
+
+export function ludoCandidates(s: LudoState | NaijaState): Candidate[] {
+  if ('ruleset' in s) return naijaCandidates(s);
   const seat = s.turn;
   const colour = s.colours[seat];
   const mine = s.tokens[seat];

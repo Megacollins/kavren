@@ -64,6 +64,12 @@ export const RULESETS: Ruleset[] = [
   },
 ];
 
+/**
+ * Feature flag: rulesets players can choose. A ruleset is added here once its tests pass and its screens are checked.
+ * Matches already played on a ruleset replay whether or not it is listed.
+ */
+export const LIVE_RULESETS: RulesetId[] = ['english', 'classic'];
+
 const DEFAULTS: Partial<Record<GameId, RulesetId>> = { checkers: 'english', ludo: 'classic' };
 const PLAIN: Partial<Record<GameId, GameEngine<any, any, any>>> = { chess, pool };
 

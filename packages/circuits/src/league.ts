@@ -8,9 +8,10 @@
 
 import type { PublicClient } from 'viem';
 import { keccak256, toBytes } from 'viem';
-import { chess, checkers, ludo, pool, type GameId, type LudoState, type PoolState } from '@kavren/engine';
+import { chess, checkers, ludo, pool, engineFor, ratingKey, type GameId, type LudoState, type PoolState } from '@kavren/engine';
 import { chessCandidates, checkersCandidates, ludoCandidates, poolCandidates, withAimError, type Personality, type Candidate } from './strategy.ts';
 import { decide, type Decision } from './decide.ts';
+import { turnOf } from './studio.ts';
 import { pack, bytesToHex, hexToBytes } from './netlist.ts';
 import { evalMany } from './tapeout.ts';
 import { KAVREN_PROCESSOR } from './deployment.ts';
@@ -27,6 +28,7 @@ export interface LeagueDecision {
 
 export interface LeagueGame {
   game: GameId;
+  ruleset?: string; // only when it is not the game's default
   seed: string;
   circuits: [number, number]; // seat 0, seat 1
   actions: string[];
@@ -46,11 +48,17 @@ const CAP: Record<GameId, number> = { chess: 300, checkers: 300, ludo: 3000, poo
 
 export const LEAGUE_CONFIG: Record<GameId, Record<string, unknown>> = { chess: {}, checkers: {}, ludo: { players: 2 }, pool: {} };
 
-/** The replay record whose keccak256 is posted on chain. Field order is fixed. */
-export function leagueRecord(g: Pick<LeagueGame, 'game' | 'seed' | 'circuits' | 'actions'>) {
-  return JSON.stringify({ game: g.game, seed: g.seed, circuits: g.circuits, actions: g.actions });
+/** Engine config of a league game: always two seats. */
+export const leagueConfig = (game: GameId, ruleset?: string | null) => (ruleset && ratingKey(game, { ruleset }) !== game ? { ...LEAGUE_CONFIG[game], ruleset } : LEAGUE_CONFIG[game]);
+
+type Recorded = Pick<LeagueGame, 'game' | 'seed' | 'circuits' | 'actions' | 'ruleset'>;
+/** The replay record whose keccak256 is posted on chain. Field order is fixed, and a default ruleset is left out,
+ *  so records made before rulesets existed keep their hashes. */
+export function leagueRecord(g: Recorded) {
+  const regional = ratingKey(g.game, { ruleset: g.ruleset }) !== g.game;
+  return JSON.stringify({ game: g.game, ...(regional ? { ruleset: g.ruleset } : {}), seed: g.seed, circuits: g.circuits, actions: g.actions });
 }
-export function replayHash(g: Pick<LeagueGame, 'game' | 'seed' | 'circuits' | 'actions'>): `0x${string}` {
+export function replayHash(g: Recorded): `0x${string}` {
   return keccak256(toBytes(leagueRecord(g)));
 }
 
@@ -59,7 +67,7 @@ export async function playLeagueGame(
   seats: [Personality, Personality],
   seed: string,
   pc: PublicClient,
-  opts: { retries?: number; pauseMs?: number } = {},
+  opts: { retries?: number; pauseMs?: number; ruleset?: string } = {},
 ): Promise<LeagueGame> {
   const retries = opts.retries ?? 3;
   const circuits: [number, number] = [Number(seats[0].onchain!.id), Number(seats[1].onchain!.id)];
@@ -85,7 +93,19 @@ export async function playLeagueGame(
 
   let winners: number[] = [];
   let reason = '';
-  if (game === 'chess') {
+  const regional = ratingKey(game, { ruleset: opts.ruleset }) !== game;
+  if (regional) {
+    const config = leagueConfig(game, opts.ruleset);
+    const engine = engineFor(game, config);
+    let s = engine.init(config, seed);
+    for (let ply = 0; ply < CAP[game] && engine.toAct(s) !== null; ply++) {
+      const t = turnOf(engine, game, s);
+      const a = 'forced' in t ? t.forced : (await onChain(engine.toAct(s)!, t.candidates, ply)).action;
+      actions.push(a);
+      s = engine.apply(s, engine.decode(a));
+    }
+    if (engine.toAct(s) === null) ({ winners, reason = "" } = engine.outcome(s));
+  } else if (game === 'chess') {
     let s = chess.init({}, seed);
     for (let ply = 0; ply < CAP.chess && chess.toAct(s) !== null; ply++) {
       const c = chessCandidates(s);
@@ -123,5 +143,5 @@ export async function playLeagueGame(
     if (s.result) ({ winners, reason = "" } = pool.outcome(s));
   }
   if (!reason) reason = 'move limit reached: draw';
-  return { game, seed, circuits, actions, decisions, winners, reason };
+  return { game, ...(regional ? { ruleset: opts.ruleset } : {}), seed, circuits, actions, decisions, winners, reason };
 }

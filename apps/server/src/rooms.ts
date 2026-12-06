@@ -6,9 +6,9 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import type { Server, Socket } from 'socket.io';
-import { IllegalAction } from '@kavren/engine';
-import { ADAPTERS, type Adapter } from './games.ts';
-import { GAMES, newId, type Game, type Store, type User } from './store.ts';
+import { IllegalAction, ratingKey } from '@kavren/engine';
+import { ADAPTERS, adapterFor, type Adapter } from './games.ts';
+import { newId, type Game, type Store, type User } from './store.ts';
 
 const ABANDON_MS = Number(process.env.ABANDON_MS ?? 90_000);
 // Before a private game starts. The host often leaves the browser to send the invite, so their seat is kept longer.
@@ -47,11 +47,11 @@ export interface Room {
   meta: { tournamentId: number; round: number; index: number } | null;
 }
 
-const ad = (r: Room): Adapter => ADAPTERS[r.game];
+const ad = (r: Room): Adapter => adapterFor(r.game, r.config);
 
 function seatLabels(r: Room): string[] {
   if (r.game === 'chess') return ['White', 'Black'];
-  if (r.game === 'checkers') return ['Red', 'White'];
+  if (r.game === 'checkers') return r.config.ruleset === 'international' ? ['White', 'Black'] : ['Red', 'White'];
   if (r.game === 'ludo') {
     const n = r.config.players;
     const c = n === 2 ? ['Red', 'Yellow'] : n === 3 ? ['Red', 'Green', 'Yellow'] : ['Red', 'Green', 'Yellow', 'Blue'];
@@ -69,7 +69,7 @@ export class Lobby {
   io: Server;
   store: Store;
   rooms = new Map<string, Room>();
-  queues = new Map<Game, { user: User; socket: Socket }[]>(GAMES.map((g) => [g, []]));
+  queues = new Map<string, { user: User; socket: Socket }[]>(); // one per rating key, so rulesets never mix
   sockets = new Map<string, Set<Socket>>(); // userId -> sockets
   /** Called once a match is over and stored. */
   onEnd: ((room: Room) => void) | null = null;
@@ -89,7 +89,7 @@ export class Lobby {
 
   create(user: User, game: Game, rawConfig: any, rated = false): Room {
     const a = ADAPTERS[game];
-    const config = a.config(rawConfig);
+    const config = a.config(rawConfig, rated);
     const seed = randomBytes(32).toString('hex');
     const room: Room = {
       code: this.code(),
@@ -285,18 +285,18 @@ export class Lobby {
   }
 
   // ----- quick match -----
-  enqueue(user: User, socket: Socket, game: Game) {
-    const q = this.queues.get(game)!;
-    for (const list of this.queues.values()) {
-      const i = list.findIndex((x) => x.user.id === user.id);
-      if (i >= 0) list.splice(i, 1);
-    }
+  enqueue(user: User, socket: Socket, game: Game, ruleset?: string) {
+    const raw = { players: 2, ruleset };
+    const key = ratingKey(game, raw);
+    this.dequeue(user.id);
+    if (!this.queues.has(key)) this.queues.set(key, []);
+    const q = this.queues.get(key)!;
     const opp = q.shift();
     if (!opp) {
       q.push({ user, socket });
       return null;
     }
-    const room = this.create(opp.user, game, game === 'ludo' ? { players: 2 } : {}, true);
+    const room = this.create(opp.user, game, raw, true);
     this.sit(room, user);
     for (const s of [opp.socket, socket]) {
       s.join(room.code);

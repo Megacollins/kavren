@@ -2,7 +2,7 @@
 // A Studio circuit uses exactly the same feature layouts as the published opponents, so a player's
 // circuit can be fed the same inputs and compared move for move.
 
-import { chess, checkers, ludo, pool, type GameId, type LudoState, type PoolState } from '@kavren/engine';
+import { chess, checkers, ludo, pool, engineFor, ratingKey, type GameEngine, type GameId, type LudoState, type PoolState } from '@kavren/engine';
 import { compileScorer } from './compiler.ts';
 import {
   PERSONALITIES, CHESS_V0, CHECKERS_V1, LUDO_V1, POOL_V1,
@@ -81,6 +81,14 @@ export function candidatesFor(game: GameId, state: any): Candidate[] {
   return poolCandidates(state);
 }
 
+/** The next action when there is nothing to decide, or the candidates to choose between. */
+export function turnOf(engine: GameEngine<any, any, any>, game: GameId, s: any): { forced: string } | { candidates: Candidate[] } {
+  const legal = engine.legalActions(s);
+  if (legal.length === 1) return { forced: engine.encode(legal[0]) };
+  const candidates = candidatesFor(game, s);
+  return candidates.length === 1 ? { forced: candidates[0].action } : { candidates };
+}
+
 export interface TestResult {
   games: number;
   wins: number;
@@ -94,14 +102,26 @@ export interface TestResult {
  * who goes first. Deterministic for a given seed. Ludo is played 2-player; pool uses the same seeded
  * aim error as the live opponents.
  */
-export async function testMatch(game: GameId, mine: Personality, other: Personality, games: number, seed: string, onGame?: (i: number, r: 'win' | 'loss' | 'draw') => void): Promise<TestResult> {
+export async function testMatch(game: GameId, mine: Personality, other: Personality, games: number, seed: string, onGame?: (i: number, r: 'win' | 'loss' | 'draw') => void, ruleset?: string): Promise<TestResult> {
+  const regional = ratingKey(game, { ruleset }) !== game;
   const res: TestResult = { games, wins: 0, losses: 0, draws: 0, plies: 0 };
   for (let g = 0; g < games; g++) {
     const s0 = `${seed}:${g}`;
     const mySeat = g % 2;
     const seat = (n: number) => (n === mySeat ? mine : other);
     let winner: number[] = [];
-    if (game === 'chess') {
+    if (regional) {
+      const config = { ruleset, players: 2 };
+      const engine = engineFor(game, config);
+      let s = engine.init(config, s0);
+      let ply = 0;
+      for (; ply < 2000 && engine.toAct(s) !== null; ply++) {
+        const t = turnOf(engine, game, s);
+        s = engine.apply(s, engine.decode('forced' in t ? t.forced : (await decide(seat(engine.toAct(s)!), t.candidates, s0, ply)).action));
+      }
+      winner = engine.outcome(s).winners;
+      res.plies += ply;
+    } else if (game === 'chess') {
       let s = chess.init({}, s0);
       for (let ply = 0; ply < 160 && chess.toAct(s) !== null; ply++) s = chess.apply(s, (await decide(seat(chess.toAct(s)!), chessCandidates(s), s0, ply)).action);
       winner = chess.outcome(s).winners;

@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { ratingKey } from '@kavren/engine';
 import type { Db } from './db.ts';
 
 export interface User {
@@ -61,16 +62,17 @@ export class Store {
     return m ?? null;
   }
 
-  async leaderboard(game: Game) {
+  /** `key` is a rating key: a game, or a game and its regional ruleset ("ludo:naija"). */
+  async leaderboard(key: string) {
     return this.db.query(
       `select u.id, u.name, u.avatar, r.rating, r.games, r.wins, r.losses, r.draws
        from ratings r join users u on u.id = r.user_id
        where r.game = $1 and r.games > 0 order by r.rating desc, r.games desc limit 50`,
-      [game],
+      [key],
     );
   }
 
-  async rating(userId: string, game: Game): Promise<number> {
+  async rating(userId: string, game: string): Promise<number> {
     const [r] = await this.db.query<{ rating: number }>('select rating from ratings where user_id = $1 and game = $2', [userId, game]);
     return r?.rating ?? 1200;
   }
@@ -88,7 +90,8 @@ export class Store {
     );
     if (!m.rated || m.players.length !== 2) return null;
     const [a, b] = m.players;
-    const [ra, rb] = await Promise.all([this.rating(a.userId, m.game), this.rating(b.userId, m.game)]);
+    const key = ratingKey(m.game, m.config as any);
+    const [ra, rb] = await Promise.all([this.rating(a.userId, key), this.rating(b.userId, key)]);
     const sa = m.winners.length === 0 ? 0.5 : m.winners.includes(a.seat) ? 1 : 0;
     const ea = 1 / (1 + 10 ** ((rb - ra) / 400));
     const delta = Math.round(32 * (sa - ea));
@@ -97,7 +100,7 @@ export class Store {
         `insert into ratings (user_id, game, rating, games, wins, losses, draws) values ($1, $2, $3, 1, $4, $5, $6)
          on conflict (user_id, game) do update set rating = $3, games = ratings.games + 1,
            wins = ratings.wins + $4, losses = ratings.losses + $5, draws = ratings.draws + $6`,
-        [userId, m.game, rating, s === 1 ? 1 : 0, s === 0 ? 1 : 0, s === 0.5 ? 1 : 0],
+        [userId, key, rating, s === 1 ? 1 : 0, s === 0 ? 1 : 0, s === 0.5 ? 1 : 0],
       );
     await upsert(a.userId, ra + delta, sa);
     await upsert(b.userId, rb - delta, 1 - sa);
