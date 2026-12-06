@@ -94,7 +94,7 @@ export class Tournaments {
   }
 
   /** Organizer transactions go out one at a time (simple nonce safety). */
-  private send(functionName: string, args: unknown[], target: { address: Address; abi: any } = { address: this.address, abi }): Promise<{ hash: Hex; logs: any[] }> {
+  send(functionName: string, args: unknown[], target: { address: Address; abi: any } = { address: this.address, abi }): Promise<{ hash: Hex; logs: any[] }> {
     const run = async () => {
       const hash = await this.wc.writeContract({ address: target.address, abi: target.abi, functionName, args, chain: this.wc.chain, account: this.wc.account! } as any);
       const r = await this.pc.waitForTransactionReceipt({ hash });

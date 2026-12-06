@@ -1,0 +1,11 @@
+{
+  "chainId": 196,
+  "contract": "KavrenLeague",
+  "address": "0x66df9164f8ba428860a1697181b9eb0237f8181e",
+  "tx": "0x9438487d50a7bbec0cfd3b928831724ac0438b948089985aeff282100261b073",
+  "block": 77808145,
+  "processor": "0x78e0e9f8898161792b34118c966a5674c3960f49",
+  "admin": "0x7d6c05edac00af30054659ad65e10481be3f4997",
+  "organizer": "0x6246394B8Daac113962b6aC667918c3D3b5bE871",
+  "deployedAt": "2026-12-06T17:12:54.144Z"
+}

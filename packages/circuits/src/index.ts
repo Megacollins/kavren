@@ -5,3 +5,4 @@ export * from './deployment.ts';
 export * from './strategy.ts';
 export * from './decide.ts';
 export * from './studio.ts';
+export * from './league.ts';

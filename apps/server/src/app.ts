@@ -6,6 +6,8 @@ import { openDb } from './db.ts';
 import { Store, GAMES, cleanName, type Game, type User } from './store.ts';
 import { Lobby } from './rooms.ts';
 import { Tournaments } from './tournaments.ts';
+import { League, leagueMatch } from './league.ts';
+import { CircuitStats } from './circuit-stats.ts';
 import { CommunityCircuits } from './circuits.ts';
 import { timingSafeEqual } from 'node:crypto';
 
@@ -22,6 +24,11 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
   if (tournaments) await tournaments.init();
   const community = new CommunityCircuits(db);
   await community.init();
+  await League.schema(db);
+  const circuitStats = new CircuitStats(db, community.pc);
+  await circuitStats.init();
+  const league = League.fromEnv(db, tournaments);
+  league?.run();
   const adminToken = process.env.ADMIN_TOKEN ?? '';
   const isAdmin = (req: IncomingMessage) => {
     const got = Buffer.from((req.headers.authorization ?? '').replace(/^Bearer /, ''));
@@ -61,6 +68,55 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
       return void res.end();
     }
     if (p === '/health') return send(res, 200, { ok: true }, req);
+    // ----- circuit league, circuit history, totals -----
+    if (p === '/api/stats' && req.method === 'GET') return send(res, 200, await circuitStats.totals(), req);
+    if (p === '/api/circuits/stats' && req.method === 'GET') return send(res, 200, await circuitStats.all(), req);
+    let c = /^\/api\/circuits\/(\d{1,9})(\/plays)?$/.exec(p);
+    if (c && !c[2] && req.method === 'GET') {
+      const h = await circuitStats.history(Number(c[1]));
+      return h ? send(res, 200, h, req) : send(res, 404, { error: 'no such circuit' }, req);
+    }
+    if (c && c[2] && req.method === 'POST') {
+      try {
+        const who = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim();
+        return send(res, 200, await circuitStats.played(Number(c[1]), String((await body(req)).result), who), req);
+      } catch (e) {
+        return send(res, 400, { error: (e as Error).message }, req);
+      }
+    }
+    c = /^\/api\/leagues\/matches\/([\w-]{3,40})$/.exec(p);
+    if (c && req.method === 'GET') {
+      const x = await leagueMatch(db, c[1]);
+      return x ? send(res, 200, x, req) : send(res, 404, { error: 'no such league game, or it has not been played yet' }, req);
+    }
+    if (p.startsWith('/api/leagues') || p.startsWith('/api/admin/leagues')) {
+      if (!league) return send(res, 503, { error: 'The Circuit League is not configured on this server.' }, req);
+      try {
+        if (p === '/api/leagues' && req.method === 'GET') return send(res, 200, { contract: league.address, leagues: await league.list() }, req);
+        if (p === '/api/admin/leagues' && req.method === 'POST') {
+          if (!isAdmin(req)) return send(res, 403, { error: 'admin only' }, req);
+          const b = await body(req);
+          return send(res, 200, await league.create(b.game, new Date(Date.now() + Number(b.minutes) * 60_000)), req);
+        }
+        const m = /^\/api\/leagues\/(\d+)(\/typed-data|\/enter)?$/.exec(p);
+        if (m && !m[2] && req.method === 'GET') {
+          const x = await league.get(Number(m[1]));
+          return x ? send(res, 200, { contract: league.address, ...x }, req) : send(res, 404, { error: 'no such league' }, req);
+        }
+        if (m && m[2] === '/typed-data' && req.method === 'GET') {
+          const deadline = Math.floor(Date.now() / 1000) + 900;
+          return send(res, 200, big({ deadline, typedData: league.typedData(Number(m[1]), Number(url.searchParams.get('circuit')), deadline) }), req);
+        }
+        if (m && m[2] === '/enter' && req.method === 'POST') {
+          const b = await body(req);
+          return send(res, 200, await league.enter(Number(m[1]), Number(b.circuit), Number(b.deadline), b.signature), req);
+        }
+        return send(res, 404, { error: 'not found' }, req);
+      } catch (e) {
+        return send(res, 400, { error: (e as Error).message.split('\n')[0] }, req);
+      }
+    }
+
     // ----- community circuits (Circuit Studio) -----
     if (p === '/api/circuits' && req.method === 'GET') return send(res, 200, await community.list(url.searchParams.get('game') ?? undefined), req);
     if (p === '/api/circuits' && req.method === 'POST') {
@@ -255,6 +311,7 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
     tournaments,
     close: async () => {
       clearInterval(sweeper);
+      league?.stop();
       for (const r of lobby.rooms.values()) if (r.timer) clearTimeout(r.timer);
       io.close();
       await new Promise((r) => http.close(r));
