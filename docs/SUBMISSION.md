@@ -40,8 +40,6 @@ In Circuit Studio, players design their own opponent by tuning 8 weights, test i
 
 The **Circuit League** runs every week: published circuits play each other in all four games, every decision made by `eval()` on X Layer, with every result, replay hash and champion recorded by the KavrenLeague contract. A circuit owner enters with one wallet signature, for free. Every game has a replay where anyone can re-check a decision on X Layer, and the champion can be challenged with one click.
 
-**Regional rules:** players choose the version they grew up with. Checkers comes as English (8×8) or International draughts (10×10, official FMJD rules), and Ludo as Classic or two-dice Naija Ludo, each with its own matchmaking and ratings. The same on-chain circuits play all of them.
-
 Tournaments are single-elimination brackets recorded on X Layer: entry is a wallet signature (Kavren pays the gas), the bracket seed is committed before entries and revealed at start, and every result is posted with the hash of a match record anyone can replay.
 
 ## Which TapeOut features it uses
