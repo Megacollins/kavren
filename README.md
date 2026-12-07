@@ -4,7 +4,7 @@
 
 **Play:** https://kavren-alpha.vercel.app/home · free, no wallet needed to play
 
-**Watch the demo (2:33):** https://youtu.be/4odJuOAau7M
+**Watch the demo (2:33):** https://youtu.be/4odJuOAau7M · **X:** [@playkavren](https://x.com/playkavren)
 
 Kavren is a multi-game platform. Alongside human opponents it offers **circuit opponents**: computer players whose decision logic is a NAND-gate circuit taped out with [TapeOut](https://github.com/TapeOutProtocol) on X Layer. For every move, the game lists the legal options, the circuit scores each one through `eval()` on X Layer, and the best-scored option is played. Anyone can re-run the circuit and get the same answer. Tournaments record entries, every result and the champion in a contract on X Layer.
 
