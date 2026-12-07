@@ -16,7 +16,7 @@ export default function Privacy() {
         <h2 className="pt-2 text-base font-semibold text-bone">Public blockchain records</h2>
         <p>Circuits you publish and tournament records written to X Layer are public and permanent by design. We cannot delete them.</p>
         <h2 className="pt-2 text-base font-semibold text-bone">Contact</h2>
-        <p>Questions about privacy can be sent through the contact details listed in the footer once launch support is live.</p>
+        <p>Send questions about privacy through the <a href="#contact" className="text-bone underline underline-offset-4 hover:text-brass">contact details in the footer</a>.</p>
       </div>
     </article>
   );

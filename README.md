@@ -14,7 +14,7 @@ See [HACKATHON.md](HACKATHON.md) for the submission write-up and every on-chain 
 |---|---|
 | **Four games** | 8-ball pool on a 3D table (deterministic physics, spin, full 8-ball rules), chess (full FIDE rules, clocks), checkers (English 8×8 or Nigerian Draft 10×10), Ludo (Classic or two-dice Naija, 2-4 players) |
 | **Regional rules** | Players pick the ruleset they know, with its own rules sheet, matchmaking and ratings. Hosts can set options in private rooms |
-| **Circuit opponents** | Aggressor, Guardian and Balanced for every game: 11 circuits on the Kavren processor. A panel shows every option the circuit rated, the scores, and where they were computed |
+| **Circuit opponents** | Aggressor and Guardian for chess; Aggressor, Guardian and Balanced for checkers, Ludo and pool: 11 circuits on the Kavren processor. A panel shows every option the circuit rated, the scores, and where they were computed |
 | **Online play** | Guest accounts (a name, nothing else), rated quick match with Elo, private rooms by link or code, clocks, reconnects |
 | **Circuit League** | Weekly double round robins between published circuits, one per game. Every decision is an `eval()` on X Layer, every result and champion is recorded by the `KavrenLeague` contract, every game has a replay with a Verify button, and the champion is one click away as an opponent |
 | **Tournaments** | Single-elimination brackets on X Layer: gasless entry by wallet signature, bracket seed committed before entries and revealed at start, every result posted with a hash of the full match record |
@@ -47,10 +47,12 @@ Features describe the position the way a player reads it. They never peek at the
 
 ## Run it locally
 
-Requires Node 24+ (26 used in development) and, for contract tests, Foundry.
+Requires Node 24+ (26 used in development) and Foundry. The league and tournament server tests use the compiled contracts, so build them before `npm test`.
 
 ```
 npm install
+cd contracts && forge build    # compiles the contracts the server tests use
+cd ..
 npm test                       # engine, circuits and server tests
 npm run dev -w @kavren/web     # http://localhost:3240
 node apps/server/src/index.ts  # game server on :3241 (PGlite database in ./data)

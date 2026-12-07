@@ -49,19 +49,19 @@ export const RULESETS: Ruleset[] = [
     ],
   },
   {
-    id: 'nigerian', game: 'checkers', name: 'Nigerian Draft', region: 'Nigeria', line: '10×10 board, 20 pieces each. Flying kings, and you choose your capture.', engine: nigerianDraft,
+    id: 'nigerian', game: 'checkers', name: 'Nigerian Draft', region: 'Nigeria · West Africa', line: '10×10 board, 20 pieces each. Kings fly across the board, and you choose your capture.', engine: nigerianDraft,
     rated: { ...DRAFT_RATED }, clean: (raw) => ({ ...draftOptions(raw) }),
     options: [
-      { key: 'menCaptureBackward', label: 'Men capture backward', help: 'Ordinary pieces can capture backward as well as forward. They still move only forward.' },
+      { key: 'menCaptureBackward', label: 'Pieces capture backward', help: 'Ordinary pieces can capture backward as well as forward. They still move only forward.' },
       { key: 'onePieceLoses', label: 'One piece left loses', help: 'A player reduced to a single piece loses at once.' },
     ],
     rules: (o) => [
-      'White moves first. Men move one square diagonally forward.',
-      o.menCaptureBackward ? 'Men capture forward and backward.' : 'Men capture forward only.',
-      'If you can capture, you must, and you keep going until that piece has nothing left to take. With several captures, choose any: you do not have to take the most.',
-      'Kings fly: they move any distance along an open diagonal, capture from afar, and land on any free square behind the piece.',
+      '10×10 board with 20 pieces each. White moves first. Pieces move one square diagonally forward.',
+      o.menCaptureBackward ? 'Pieces can capture backward as well as forward.' : 'Pieces capture forward only.',
+      'You must capture, but you choose which capture: you do not have to take the most. Keep going until that piece has nothing left to take.',
+      'Kings fly across the board: they move any distance along an open diagonal, capture from afar, and land on any free square behind the piece.',
       'Captured pieces stay on the board until the move ends, and cannot be jumped twice.',
-      'A man that reaches the far row becomes a king. If it gets there during a capture, it stops and is crowned.',
+      'A piece that reaches the far row becomes a king. If it gets there during a capture, it stops and is crowned.',
       `You win when your opponent has no pieces or no legal move${o.onePieceLoses ? ', or is left with one piece' : ''}. It is a draw if a position repeats three times, or after 25 moves each with only kings moving and no capture.`,
     ],
   },
@@ -85,7 +85,7 @@ export const RULESETS: Ruleset[] = [
     ],
   },
   {
-    id: 'naija', game: 'ludo', name: 'Naija', region: 'Nigeria', line: 'Two dice, two houses each with 2 players, and a capture sends your token home.', engine: ludoNaija,
+    id: 'naija', game: 'ludo', name: 'Naija', region: 'Nigeria · West Africa', line: 'Two dice, two houses each with 2 players, and a capture finishes your token.', engine: ludoNaija,
     rated: { ...NAIJA_RATED }, clean: (raw) => ({ ...naijaRules(raw) }),
     options: [
       { key: 'dice', label: 'Dice', help: 'Two dice are played separately. One die plays like Classic, with the options below.', choices: [{ value: 2, label: '2 dice' }, { value: 1, label: '1 die' }] },
@@ -97,17 +97,17 @@ export const RULESETS: Ruleset[] = [
     rules: (o) => {
       const six = o.dice === 1 ? '6' : 'double 6';
       return [
-        '2 players: two houses each (Red and Yellow against Green and Blue). Your houses play as one team with 8 tokens. 3 or 4 players: one house each.',
+        'With 2 players, each player holds two houses (Red and Yellow against Green and Blue). Your houses play as one team with 8 tokens. With 3 or 4 players, it is one house each.',
         ...(o.dice === 1
           ? ['Roll one die and move one token. A 6 brings a token out.']
           : [
-              'Roll two dice. Each is played on its own, on any of your tokens, in either order.',
-              'A token comes out only with a real 6 on one die. 4 and 2 do not make a 6.',
+              'Two dice: use each on a different token, or both on one, in either order.',
+              'Only a 6 on one die brings a token out. Two dice that add up to 6 don’t count.',
               'You must use both dice if you can. If only one can be played, play that one. If neither can, the turn passes. A capture is always allowed, even if it wastes the other die.',
             ]),
         `${o.dice === 1 ? 'A 6' : 'Double 6'} or a capture earns one more roll${o.dice === 1 ? '' : ', after both dice are played'}.`,
         ...yes(o.threeSixes, `Three ${six}s in a row end the turn, and the third is not played.`),
-        'Capture sends your token home: land on an opponent and it goes back to its yard, while your token is finished at once. Start and star squares are safe.',
+        'Capture a token and it goes back to base, while yours finishes straight away. Start and star squares are safe.',
         ...yes(o.mustCapture, 'If you can capture, you have to.'),
         ...yes(o.blockades, 'Two tokens of one house on a square are a blockade: opponents cannot pass or land there.'),
         ...yes(o.killToGoHome, 'No home without a kill: until one of your tokens has captured, all of them pass the home column and go round again.'),

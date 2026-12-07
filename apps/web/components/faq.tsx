@@ -3,7 +3,7 @@
 const QA = [
   {
     q: 'Is Kavren free?',
-    a: 'Yes. All four games are free to play, online and against circuit opponents. There is no real-money wagering and nothing to buy. The only costs are optional network fees if you publish your own circuit opponent.',
+    a: 'Yes. All four games are free to play, online and against circuit opponents. There is no real-money wagering and nothing to buy. The only cost is optional: publishing your own circuit opponent costs TapeOut’s 0.0013 OKB fee plus gas, plus transistors (free from the Kavren faucet when stocked, otherwise 0.01 BEM).',
   },
   {
     q: 'Do I need a crypto wallet?',
@@ -15,7 +15,7 @@ const QA = [
   },
   {
     q: 'Can I make my own opponent?',
-    a: 'Yes. In the Circuit Studio you start from one of Kavren’s opponents, adjust what it values, and test it against the original. Publishing it from your own wallet costs TapeOut’s fee of 0.0013 OKB plus gas; it becomes a circuit you own, and other players can choose to face it.',
+    a: 'Yes. In the Circuit Studio you start from one of Kavren’s opponents, adjust what it values, and test it against the original. Publishing it from your own wallet costs TapeOut’s 0.0013 OKB fee plus gas, plus transistors (free from the Kavren faucet when stocked, otherwise 0.01 BEM). It becomes a circuit you own, and other players can choose to face it.',
   },
   {
     q: 'What do I own when I publish a circuit?',
@@ -23,11 +23,11 @@ const QA = [
   },
   {
     q: 'Which rules do you use for checkers and Ludo?',
-    a: 'You choose. Checkers comes as English (8×8) or Nigerian Draft (10×10), with flying kings and a free choice between captures. Ludo comes as Classic, with one die, or Naija, with two dice, two houses each when 2 people play, and captures that send your token straight home. Each has a “How it plays” sheet, and its own matchmaking and ratings.',
+    a: 'You choose. Checkers comes as English (8×8) or Nigerian Draft (10×10), where kings fly across the board, pieces can capture backward, and you must capture but choose which capture. Ludo comes as Classic, with one die, or Naija, with two dice: use each on a different token, or both on one. With 2 players, each player holds two houses. Capture a token and it goes back to base, while yours finishes straight away. Only a 6 on one die brings a token out; two dice that add up to 6 don’t count. Each has a “How it plays” sheet, and its own matchmaking and ratings.',
   },
   {
     q: 'Can we play with our own house rules?',
-    a: 'Yes, in private rooms and on one device. Naija Ludo can use one die or two, blockades, no home without a kill, must capture, and three sixes losing the turn. Nigerian Draft can stop men capturing backward, or end the game when a player has one piece left. Everyone sees the full rules before joining. Rated games use one fixed set.',
+    a: 'Yes, in private rooms and on one device. Naija Ludo can use one die or two, blockades, no home without a kill, must capture, and three sixes losing the turn. Nigerian Draft can stop pieces capturing backward, or end the game when a player has one piece left. Everyone sees the full rules before joining. Rated games use one fixed set.',
   },
   {
     q: 'How does multiplayer work?',

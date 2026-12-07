@@ -274,7 +274,7 @@ test('bad input is refused; options are cleaned; rated play is fixed; the summar
   assert.deepEqual(rulesConfig('ludo', { ruleset: 'naija', rules: { dice: 7, blockades: 'yes', mustCapture: true, captureGoesHome: false } }).rules, { ...NAIJA_RATED, mustCapture: true });
   assert.deepEqual(rulesConfig('ludo', { ruleset: 'naija', rules: { dice: 1, mustCapture: true } }, true).rules, NAIJA_RATED);
   const text = rulesOf('ludo', { ruleset: 'naija' }).join(' ');
-  assert.ok(text.includes('2 players: two houses each') && text.includes('Capture sends your token home'));
+  assert.ok(text.includes('With 2 players, each player holds two houses') && text.includes('Capture a token and it goes back to base, while yours finishes straight away'));
   assert.ok(!rulesOf('ludo', { ruleset: 'classic' }).join(' ').includes('two houses'));
 });
 

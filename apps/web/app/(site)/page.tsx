@@ -37,19 +37,24 @@ const GAMES = [
     id: 'ludo',
     name: 'Ludo',
     blurb: 'Classic with one die, or Naija with two you can split between tokens. Every roll is a decision.',
-    modes: ['Online', 'Private room', 'vs Circuits', 'Same device'],
+    modes: ['Online', 'Private room', 'vs Circuit', 'Same device'],
     players: '2–4 players',
   },
 ] as const;
 
 const REGIONAL = [
   {
-    name: 'Naija Ludo', region: 'Nigeria', href: '/play/ludo?rules=naija',
-    points: ['Two dice, played on any of your tokens. With 2 players, you hold two houses each.', 'Capture an opponent and your token goes straight home.', 'Only a real 6 brings a token out. Play your house rules in a private room: blockades, no home without a kill, and more.'],
+    name: 'Naija Ludo', region: 'Nigeria · West Africa', href: '/play/ludo?rules=naija',
+    points: [
+      'Two dice: use each on a different token, or both on one. With 2 players, each player holds two houses.',
+      'Capture a token and it goes back to base, while yours finishes straight away.',
+      'Only a 6 on one die brings a token out. Two dice that add up to 6 don’t count.',
+      'Play your house rules in a private room: blockades, no home without a kill, and more.',
+    ],
   },
   {
-    name: 'Nigerian Draft', region: 'Nigeria', href: '/play/checkers?rules=nigerian',
-    points: ['10×10 board with 20 pieces each.', 'Flying kings, and men that capture backward.', 'You must capture, but you choose which capture.'],
+    name: 'Nigerian Draft', region: 'Nigeria · West Africa', href: '/play/checkers?rules=nigerian',
+    points: ['10×10 board with 20 pieces each.', 'Kings fly across the board, and pieces can capture backward.', 'You must capture, but you choose which capture.'],
   },
 ] as const;
 
@@ -69,7 +74,7 @@ const FEATURES = [
 ];
 
 const STUDIO_STEPS = [
-  { t: 'Start from a template', d: 'Aggressor, Guardian or Balanced, for any of the four games.' },
+  { t: 'Start from a template', d: 'Aggressor or Guardian for chess; Aggressor, Guardian or Balanced for checkers, Ludo and pool.' },
   { t: 'Set what it values', d: 'Weight captures, safety, progress and the rest. The circuit is rebuilt as you go.' },
   { t: 'Test it', d: 'Play test games against the stock circuit and compare which move each picks on the same positions.' },
   { t: 'Publish', d: 'Tape it out on X Layer with your wallet. It joins the gallery and the opponent list.' },
@@ -77,7 +82,7 @@ const STUDIO_STEPS = [
 
 const STEPS = [
   { t: 'Pick a name', d: 'Start as a guest in a second. Your profile, ratings and history stay with this device.' },
-  { t: 'Choose a game', d: 'Pool, chess, checkers or Ludo, each with standard rules.' },
+  { t: 'Choose a game', d: 'Pool, chess, checkers or Ludo, with standard or regional rules.' },
   { t: 'Find an opponent', d: 'Quick match, a friend’s room link, or a circuit opponent with the style you want.' },
   { t: 'Play', d: 'Online matches are saved to your history. Rated games move your rating.' },
 ];
@@ -146,7 +151,7 @@ export default function Home() {
       <section id="rules" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <SectionHead eyebrow="Regional rules" title="Play it your way">
-            The same game is not played the same way everywhere. Pick the version you grew up with; each has its own matches and ratings.
+            The same game isn’t played the same way everywhere. Pick the version you grew up with; each has its own matches and ratings. Standard rules are always there, and Nigeria is our first region, with more to come.
           </SectionHead>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             {REGIONAL.map((r) => (
@@ -158,6 +163,7 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <p className="mt-4 text-xs text-muted">Coming next: International Draughts (10×10) and more regional Ludo rules.</p>
         </div>
       </section>
 
@@ -261,7 +267,7 @@ export default function Home() {
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-xs text-muted">Building and testing are free and need no wallet. Publishing needs one: TapeOut charges 0.0013 OKB plus gas on X Layer.</p>
+          <p className="mt-4 text-xs text-muted">Building and testing are free and need no wallet. Publishing needs one, and costs TapeOut’s 0.0013 OKB fee plus gas, plus transistors (free from the Kavren faucet when stocked, otherwise 0.01 BEM).</p>
         </div>
       </section>
 
