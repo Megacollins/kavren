@@ -23,11 +23,11 @@ const QA = [
   },
   {
     q: 'Which rules do you use for checkers and Ludo?',
-    a: 'You choose. Checkers comes as English (8×8) or Nigerian Draft (10×10), with flying kings and a free choice between captures. Ludo comes as Classic, with one die, or Naija, with two dice you can split between tokens. Each has a “How it plays” sheet, and its own matchmaking and ratings.',
+    a: 'You choose. Checkers comes as English (8×8) or Nigerian Draft (10×10), with flying kings and a free choice between captures. Ludo comes as Classic, with one die, or Naija, with two dice, two houses each when 2 people play, and captures that send your token straight home. Each has a “How it plays” sheet, and its own matchmaking and ratings.',
   },
   {
     q: 'Can we play with our own house rules?',
-    a: 'Yes, in private rooms and on one device. Naija Ludo can use one die or two, blockades, no home without a kill, must capture, capture goes home, and three sixes losing the turn. Nigerian Draft can stop men capturing backward, or end the game when a player has one piece left. Everyone sees the full rules before joining. Rated games use one fixed set.',
+    a: 'Yes, in private rooms and on one device. Naija Ludo can use one die or two, blockades, no home without a kill, must capture, and three sixes losing the turn. Nigerian Draft can stop men capturing backward, or end the game when a player has one piece left. Everyone sees the full rules before joining. Rated games use one fixed set.',
   },
   {
     q: 'How does multiplayer work?',

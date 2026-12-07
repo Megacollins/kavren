@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ludo, ludoNaija, type NaijaState, movableTokens, poolShoot, poolTargets, canPlace, encodePool, HEAD_STRING_X, TABLE, BALL_R, type PoolState } from '@kavren/engine';
 import { ChessBoardInteractive, CheckersBoardInteractive } from '../play/boards';
 import { Board as LudoBoard, Die } from '../play/ludo-game';
-import { NaijaTable } from '../play/naija-table';
+import { NaijaPlayers, NaijaTable } from '../play/naija-table';
 import { movePath } from '@/lib/rulesets';
 import { traceGuide, SpinPicker } from '../play/pool/pool-game';
 import type { Playback } from '../play/pool/scene';
@@ -64,6 +64,7 @@ function NaijaOnline({ snap, mySeat, send }: Props) {
   const s = snap.state as NaijaState;
   const mine = snap.status === 'playing' && snap.toAct === mySeat;
   const pass = mine && !!s.dice && ludoNaija.legalActions(s)[0] === 'p';
+  const names = snap.seats.map((x, i) => (i === mySeat ? 'You' : x?.name ?? snap.seatLabels[i]));
   // The last roll stays on the table after it is played.
   const [face, setFace] = useState<readonly number[] | null>(s.dice);
   useEffect(() => { if (s.dice) setFace(s.dice); }, [s.dice]);
@@ -74,9 +75,10 @@ function NaijaOnline({ snap, mySeat, send }: Props) {
   }, [pass, send]);
   return (
     <div className="mx-auto max-w-[min(100%,calc(100dvh-10rem))]">
-      <NaijaTable s={s} canAct={mine} onAction={send} dice={s.dice ?? face} />
+      <NaijaTable s={s} names={names} canAct={mine} onAction={send} dice={s.dice ?? face} />
+      <div className="mt-3"><NaijaPlayers s={s} names={names} over={snap.status !== 'playing'} /></div>
       <TurnNote snap={snap} mySeat={mySeat} />
-      <p className="mt-2 text-xs text-muted">Dice are rolled by the server from a seed committed at the start and revealed at the end. A turn left for 45 s is played automatically.</p>
+      <p className="mt-2 text-xs text-muted">Dice are rolled by the server from a seed committed at the start and revealed at the end. A die left for 45 s is played automatically.</p>
     </div>
   );
 }

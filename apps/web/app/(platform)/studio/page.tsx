@@ -6,7 +6,7 @@ import { chess, checkers, ludo, pool, type GameId } from '@kavren/engine';
 import { engineFor, ratingKey } from '@kavren/engine';
 import { RulesetPicker } from '@/components/ruleset-picker';
 import { openRulesets, useRuleset } from '@/lib/rulesets';
-import { turnOf, FEATURE_GUIDE, templatesFor, makePersonality, stats, testMatch, candidatesFor, decide, type Personality, type TestResult } from '@kavren/circuits';
+import { playChoice, turnOf, FEATURE_GUIDE, templatesFor, makePersonality, stats, testMatch, candidatesFor, decide, type Personality, type TestResult } from '@kavren/circuits';
 import { PublishPanel } from '@/components/studio/publish';
 
 const GAMES: [GameId, string][] = [['chess', 'Chess'], ['checkers', 'Checkers'], ['ludo', 'Ludo'], ['pool', '8-Ball Pool']];
@@ -24,7 +24,7 @@ async function samplePositions(game: GameId, a: Personality, b: Personality, rul
       for (let i = 0; i < 600 && e.toAct(s) !== null; i++) {
         const t = turnOf(e, game, s);
         if ('candidates' in t && i > [6, 14, 22, 30][k]) { out.push(s); break; }
-        s = e.apply(s, e.decode('forced' in t ? t.forced : (await decide(e.toAct(s) === 0 ? a : b, t.candidates, seed, i)).action));
+        s = playChoice(e, s, 'forced' in t ? t.forced : (await decide(e.toAct(s) === 0 ? a : b, t.candidates, seed, i)).action);
       }
     }
     return out;

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCommunity, requestedOpponent } from './community';
-import { ludo, die, movableTokens, ludoAbsolute, LUDO_SAFE, HOME, LAP, naijaSquare, type LudoState, type Colour } from '@kavren/engine';
+import { ludo, die, movableTokens, ludoAbsolute, LUDO_SAFE, HOME, LAP, TAKEN, naijaSquare, tokenNo, type LudoState, type Colour } from '@kavren/engine';
 import { PERSONALITIES, ludoCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
 import { useReportPlay } from '@/lib/league';
@@ -43,7 +43,7 @@ const YARD: Record<Colour, [number, number]> = { red: [0, 0], green: [9, 0], yel
 const CENTRE: Record<Colour, [number, number]> = { red: [40, 45], green: [45, 40], yellow: [50, 45], blue: [45, 50] };
 
 function tokenXY(colour: Colour, progress: number, i: number): [number, number] {
-  if (progress === -1) {
+  if (progress === -1 || progress === TAKEN) {
     const [x, y] = YARD[colour];
     return [x * S + 12.5 + (i % 2) * 11, y * S + 12.5 + Math.floor(i / 2) * 11];
   }
@@ -55,7 +55,10 @@ function tokenXY(colour: Colour, progress: number, i: number): [number, number] 
   return [c * S + S / 2, r * S + S / 2];
 }
 
-export function Board({ s, movable, onToken, selected = null }: { s: Pick<LudoState, 'colours' | 'tokens' | 'turn' | 'rolls'>; movable: number[]; onToken: (t: number) => void; selected?: number | null }) {
+/** Naija Ludo: who holds each house. `dim` greys the tokens of the player to act that cannot move. */
+export interface Teams { owners: readonly number[]; names: string[]; rings: string[]; dim: boolean }
+
+export function Board({ s, movable, onToken, selected = null, teams }: { s: Pick<LudoState, 'colours' | 'tokens' | 'turn' | 'rolls'>; movable: number[]; onToken: (t: number) => void; selected?: number | null; teams?: Teams }) {
   const c = 7.5 * S;
   // A token sent back to its yard flashes where it was hit.
   const prev = useRef(s);
@@ -68,7 +71,7 @@ export function Board({ s, movable, onToken, selected = null }: { s: Pick<LudoSt
     s.tokens.forEach((row, seat) =>
       row.forEach((p, i) => {
         const was = before.tokens[seat]?.[i];
-        if (p === -1 && was !== undefined && was >= 0 && was !== HOME) {
+        if ((p === -1 || (p === TAKEN && was !== TAKEN)) && was !== undefined && was >= 0 && was !== HOME) {
           const [x, y] = tokenXY(s.colours[seat], was, i);
           found.push({ x, y, colour: s.colours[seat], n: s.rolls * 10 + seat * 4 + i });
         }
@@ -86,7 +89,7 @@ export function Board({ s, movable, onToken, selected = null }: { s: Pick<LudoSt
   const tokens = s.colours.flatMap((colour, seat) =>
     s.tokens[seat].map((p, i) => {
       let [x, y] = tokenXY(colour, p, i);
-      if (p >= 0 && p !== HOME) {
+      if (p >= 0 && p !== HOME && p !== TAKEN) {
         const k = `${Math.round(x)},${Math.round(y)}`;
         const n = seen.get(k) ?? 0;
         seen.set(k, n + 1);
@@ -109,6 +112,18 @@ export function Board({ s, movable, onToken, selected = null }: { s: Pick<LudoSt
             {[0, 1, 2, 3].map((i) => (
               <circle key={i} cx={x * S + 12.5 + (i % 2) * 11} cy={y * S + 12.5 + Math.floor(i / 2) * 11} r="3.9" fill={HEX[k]} opacity=".18" />
             ))}
+            {teams && active && (() => {
+              const seat = teams.owners[s.colours.indexOf(k)];
+              const turn = seat === s.turn;
+              return (
+                <>
+                  <rect x={x * S + 1} y={y * S + 1} width={6 * S - 2} height={6 * S - 2} rx="2.6" fill="none" stroke={teams.rings[seat]} strokeWidth={turn ? 1.5 : 0.9} opacity={turn ? 1 : 0.75}>
+                    {turn && <animate attributeName="opacity" values="1;.45;1" dur="1.6s" repeatCount="indefinite" />}
+                  </rect>
+                  <text x={x * S + 3 * S} y={y * S + 4.9} textAnchor="middle" fontSize="2.9" fontWeight="700" fill="#fff">{teams.names[seat].length > 16 ? `${teams.names[seat].slice(0, 15)}…` : teams.names[seat]}</text>
+                </>
+              );
+            })()}
           </g>
         );
       })}
@@ -129,20 +144,30 @@ export function Board({ s, movable, onToken, selected = null }: { s: Pick<LudoSt
       <polygon points={`${9 * S},${6 * S} ${c},${c} ${9 * S},${9 * S}`} fill={HEX.yellow} />
       <polygon points={`${6 * S},${9 * S} ${c},${c} ${9 * S},${9 * S}`} fill={HEX.blue} />
       {tokens.map((t) => {
-        const can = t.seat === s.turn && movable.includes(t.i);
+        const id = teams ? tokenNo(teams, t.seat, t.i) : t.i;
+        const mine = (teams ? teams.owners[t.seat] : t.seat) === s.turn;
+        const can = mine && movable.includes(id);
+        if (t.p === TAKEN)
+          return (
+            <g key={`${t.seat}-${t.i}`} style={{ transition: 'transform 450ms ease', transform: `translate(${t.x}px, ${t.y}px)` }} role="img" aria-label={`${NAME[t.colour]} token ${t.i + 1}, home by capture`}>
+              <circle r="3.3" fill="#d4a24c" />
+              <path d="M-1.6 .1 L-.4 1.3 L1.8 -1.2" fill="none" stroke="#0b0d0c" strokeWidth=".9" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+          );
         return (
           <g
             key={`${t.seat}-${t.i}`}
             role={can ? 'button' : undefined}
             tabIndex={can ? 0 : undefined}
             aria-label={can ? `Move ${NAME[t.colour]} token ${t.i + 1}` : undefined}
-            onClick={can ? () => onToken(t.i) : undefined}
-            onKeyDown={can ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToken(t.i); } } : undefined}
+            onClick={can ? () => onToken(id) : undefined}
+            onKeyDown={can ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToken(id); } } : undefined}
+            opacity={teams?.dim && mine && !can && t.p !== HOME ? 0.35 : undefined}
             style={{ cursor: can ? 'pointer' : 'default', transition: 'transform 250ms ease', transform: `translate(${t.x}px, ${t.y}px)` }}
             className="outline-none [&:focus-visible>circle:first-child]:stroke-brass"
           >
             {can && <circle r="4.6" fill="none" stroke="#e6b964" strokeWidth=".9"><animate attributeName="r" values="4.2;5;4.2" dur="1.2s" repeatCount="indefinite" /></circle>}
-            {can && selected === t.i && <circle r="4" fill="#e6b964" />}
+            {can && selected === id && <circle r="4" fill="#e6b964" />}
             <circle cy=".5" r="2.9" fill="#0b0d0c" opacity=".3" />
             <circle r="2.9" fill={HEX[t.colour]} stroke="#0b0d0c" strokeOpacity=".45" strokeWidth=".5" />
             <circle r="1.2" fill="#ece7dc" opacity=".55" />

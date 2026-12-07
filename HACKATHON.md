@@ -99,12 +99,12 @@ Checkers and Ludo are not one game each. Players choose the version they know:
 | Game | Default | Regional ruleset |
 |---|---|---|
 | Checkers | English, 8×8 | **Nigerian Draft**, 10×10: flying kings, men that capture backward, and a free choice between captures. A man that reaches the far row during a capture stops and is crowned. Options: men capture forward only; one piece left loses |
-| Ludo | Classic, one die | **Naija Ludo**, two dice: each is played on its own, on one token or two, and only a real 6 brings a token out. Options: one die, blockades, no home without a kill, three sixes lose the turn, must capture, capture goes home |
+| Ludo | Classic, one die | **Naija Ludo**, two dice, each played on its own on any of your tokens. Two players hold two opposite houses each, as one team of 8 tokens. A token that captures goes straight home. Only a real 6 brings a token out. Options: one die, blockades, no home without a kill, three sixes lose the turn, must capture |
 
 **Why it was added:** players in Nigeria and West Africa already play these versions every day. To them, Ludo with one die or draughts on 64 squares is a different game.
 
 - **The engine enforces every rule and option**, in the browser and again on the server, which refuses anything illegal.
-- **No new tapeouts.** Circuits #3–#8 play the regional rulesets with the same eight one-bit inputs, choosing only from the legal moves of that ruleset. A Naija Ludo candidate is a whole turn (which die goes to which token). Against random play, the three checkers circuits each won 40 of 40 games of Nigerian Draft, and the Ludo circuits won 114 to 119 of 120 at Naija Ludo.
+- **No new tapeouts.** Circuits #3–#8 play the regional rulesets with the same eight one-bit inputs, choosing only from the legal moves of that ruleset. A Naija Ludo candidate is a whole turn (which die goes to which token, across both houses with 2 players), then played one die at a time through the same checks as a person's. Against random play, the three checkers circuits each won 40 of 40 games of Nigerian Draft, and the Ludo circuits won at least 119 of 120 at two-player Naija Ludo.
 - **Separate matchmaking, ratings and leaderboards** per ruleset, with fixed options in rated play. In private rooms the host sets the options, and guests read the full rules before they join. Match records and replays store both.
 - **Tested:** in random games of Nigerian Draft, every position's legal moves were compared with a second, independently written move generator. Naija Ludo was played out under every combination of its options with 2, 3 and 4 players.
 - **The league** runs on English and Classic for now. Its data model carries a ruleset, so a regional season can be opened later.

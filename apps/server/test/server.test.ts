@@ -173,7 +173,7 @@ test('a guest who leaves before the start frees the seat', async () => {
   await ca.next((s) => s.code === code && s.seats[1] === null); // cleared by the next sweep
 });
 
-const RATED_NAIJA = { dice: 2, blockades: false, killToGoHome: false, threeSixes: true, mustCapture: false, captureGoesHome: false };
+const RATED_NAIJA = { dice: 2, blockades: false, killToGoHome: false, threeSixes: true, mustCapture: false };
 
 test('rulesets: separate queues, ratings and leaderboards; the ruleset and options are stored with the match', async () => {
   const [a, b, c] = await Promise.all(['Ngozi', 'Tunde', 'Classic Carl'].map(guest));
@@ -213,13 +213,17 @@ test('regional matches: both clients see the same states, illegal and out-of-tur
   const { engineFor, hash32 } = await import('@kavren/engine');
   for (const [game, config, bad] of [
     ['checkers', { ruleset: 'nigerian', rules: { menCaptureBackward: false, onePieceLoses: true } }, ['32-23', '20-25', 'c3-d4', 'r']],
-    ['ludo', { ruleset: 'naija', players: 2, rules: { dice: 1, blockades: true, killToGoHome: true, mustCapture: true } }, ['a0', 'p', 'm0', 'b0a0']],
-    ['ludo', { ruleset: 'naija', players: 2, rules: { captureGoesHome: true } }, ['a0b0', 'p', '32-28']],
+    ['ludo', { ruleset: 'naija', players: 2, rules: { dice: 1, blockades: true, killToGoHome: true, mustCapture: true } }, ['a0', 'p', 'm0', 'a9']],
+    ['ludo', { ruleset: 'naija', players: 2, rules: { dice: 2 } }, ['a0b0', 'a0', 'p', '32-28']],
+    ['ludo', { ruleset: 'naija', players: 3, rules: {} }, ['a4', 'p']],
   ] as const) {
-    const [a, b] = await Promise.all([`A ${game}`, `B ${game}`].map(guest));
-    const c = await Promise.all([a, b].map((x) => client(x.token)));
+    const seats = (config as any).players ?? 2;
+    const people = await Promise.all(['A', 'B', 'C'].slice(0, seats).map((n) => guest(`${n} ${game}`)));
+    const b = people[1];
+    const c = await Promise.all(people.map((x) => client(x.token)));
     const { code } = await emit(c[0], 'room:create', { game, config });
-    let snap = (await emit(c[1], 'room:join', { code })).snapshot;
+    let snap: any;
+    for (const x of c.slice(1)) snap = (await emit(x, 'room:join', { code })).snapshot;
     assert.equal(snap.status, 'playing');
     const e = engineFor(game, snap.config);
     for (const action of bad) assert.ok((await emit(c[0], 'game:action', { code, action, seq: snap.seq })).error, `${action} accepted`);
@@ -229,9 +233,9 @@ test('regional matches: both clients see the same states, illegal and out-of-tur
       const seq = snap.seq;
       const r = await emit(c[snap.toAct], 'game:action', { code, action: l[hash32(`${game}${n}`) % l.length], seq });
       assert.equal(r.error, undefined);
-      const [x, y] = await Promise.all(c.map((s) => s.next((z) => z.code === code && z.seq > seq)));
-      assert.deepEqual(x.state, y.state);
-      snap = x;
+      const seen = await Promise.all(c.map((s) => s.next((z) => z.code === code && z.seq > seq)));
+      for (const x of seen) assert.deepEqual(x.state, seen[0].state);
+      snap = seen[0];
       if (n === 30 && snap.status === 'playing') {
         c[1].disconnect();
         c[1] = await client(b.token);
@@ -244,6 +248,48 @@ test('regional matches: both clients see the same states, illegal and out-of-tur
     }
     c[0].emit('game:resign', { code });
   }
+});
+
+test('Naija Ludo: reconnecting mid-turn keeps the die that is left, the houses and how tokens finished; the match replays', async () => {
+  const { ludoNaija, hash32, replay, TAKEN, HOME } = await import('@kavren/engine');
+  const people = await Promise.all(['Mid A', 'Mid B'].map(guest));
+  const c = await Promise.all(people.map((x) => client(x.token)));
+  const { code } = await emit(c[0], 'room:create', { game: 'ludo', config: { ruleset: 'naija', players: 2 } });
+  let snap = (await emit(c[1], 'room:join', { code })).snapshot;
+  assert.deepEqual([snap.state.owners, snap.state.colours, snap.seatLabels], [[0, 1, 0, 1], ['red', 'green', 'yellow', 'blue'], ['Red + Yellow', 'Green + Blue']]);
+  let midTurn = 0, afterCapture = 0;
+  for (let n = 0; snap.status === 'playing'; n++) {
+    assert.ok(n < 5000);
+    const s = snap.state, seat = snap.toAct, seq = snap.seq;
+    if (s.dice && s.used.includes(true) && (midTurn < 2 || (s.captured && afterCapture < 2))) {
+      // One die is left: the player drops out and comes back, then tries to cheat before playing on.
+      midTurn++;
+      if (s.captured) afterCapture++;
+      c[seat].disconnect();
+      c[seat] = await client(people[seat].token);
+      const back = (await emit(c[seat], 'room:join', { code })).snapshot;
+      assert.deepEqual(back.state, s);
+      assert.equal(back.toAct, seat);
+      const spent = s.used[0] ? 'a' : 'b';
+      for (const bad of ['r', 'p', `${spent}0`, `${spent}7`]) assert.ok((await emit(c[seat], 'game:action', { code, action: bad, seq })).error, `${bad} accepted mid-turn`);
+    }
+    const l = ludoNaija.legalActions(s);
+    // Prefer captures, so the game has some.
+    const take = l.find((a) => /^[ab]/.test(a) && ludoNaija.apply({ ...s, seed: 'x' }, a).capture !== s.capture);
+    const r = await emit(c[seat], 'game:action', { code, action: take ?? l[hash32(`mid${n}`) % l.length], seq });
+    assert.equal(r.error, undefined);
+    const [x, y] = await Promise.all(c.map((z) => z.next((q) => q.code === code && q.seq > seq)));
+    assert.deepEqual(x.state, y.state);
+    snap = x;
+  }
+  assert.ok(midTurn >= 2 && afterCapture >= 1, `${midTurn} mid-turn reconnects, ${afterCapture} after a capture`);
+  await new Promise((r) => setTimeout(r, 300));
+  const rec = await (await fetch(`${base}/api/matches/${snap.matchId}`)).json();
+  const end = replay(ludoNaija, { game: 'ludo', config: rec.config, seed: rec.seed, actions: rec.actions }).at(-1)!;
+  assert.deepEqual([end.tokens, end.owners], [snap.state.tokens, snap.state.owners]);
+  const won = end.tokens.filter((_, h) => end.owners[h] === rec.winners[0]).flat();
+  assert.equal(won.length, 8);
+  assert.ok(won.every((p) => p === HOME || p === TAKEN) && won.includes(TAKEN));
 });
 
 test('unknown or closed rulesets are refused; no ruleset means the default', async () => {

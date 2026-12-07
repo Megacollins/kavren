@@ -11,7 +11,7 @@ import {
   movableTokens, ludoAbsolute, LUDO_SAFE, HOME,
   type ChessState, type CheckersState, type LudoState, type Cell, type GameId,
 } from '@kavren/engine';
-import { draughtsMoves, encodeDraughts, afterDraughts, naijaPlans, naijaSquare, LAP, encodePlan, type DraughtsState, type NaijaState } from '@kavren/engine';
+import { draughtsMoves, encodeDraughts, afterDraughts, naijaPlans, naijaSquare, naijaDone, housesOf, tokenAt, encodeNaija, LAP, type DraughtsState, type NaijaState } from '@kavren/engine';
 import type { Scorer } from './compiler.ts';
 
 export interface Candidate {
@@ -148,47 +148,50 @@ function threatened(s: LudoState, seat: number, sq: number | null): boolean {
 }
 
 /**
- * Naija Ludo: one candidate per whole turn (which die goes to which token). A bit is set when any part of the turn
- * earns it, so each still fits the circuit's single input: two captures read the same as one. Turns that end in
- * the same position are one candidate.
+ * Naija Ludo: one candidate per whole turn (which die goes to which of the player's tokens, across both houses when they
+ * hold two). The candidates come from the engine's own legal moves, and are played back one die at a time (planActions).
+ * A bit is set when any part of the turn earns it, so each still fits the circuit's single input: two captures read
+ * the same as one. A capture finishes the token, so it sets both the capture and the finish bit.
+ * Turns that end in the same position are one candidate.
  */
 export function naijaCandidates(s: NaijaState): Candidate[] {
-  const seat = s.turn;
-  const colour = s.colours[seat];
-  const mine = s.tokens[seat];
   const ahead = (p: number) => (p === LAP ? 51 : p);
-  const lead = Math.max(...mine.filter((p) => p !== HOME).map(ahead));
-  const sq = (p: number) => naijaSquare(colour, p);
-  /** An opponent 1-6 squares behind could land on it; safe squares and blockades protect. */
-  const danger = (tokens: NaijaState['tokens'], p: number) => {
-    const at = sq(p);
-    if (at === null || LUDO_SAFE.has(at)) return false;
-    if (s.rules.blockades && tokens[seat].filter((x) => sq(x) === at).length > 1) return false;
-    return s.colours.some((c, o) => o !== seat && tokens[o].some((x) => {
-      const a = naijaSquare(c, x);
-      const d = a === null ? 0 : (at - a + 52) % 52;
+  const lead = Math.max(...housesOf(s, s.turn).flatMap((h) => s.tokens[h]).filter((p) => !naijaDone(p)).map(ahead));
+  const sq = (h: number, p: number) => naijaSquare(s.colours[h], p);
+  /** A rival 1-6 squares behind could land on it; safe squares and blockades protect. */
+  const danger = (tokens: NaijaState['tokens'], h: number, p: number) => {
+    const here = sq(h, p);
+    if (here === null || LUDO_SAFE.has(here)) return false;
+    if (s.rules.blockades && tokens[h].filter((x) => sq(h, x) === here).length > 1) return false;
+    return tokens.some((row, o) => s.owners[o] !== s.turn && row.some((x) => {
+      const a = sq(o, x);
+      const d = a === null ? 0 : (here - a + 52) % 52;
       return d >= 1 && d <= 6;
     }));
   };
   const seen = new Set<string>();
   const out: Candidate[] = [];
   for (const p of naijaPlans(s)) {
-    const k = JSON.stringify([p.tokens, p.kills]);
+    const k = JSON.stringify([p.after.tokens, p.after.kills]);
     if (seen.has(k)) continue;
     seen.add(k);
-    const moved = [...new Set(p.steps.map((x) => x.token))].map((t) => ({ from: mine[t], to: p.tokens[seat][t] }));
-    const any = (f: (m: { from: number; to: number }) => boolean) => (moved.some(f) ? 1 : 0);
+    const moved = [...new Set(p.moves.map((m) => m.token))].map((t) => {
+      const { house, token } = tokenAt(s, s.turn, t);
+      return { house, from: s.tokens[house][token], to: p.after.tokens[house][token] };
+    });
+    const any = (f: (m: (typeof moved)[number]) => boolean) => (moved.some(f) ? 1 : 0);
+    const two = housesOf(s, s.turn).length > 1;
     out.push({
-      action: encodePlan(p),
-      label: p.steps.map((x) => `${s.dice![x.die]} → token ${x.token + 1}`).join(', '),
+      action: p.moves.map(encodeNaija).join(''),
+      label: p.moves.map((m) => { const t = tokenAt(s, s.turn, m.token); return `${s.dice![m.die]} → ${two ? s.colours[t.house] : 'token'} ${t.token + 1}`; }).join(', '),
       features: [
         any((m) => m.from === -1),
-        p.captured.length ? 1 : 0,
-        any((m) => sq(m.to) !== null && LUDO_SAFE.has(sq(m.to)!)),
-        any((m) => m.to === HOME),
-        any((m) => sq(m.to) === null && (m.from === -1 || sq(m.from) !== null)),
-        any((m) => danger(p.tokens, m.to)),
-        any((m) => danger(s.tokens, m.from)),
+        p.captures ? 1 : 0,
+        any((m) => sq(m.house, m.to) !== null && LUDO_SAFE.has(sq(m.house, m.to)!)),
+        any((m) => naijaDone(m.to)),
+        any((m) => m.to > 50 && m.to <= HOME && (m.from === -1 || sq(m.house, m.from) !== null)),
+        any((m) => danger(p.after.tokens, m.house, m.to)),
+        any((m) => danger(s.tokens, m.house, m.from)),
         any((m) => m.from >= 0 && ahead(m.from) === lead),
       ],
     });

@@ -2,7 +2,7 @@
 // A Studio circuit uses exactly the same feature layouts as the published opponents, so a player's
 // circuit can be fed the same inputs and compared move for move.
 
-import { chess, checkers, ludo, pool, engineFor, ratingKey, type GameEngine, type GameId, type LudoState, type PoolState } from '@kavren/engine';
+import { planActions, chess, checkers, ludo, pool, engineFor, ratingKey, type GameEngine, type GameId, type LudoState, type PoolState } from '@kavren/engine';
 import { compileScorer } from './compiler.ts';
 import {
   PERSONALITIES, CHESS_V0, CHECKERS_V1, LUDO_V1, POOL_V1,
@@ -81,6 +81,15 @@ export function candidatesFor(game: GameId, state: any): Candidate[] {
   return poolCandidates(state);
 }
 
+/** Plays a chosen candidate: one action, or the dice of a Naija Ludo turn one after another. Every one is checked by the engine. */
+export function playChoice(engine: GameEngine<any, any, any>, s: any, choice: string, onAction?: (a: string) => void) {
+  for (const a of s.ruleset === 'naija' ? planActions(choice) : [choice]) {
+    s = engine.apply(s, engine.decode(a));
+    onAction?.(a);
+  }
+  return s;
+}
+
 /** The next action when there is nothing to decide, or the candidates to choose between. */
 export function turnOf(engine: GameEngine<any, any, any>, game: GameId, s: any): { forced: string } | { candidates: Candidate[] } {
   const legal = engine.legalActions(s);
@@ -117,7 +126,7 @@ export async function testMatch(game: GameId, mine: Personality, other: Personal
       let ply = 0;
       for (; ply < 2000 && engine.toAct(s) !== null; ply++) {
         const t = turnOf(engine, game, s);
-        s = engine.apply(s, engine.decode('forced' in t ? t.forced : (await decide(seat(engine.toAct(s)!), t.candidates, s0, ply)).action));
+        s = playChoice(engine, s, 'forced' in t ? t.forced : (await decide(seat(engine.toAct(s)!), t.candidates, s0, ply)).action);
       }
       winner = engine.outcome(s).winners;
       res.plies += ply;

@@ -45,7 +45,7 @@ const GAMES = [
 const REGIONAL = [
   {
     name: 'Naija Ludo', region: 'Nigeria', href: '/play/ludo?rules=naija',
-    points: ['Two dice. Split them between tokens, or play both on one.', 'Only a real 6 brings a token out. 4 and 2 do not count.', 'Play your house rules in a private room: blockades, no home without a kill, capture goes home, and more.'],
+    points: ['Two dice, played on any of your tokens. With 2 players, you hold two houses each.', 'Capture an opponent and your token goes straight home.', 'Only a real 6 brings a token out. Play your house rules in a private room: blockades, no home without a kill, and more.'],
   },
   {
     name: 'Nigerian Draft', region: 'Nigeria', href: '/play/checkers?rules=nigerian',

@@ -11,7 +11,7 @@ import { keccak256, toBytes } from 'viem';
 import { chess, checkers, ludo, pool, engineFor, ratingKey, type GameId, type LudoState, type PoolState } from '@kavren/engine';
 import { chessCandidates, checkersCandidates, ludoCandidates, poolCandidates, withAimError, type Personality, type Candidate } from './strategy.ts';
 import { decide, type Decision } from './decide.ts';
-import { turnOf } from './studio.ts';
+import { playChoice, turnOf } from './studio.ts';
 import { pack, bytesToHex, hexToBytes } from './netlist.ts';
 import { evalMany } from './tapeout.ts';
 import { KAVREN_PROCESSOR } from './deployment.ts';
@@ -98,11 +98,10 @@ export async function playLeagueGame(
     const config = leagueConfig(game, opts.ruleset);
     const engine = engineFor(game, config);
     let s = engine.init(config, seed);
-    for (let ply = 0; ply < CAP[game] && engine.toAct(s) !== null; ply++) {
+    while (actions.length < CAP[game] && engine.toAct(s) !== null) {
       const t = turnOf(engine, game, s);
-      const a = 'forced' in t ? t.forced : (await onChain(engine.toAct(s)!, t.candidates, ply)).action;
-      actions.push(a);
-      s = engine.apply(s, engine.decode(a));
+      const choice = 'forced' in t ? t.forced : (await onChain(engine.toAct(s)!, t.candidates, actions.length)).action;
+      s = playChoice(engine, s, choice, (a) => actions.push(a)); // a decision's ply is the index of its first action
     }
     if (engine.toAct(s) === null) ({ winners, reason = "" } = engine.outcome(s));
   } else if (game === 'chess') {

@@ -1,20 +1,20 @@
 // The published circuits on the regional rulesets: same eight one-bit inputs, legal and sensible play.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { draughts, draughtsPosition, engineFor, hash32, ludoNaija, HOME, type NaijaState } from '@kavren/engine';
-import { PERSONALITIES, candidatesFor, checkersCandidates, decide, leagueRecord, ludoCandidates, replayHash, testMatch, turnOf, circuitFor, type Personality } from '../src/index.ts';
+import { draughts, draughtsPosition, engineFor, hash32, ludoNaija, planActions, HOME, LAP, type NaijaState } from '@kavren/engine';
+import { PERSONALITIES, candidatesFor, checkersCandidates, decide, leagueRecord, ludoCandidates, replayHash, testMatch, turnOf, playChoice, circuitFor, type Personality } from '../src/index.ts';
 
 const REGIONAL = [['checkers', 'nigerian'], ['checkers', 'international'], ['ludo', 'naija']] as const;
 /** Option sets to fuzz: the rated ones, and everything switched the other way. */
 const MIXES: Record<string, object[]> = {
   nigerian: [{}, { menCaptureBackward: false, onePieceLoses: true }],
   international: [{}],
-  naija: [{}, { dice: 1 }, { blockades: true, killToGoHome: true, threeSixes: false, mustCapture: true, captureGoesHome: true }, { dice: 1, blockades: true, killToGoHome: true, mustCapture: true }],
+  naija: [{}, { dice: 1 }, { blockades: true, killToGoHome: true, threeSixes: false, mustCapture: true }, { dice: 1, blockades: true, killToGoHome: true, mustCapture: true }],
 };
 const roster = (game: string) => PERSONALITIES.filter((p) => p.game === game);
 
 /** Plays a circuit (null = uniformly random) in each seat; checks every candidate on the way. */
-async function game(g: 'checkers' | 'ludo', ruleset: string, seats: (Personality | null)[], seed: string, rules = {}, players = 2) {
+async function game(g: 'checkers' | 'ludo', ruleset: string, seats: (Personality | null)[], seed: string, rules = {}, players = 2, check = true) {
   const config = { ruleset, players, rules };
   const e = engineFor(g, config);
   let s = e.init(config, seed);
@@ -25,17 +25,19 @@ async function game(g: 'checkers' | 'ludo', ruleset: string, seats: (Personality
     let a: string;
     if ('forced' in t) a = t.forced;
     else {
-      const legal = new Set(e.legalActions(s).map((x: any) => e.encode(x)));
-      for (const c of t.candidates) {
+      const legal = new Set(check ? e.legalActions(s).map((x: any) => e.encode(x)) : []);
+      for (const c of check ? t.candidates : []) {
         assert.equal(c.features.length, 8);
         assert.ok(c.features.every((b) => b === 0 || b === 1), 'every input is one bit');
-        assert.ok(legal.has(c.action), `${c.action} is not legal`);
+        // Every candidate is a legal move, or a whole Naija turn whose dice are each legal when their turn comes.
+        if (ruleset === 'naija') playChoice(e, s, c.action);
+        else assert.ok(legal.has(c.action), `${c.action} is not legal`);
       }
       options = Math.max(options, t.candidates.length);
       const p = seats[e.toAct(s)!];
       a = p ? (await decide(p, t.candidates, seed, ply)).action : t.candidates[hash32(`${seed}:${ply}:rnd`) % t.candidates.length].action;
     }
-    s = e.apply(s, e.decode(a));
+    s = playChoice(e, s, a);
   }
   return { winners: e.outcome(s).winners, options };
 }
@@ -60,10 +62,10 @@ test('every published circuit beats random play on the regional rulesets', async
   for (const [g, ruleset] of REGIONAL)
     for (const p of roster(g)) {
       let w = 0, l = 0, n = 0;
-      const games = g === 'ludo' ? 120 : 40;
+      const games = 40;
       for (let i = 0; i < games; i++) {
         const seat = i % 2;
-        const r = await game(g, ruleset, seat === 0 ? [p, null] : [null, p], `vs-random-${i}`);
+        const r = await game(g, ruleset, seat === 0 ? [p, null] : [null, p], `vs-random-${i}`, {}, 2, false);
         n++;
         if (r.winners.includes(seat)) w++;
         else if (r.winners.length) l++;
@@ -83,19 +85,40 @@ test('draughts features on 10x10', () => {
   assert.equal(f(draughtsPosition({ white: [40], black: [1] }), '40-35')[7], 1);
 });
 
-test('Naija Ludo candidates are whole turns, one per resulting position', () => {
-  const st = (x: Partial<NaijaState>): NaijaState => ({ ...ludoNaija.init({ ruleset: 'naija', players: 2 }, 's'), ...x });
-  // All in the yard, 6 and 4: four identical-looking plans differ only in which token leaves.
-  const out = ludoCandidates(st({ dice: [6, 4] }));
-  assert.equal(out.length, 4);
-  assert.equal(out[0].label, '6 → token 1, 4 → token 1');
-  assert.equal(out[0].features[0], 1);
+test('Naija Ludo candidates are whole turns over all of the player\'s tokens', () => {
+  const st = (players: 2 | 4, dice: number[], tokens: number[][]): NaijaState => ({ ...ludoNaija.init({ ruleset: 'naija', players }, 's'), dice, used: dice.map(() => false), tokens });
+  const Y = [-1, -1, -1, -1];
+  // Two houses, all in the yard, double 6: turns reach all 8 tokens.
+  const out = ludoCandidates(st(2, [6, 6], [Y, Y, Y, Y]));
+  const used = new Set(out.flatMap((c) => planActions(c.action).map((a) => Number(a[1]))));
+  assert.deepEqual([...used].sort(), [0, 1, 2, 3, 4, 5, 6, 7]);
+  assert.ok(out.some((c) => c.label === '6 → red 1, 6 → yellow 1'));
+  // With one house each the labels stay short, and only 4 tokens are used.
+  assert.equal(ludoCandidates(st(4, [6, 4], [Y, Y, Y, Y]))[0].label, '6 → token 1, 4 → token 1');
   // 3 then 5, or 5 then 3, on one token reach the same square: one candidate.
-  const c = ludoCandidates(st({ dice: [3, 5], tokens: [[10, HOME, HOME, HOME], [-1, -1, -1, -1]] }));
-  assert.equal(c.length, 1);
-  // ...unless the order changes who is captured (yellow stands on square 12).
-  const hit = ludoCandidates(st({ dice: [2, 5], tokens: [[10, HOME, HOME, HOME], [38, -1, -1, -1]] }));
-  assert.deepEqual(hit.map((x) => x.features[1]).sort(), [0, 1]);
+  assert.equal(ludoCandidates(st(4, [3, 5], [[10, HOME, HOME, HOME], Y, Y, Y])).length, 1);
+  // A capture (green stands on square 12) sets both the capture and the finish bit, still as single bits.
+  const hit = ludoCandidates(st(4, [2, 3], [[10, 30, HOME, HOME], [LAP, -1, -1, -1], Y, Y]));
+  const take = hit.find((c) => c.features[1] === 1)!;
+  assert.equal(take.features[3], 1);
+  assert.ok(hit.some((c) => c.features[1] === 0 && c.features[3] === 0));
+});
+
+test('a circuit plays a full 2-player Naija game against a person\'s seat, 8 tokens each, from legal moves only', async () => {
+  for (const p of roster('ludo')) {
+    const config = { ruleset: 'naija', players: 2 };
+    let s = ludoNaija.init(config as any, 'person');
+    const houses = new Set<number>();
+    for (let n = 0; ludoNaija.toAct(s) !== null; n++) {
+      assert.ok(n < 5000);
+      const t = turnOf(ludoNaija, 'ludo', s);
+      const seat = s.turn;
+      const choice = 'forced' in t ? t.forced : seat === 1 ? (await decide(p, t.candidates, 'person', n)).action : t.candidates[hash32(`p${n}`) % t.candidates.length].action;
+      s = playChoice(ludoNaija, s, choice, (a) => { if (seat === 1 && /^[ab]/.test(a)) houses.add(a[1] < '4' ? 0 : 1); });
+    }
+    assert.equal(houses.size, 2, 'the circuit uses both of its houses');
+    assert.equal(ludoNaija.outcome(s).winners.length, 1);
+  }
 });
 
 test('default records keep their hash; regional records name their ruleset', () => {

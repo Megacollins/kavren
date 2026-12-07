@@ -61,9 +61,9 @@ The web app expects the game server at `NEXT_PUBLIC_GAME_SERVER` (default `http:
 
 ## Tests
 
-- `packages/engine`: 71 tests (rules, draws, captures, dice, pool physics and 8-ball rules, Nigerian Draft against an independent move generator, Naija Ludo under every mix of options, exact replay)
-- `packages/circuits`: 29 tests (TAP-02 conformance vectors, compiler exactness on every input, every personality plays full games, published weights unchanged)
-- `apps/server`: 17 tests, including a full tournament and a full league season against a local chain running the real contracts
+- `packages/engine`: 81 tests (rules, draws, captures, dice, pool physics and 8-ball rules, Nigerian Draft against an independent move generator, Naija Ludo under every mix of options, exact replay)
+- `packages/circuits`: 30 tests (TAP-02 conformance vectors, compiler exactness on every input, every personality plays full games, published weights unchanged)
+- `apps/server`: 18 tests, including a full tournament and a full league season against a local chain running the real contracts
 - `contracts`: 16 Foundry tests
 
 ## Credits

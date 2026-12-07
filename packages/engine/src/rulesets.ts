@@ -85,34 +85,33 @@ export const RULESETS: Ruleset[] = [
     ],
   },
   {
-    id: 'naija', game: 'ludo', name: 'Naija', region: 'Nigeria', line: 'Two dice. Split them between tokens, or play both on one.', engine: ludoNaija,
+    id: 'naija', game: 'ludo', name: 'Naija', region: 'Nigeria', line: 'Two dice, two houses each with 2 players, and a capture sends your token home.', engine: ludoNaija,
     rated: { ...NAIJA_RATED }, clean: (raw) => ({ ...naijaRules(raw) }),
     options: [
       { key: 'dice', label: 'Dice', help: 'Two dice are played separately. One die plays like Classic, with the options below.', choices: [{ value: 2, label: '2 dice' }, { value: 1, label: '1 die' }] },
-      { key: 'blockades', label: 'Blockades', help: 'Two of your tokens on one square cannot be passed or landed on by opponents.' },
-      { key: 'killToGoHome', label: 'No home without a kill', help: 'Your tokens cannot enter the home column until you have captured. Until then they go round again.' },
+      { key: 'blockades', label: 'Blockades', help: 'Two tokens of one house on a square cannot be passed or landed on by opponents.' },
+      { key: 'killToGoHome', label: 'No home without a kill', help: 'Your tokens cannot enter a home column until one of them has captured. Until then they go round again.' },
       { key: 'threeSixes', label: 'Three sixes lose the turn', help: 'The third six in a row ends the turn and is not played. With two dice, that means three double 6s.' },
       { key: 'mustCapture', label: 'Must capture', help: 'If you can capture, you have to.' },
-      { key: 'captureGoesHome', label: 'Capture goes home', help: 'A token that captures goes straight home.' },
     ],
     rules: (o) => {
       const six = o.dice === 1 ? '6' : 'double 6';
       return [
+        '2 players: two houses each (Red and Yellow against Green and Blue). Your houses play as one team with 8 tokens. 3 or 4 players: one house each.',
         ...(o.dice === 1
           ? ['Roll one die and move one token. A 6 brings a token out.']
           : [
-              'Roll two dice. Each is played on its own: both on one token, or one each on two tokens, in either order.',
+              'Roll two dice. Each is played on its own, on any of your tokens, in either order.',
               'A token comes out only with a real 6 on one die. 4 and 2 do not make a 6.',
-              'You must use both dice if you can. If only one can be played, play that one. If neither can, the turn passes.',
+              'You must use both dice if you can. If only one can be played, play that one. If neither can, the turn passes. A capture is always allowed, even if it wastes the other die.',
             ]),
-        `${o.dice === 1 ? 'A 6' : 'Double 6'} rolls again, and so does a capture.`,
+        `${o.dice === 1 ? 'A 6' : 'Double 6'} or a capture earns one more roll${o.dice === 1 ? '' : ', after both dice are played'}.`,
         ...yes(o.threeSixes, `Three ${six}s in a row end the turn, and the third is not played.`),
-        'Landing on an opponent sends it back to its yard. Start and star squares are safe.',
-        ...yes(o.captureGoesHome, 'A token that captures goes straight home.'),
+        'Capture sends your token home: land on an opponent and it goes back to its yard, while your token is finished at once. Start and star squares are safe.',
         ...yes(o.mustCapture, 'If you can capture, you have to.'),
-        ...yes(o.blockades, 'Two tokens of one colour on a square are a blockade: opponents cannot pass or land there.'),
-        ...yes(o.killToGoHome, 'No home without a kill: until you have captured, your tokens pass the home column and go round again.'),
-        'You need the exact number on a die to reach home. First to bring all four tokens home wins.',
+        ...yes(o.blockades, 'Two tokens of one house on a square are a blockade: opponents cannot pass or land there.'),
+        ...yes(o.killToGoHome, 'No home without a kill: until one of your tokens has captured, all of them pass the home column and go round again.'),
+        'You need the exact number on a die to reach home. First to finish all their tokens wins, by capture or through the home column.',
       ];
     },
   },

@@ -1,20 +1,24 @@
-// Naija Ludo, 2-4 players, with one die or two. Same board and token numbers as ./ludo.ts, plus LAP (below).
+// Naija Ludo, 2-4 players, with two dice or one. The board, its squares and token progress are those of ./ludo.ts.
+// Houses:
+// - Two players hold two opposite houses each (red + yellow against green + blue): one player, one roll, 8 tokens.
+//   Three or four players hold one house each. A token always follows its own house's path and home column.
+// - A player's houses never capture or block each other. The first player with every token finished wins.
 // Always:
 // - Leaving the yard needs a 6 showing on a die; the sum of two dice never counts. Home needs the exact number.
-// - Landing on opponents sends them to their yard and earns another roll. Start and star squares are safe.
-// - With one die, a 6 rolls again. With two, double 6 does. ("A six" below means either of these.)
-// - With two dice, each moves one token by its own value: the same token or two, in either order. Both must be
-//   used when that is legally possible; otherwise the one that can be. If nothing can move, the turn passes.
-// - The first player with all four tokens home wins.
+// - Start and star squares are safe. Landing on opponents anywhere else sends them to their yard, and the capturing token is
+//   finished on the spot (TAKEN, kept apart from HOME, which is reached through the home column).
+// - Each die is played on its own, on any of the player's tokens. Both must be used when that is legally possible;
+//   otherwise the one that can be. A capture is always allowed, even if it leaves the other die with nothing to move. If nothing can move, the turn passes.
+// - A six (double 6 with two dice, a 6 with one) or a capture earns another roll: one, however many reasons there are,
+//   and only once both dice have been played or the one left cannot be.
 // Options (config.rules); rated play always uses NAIJA_RATED:
-// - blockades: two tokens of one colour on a track square cannot be passed or landed on by opponents.
-// - killToGoHome: no token enters the home column until its player has captured. Until then tokens go round again,
-//   so a game can never lock up with everyone waiting.
+// - blockades: two tokens of one house on a track square cannot be passed or landed on by opponents.
+// - killToGoHome: no token enters a home column until its player has captured, with any token of either house.
+//   Until then tokens go round again, so a game can never lock up with everyone waiting.
 // - threeSixes: the third six in a row ends the turn at once and is not played.
-// - mustCapture: when some legal turn captures, the player must choose one that does.
-// - captureGoesHome: a token that captures goes straight home.
-// An action is the whole turn, so the engine decides what "use both" and "must capture" mean:
-//   "r" roll · "p" pass · "a0" die A on token 0 · "b2a0" die B on token 2, then die A on token 0.
+// - mustCapture: while a capture is possible with the dice left, a play that leads to one must be chosen.
+// Actions are single dice, so the state always says which die is left:
+//   "r" roll · "p" pass (nothing can move) · "a5" die A on the player's token 5 (0-3 first house, 4-7 second).
 
 import { IllegalAction, type GameEngine, type Outcome, type Seat } from './core.ts';
 import { COLOURS, die, HOME, SAFE, START, type Colour } from './ludo.ts';
@@ -25,9 +29,8 @@ export interface NaijaRules {
   killToGoHome: boolean;
   threeSixes: boolean;
   mustCapture: boolean;
-  captureGoesHome: boolean;
 }
-export const NAIJA_RATED: NaijaRules = { dice: 2, blockades: false, killToGoHome: false, threeSixes: true, mustCapture: false, captureGoesHome: false };
+export const NAIJA_RATED: NaijaRules = { dice: 2, blockades: false, killToGoHome: false, threeSixes: true, mustCapture: false };
 
 export interface NaijaConfig {
   ruleset: 'naija';
@@ -37,33 +40,39 @@ export interface NaijaConfig {
 
 /** Progress of a token on the track square just before its own start: passed only when going round again. */
 export const LAP = 57;
+/** Progress of a token finished by a capture. A normal finish is HOME. */
+export const TAKEN = 58;
+export const naijaDone = (p: number) => p === HOME || p === TAKEN;
 
 export interface NaijaState {
   readonly ruleset: 'naija';
   readonly seed: string;
-  readonly colours: readonly Colour[];
-  readonly tokens: readonly (readonly number[])[];
+  readonly colours: readonly Colour[]; // the houses in play
+  readonly owners: readonly Seat[]; // house -> the seat that holds it
+  readonly tokens: readonly (readonly number[])[]; // house -> 4 progress values
   readonly turn: Seat;
   readonly dice: readonly number[] | null; // null = waiting for a roll
+  readonly used: readonly boolean[]; // which of the dice have been played
   readonly rolls: number; // dice thrown so far
   readonly rules: NaijaRules;
   readonly again: boolean; // the player to act has earned this roll
   readonly sixes: number; // sixes in a row this turn
-  readonly kills: readonly boolean[]; // seat has captured
+  readonly kills: readonly boolean[]; // seat has captured in this game
+  readonly captured: boolean; // a capture was made with this roll, so another roll is due
+  /** The last capture, kept until the next roll: which token finished, and who went back to the yard. */
+  readonly capture: { house: number; token: number; victims: readonly { house: number; token: number }[] } | null;
   readonly lost: { seat: Seat; dice: readonly number[] } | null; // a roll just lost to the three-sixes rule
 }
 
-export interface NaijaStep {
+export interface NaijaMove {
   die: 0 | 1;
-  token: number;
+  token: number; // the player's token, 0-7
 }
-export interface NaijaPosition {
-  tokens: readonly (readonly number[])[];
-  kills: readonly boolean[];
-}
-export interface NaijaPlan extends NaijaPosition {
-  steps: NaijaStep[];
-  captured: { seat: Seat; token: number }[];
+/** A whole turn: the dice in the order they are played, and where it leads. */
+export interface NaijaPlan {
+  moves: NaijaMove[];
+  captures: number;
+  after: NaijaState;
 }
 
 /** Squares from the token's own start along the shared track, or null off it. */
@@ -72,10 +81,14 @@ export const naijaSquare = (c: Colour, p: number) => {
   const r = along(p);
   return r === null ? null : (START[c] + r) % 52;
 };
+export const housesOf = (s: Pick<NaijaState, 'owners'>, seat: Seat) => s.owners.flatMap((o, house) => (o === seat ? [house] : []));
+/** A player's token number as a house and a token of that house, and back. */
+export const tokenAt = (s: Pick<NaijaState, 'owners'>, seat: Seat, n: number) => ({ house: housesOf(s, seat)[Math.floor(n / 4)], token: n % 4 });
+export const tokenNo = (s: Pick<NaijaState, 'owners'>, house: number, token: number) => housesOf(s, s.owners[house]).indexOf(house) * 4 + token;
 
 /** Where one die takes a token and the track squares it touches; null when it cannot move. */
 function travel(p: number, roll: number, mayGoHome: boolean): { to: number; track: number[] } | null {
-  if (p === HOME) return null;
+  if (naijaDone(p)) return null;
   if (p === -1) return roll === 6 ? { to: 0, track: [0] } : null;
   const r = along(p);
   if (r === null) return p + roll <= HOME ? { to: p + roll, track: [] } : null; // in the home column
@@ -87,119 +100,144 @@ function travel(p: number, roll: number, mayGoHome: boolean): { to: number; trac
   return { to: end === 51 ? LAP : end, track };
 }
 
-/** One die on one token from a position, with any captures; null when that die cannot move that token. */
-export function naijaStep(s: NaijaState, at: NaijaPosition, step: NaijaStep): (NaijaPosition & { captured: NaijaPlan['captured'] }) | null {
-  const me = s.turn;
-  const t = travel(at.tokens[me][step.token], s.dice![step.die], !s.rules.killToGoHome || at.kills[me]);
+type Position = Pick<NaijaState, 'tokens' | 'kills' | 'capture'>;
+
+/** One die on one token, whatever the rest of the turn; null when that die cannot move that token. */
+function step(s: NaijaState, at: Position, m: NaijaMove): (Position & { hit: boolean }) | null {
+  const { house, token } = tokenAt(s, s.turn, m.token);
+  const colour = s.colours[house];
+  if (colour === undefined) return null;
+  const t = travel(at.tokens[house][token], s.dice![m.die], !s.rules.killToGoHome || at.kills[s.turn]);
   if (!t) return null;
-  const square = (rel: number) => (START[s.colours[me]] + rel) % 52;
-  const on = (seat: number, sq: number) => at.tokens[seat].flatMap((p, i) => (naijaSquare(s.colours[seat], p) === sq ? [i] : []));
-  const others = s.colours.flatMap((_, seat) => (seat === me ? [] : [seat]));
-  if (s.rules.blockades && t.track.some((rel) => others.some((o) => on(o, square(rel)).length >= 2))) return null;
+  const rivals = s.owners.flatMap((o, h) => (o === s.turn ? [] : [h]));
+  const on = (h: number, sq: number) => at.tokens[h].flatMap((p, i) => (naijaSquare(s.colours[h], p) === sq ? [i] : []));
+  if (s.rules.blockades && t.track.some((rel) => rivals.some((h) => on(h, (START[colour] + rel) % 52).length >= 2))) return null;
+  const sq = naijaSquare(colour, t.to);
+  const victims = sq === null || SAFE.has(sq) ? [] : rivals.flatMap((h) => on(h, sq).map((i) => ({ house: h, token: i })));
   const tokens = at.tokens.map((x) => x.slice());
-  const captured: NaijaPlan['captured'] = [];
-  const sq = naijaSquare(s.colours[me], t.to);
-  if (sq !== null && !SAFE.has(sq))
-    for (const seat of others)
-      for (const token of on(seat, sq)) {
-        tokens[seat][token] = -1;
-        captured.push({ seat, token });
-      }
-  tokens[me][step.token] = captured.length && s.rules.captureGoesHome ? HOME : t.to;
-  return { tokens, captured, kills: captured.length ? at.kills.map((k, i) => k || i === me) : at.kills };
+  for (const v of victims) tokens[v.house][v.token] = -1;
+  tokens[house][token] = victims.length ? TAKEN : t.to;
+  return victims.length
+    ? { tokens, hit: true, kills: at.kills.map((k, seat) => k || seat === s.turn), capture: { house, token, victims } }
+    : { tokens, hit: false, kills: at.kills, capture: at.capture };
 }
 
-const TOKENS = [0, 1, 2, 3];
-const isWon = (t: readonly number[]) => t.every((p) => p === HOME);
+const won = (s: Pick<NaijaState, 'owners'>, tokens: NaijaState['tokens'], seat: Seat) => housesOf(s, seat).every((h) => tokens[h].every(naijaDone));
 const isSix = (dice: readonly number[]) => dice.every((d) => d === 6);
+const unused = (s: NaijaState) => (s.dice ?? []).flatMap((_, d) => (s.used[d] ? [] : [d as 0 | 1]));
 
-/** Every legal way to play the dice showing. Empty when the player must pass. */
-export function naijaPlans(s: NaijaState): NaijaPlan[] {
-  if (!s.dice) return [];
-  const orders: (0 | 1)[][] = s.dice.length === 1 ? [[0]] : [[0, 1], [1, 0]];
-  const singles: NaijaPlan[] = [];
-  const full: NaijaPlan[] = [];
-  for (const [first, second] of orders)
-    for (const token of TOKENS) {
-      const one = naijaStep(s, s, { die: first, token });
-      if (!one) continue;
-      const plan: NaijaPlan = { steps: [{ die: first, token }], ...one };
-      if (second === undefined || isWon(one.tokens[s.turn])) {
-        full.push(plan); // one die only, or the game is won and the other die is not needed
-        continue;
-      }
-      singles.push(plan);
-      for (const t2 of TOKENS) {
-        const two = naijaStep(s, one, { die: second, token: t2 });
-        if (two) full.push({ steps: [...plan.steps, { die: second, token: t2 }], tokens: two.tokens, kills: two.kills, captured: [...one.captured, ...two.captured] });
-      }
-    }
-  const plans = full.length ? full : singles;
-  const hits = s.rules.mustCapture ? plans.filter((p) => p.captured.length) : [];
-  return hits.length ? hits : plans;
+/** Every token one die can move from a position, ignoring the rules about the turn as a whole. */
+function reach(s: NaijaState, at: Position, d: 0 | 1) {
+  const out: { move: NaijaMove; to: Position & { hit: boolean } }[] = [];
+  for (let token = 0; token < housesOf(s, s.turn).length * 4; token++) {
+    const to = step(s, at, { die: d, token });
+    if (to) out.push({ move: { die: d, token }, to });
+  }
+  return out;
 }
 
-export const encodePlan = (p: { steps: NaijaStep[] }) => p.steps.map((x) => `${'ab'[x.die]}${x.token}`).join('');
+/** The plays allowed now, one die each. Empty when there is no roll, or nothing can move. */
+export function naijaMoves(s: NaijaState): NaijaMove[] {
+  const left = unused(s);
+  const found = left.flatMap((d) => {
+    const other = left.find((x) => x !== d);
+    return reach(s, s, d).map((r) => {
+      const then = other === undefined || won(s, r.to.tokens, s.turn) ? null : reach(s, r.to, other);
+      return { move: r.move, complete: then === null || then.length > 0 || r.to.hit, captures: r.to.hit || !!then?.some((x) => x.to.hit) };
+    });
+  });
+  const full = found.filter((x) => x.complete); // both dice, when any order allows it; a capture is never ruled out for that
+  const pool = full.length ? full : found;
+  const hits = s.rules.mustCapture ? pool.filter((x) => x.captures) : [];
+  return (hits.length ? hits : pool).map((x) => x.move);
+}
+
+export const encodeNaija = (m: NaijaMove) => `${'ab'[m.die]}${m.token}`;
+/** The single-die actions of a plan written as one string ("a0b5"). */
+export const planActions = (text: string) => text.match(/[ab]\d/g) ?? [text];
+
+/** Every whole turn that can be played with the dice left, each one die after another through apply(). */
+export function naijaPlans(s: NaijaState): NaijaPlan[] {
+  return naijaMoves(s).flatMap((m) => {
+    const after = ludoNaija.apply(s, encodeNaija(m));
+    const hit = after.capture !== s.capture ? 1 : 0;
+    if (!after.dice || after.turn !== s.turn) return [{ moves: [m], captures: hit, after }];
+    return naijaPlans(after).map((p) => ({ moves: [m, ...p.moves], captures: hit + p.captures, after: p.after }));
+  });
+}
 
 /** Fills in and cleans requested options. */
 export function naijaRules(raw?: Partial<NaijaRules> | null): NaijaRules {
   const on = (k: Exclude<keyof NaijaRules, 'dice'>) => (typeof raw?.[k] === 'boolean' ? raw[k] : NAIJA_RATED[k]);
-  return {
-    dice: raw?.dice === 1 || raw?.dice === 2 ? raw.dice : NAIJA_RATED.dice,
-    blockades: on('blockades'), killToGoHome: on('killToGoHome'), threeSixes: on('threeSixes'), mustCapture: on('mustCapture'), captureGoesHome: on('captureGoesHome'),
-  };
+  return { dice: raw?.dice === 1 || raw?.dice === 2 ? raw.dice : NAIJA_RATED.dice, blockades: on('blockades'), killToGoHome: on('killToGoHome'), threeSixes: on('threeSixes'), mustCapture: on('mustCapture') };
+}
+
+/** "Red", or "Red + Yellow" for a player with two houses. */
+export const naijaSide = (players: number, seat: Seat): string => {
+  const name = (c: string) => c[0].toUpperCase() + c.slice(1);
+  const { colours, owners } = houses(players);
+  return colours.filter((_, h) => owners[h] === seat).map(name).join(' + ');
+};
+function houses(players: number): { colours: Colour[]; owners: Seat[] } {
+  if (players === 2) return { colours: [...COLOURS], owners: [0, 1, 0, 1] };
+  const colours: Colour[] = players === 3 ? ['red', 'green', 'yellow'] : [...COLOURS];
+  return { colours, owners: colours.map((_, i) => i) };
 }
 
 export const ludoNaija: GameEngine<NaijaState, string, NaijaConfig> = {
   id: 'ludo',
   seats: { min: 2, max: 4 },
   init: (config, seed) => {
-    const n = config.players ?? 4;
-    const colours: Colour[] = n === 2 ? ['red', 'yellow'] : n === 3 ? ['red', 'green', 'yellow'] : [...COLOURS];
+    const players = config.players ?? 4;
+    const { colours, owners } = houses(players);
     return {
-      ruleset: 'naija', seed, colours, tokens: colours.map(() => [-1, -1, -1, -1]), turn: 0, dice: null, rolls: 0,
-      rules: naijaRules(config.rules), again: false, sixes: 0, kills: colours.map(() => false), lost: null,
+      ruleset: 'naija', seed, colours, owners, tokens: colours.map(() => [-1, -1, -1, -1]), turn: 0, dice: null, used: [], rolls: 0,
+      rules: naijaRules(config.rules), again: false, sixes: 0, kills: Array.from({ length: players }, () => false), captured: false, capture: null, lost: null,
     };
   },
   toAct: (s) => (ludoNaija.outcome(s).over ? null : s.turn),
   legalActions: (s) => {
     if (ludoNaija.outcome(s).over) return [];
     if (!s.dice) return ['r'];
-    const plans = naijaPlans(s);
-    return plans.length ? plans.map(encodePlan) : ['p'];
+    const moves = naijaMoves(s);
+    return moves.length ? moves.map(encodeNaija) : ['p'];
   },
   apply: (s, a) => {
     if (ludoNaija.outcome(s).over) throw new IllegalAction(a, 'game is over');
-    const next: Seat = (s.turn + 1) % s.colours.length;
+    const next: Seat = (s.turn + 1) % s.kills.length;
     if (a === 'r') {
       if (s.dice) throw new IllegalAction(a, 'already rolled');
       const dice = Array.from({ length: s.rules.dice }, (_, i) => die(s.seed, s.rolls + i));
       const rolls = s.rolls + dice.length;
       const sixes = isSix(dice) ? s.sixes + 1 : 0;
-      if (s.rules.threeSixes && sixes === 3) return { ...s, dice: null, rolls, sixes: 0, again: false, turn: next, lost: { seat: s.turn, dice } };
-      return { ...s, dice, rolls, sixes, lost: null };
+      const clean = { ...s, rolls, again: false, captured: false, capture: null };
+      if (s.rules.threeSixes && sixes === 3) return { ...clean, dice: null, used: [], sixes: 0, turn: next, lost: { seat: s.turn, dice } };
+      return { ...clean, dice, used: dice.map(() => false), sixes, lost: null };
     }
     if (!s.dice) throw new IllegalAction(a, 'roll first');
-    const plans = naijaPlans(s);
-    let after: NaijaPosition = s;
-    let again = isSix(s.dice);
+    const moves = naijaMoves(s);
+    let now: NaijaState = s;
     if (a === 'p') {
-      if (plans.length) throw new IllegalAction(a, 'a move is available');
+      if (moves.length) throw new IllegalAction(a, 'a move is available');
     } else {
-      const plan = plans.find((x) => encodePlan(x) === a);
-      if (!plan) throw new IllegalAction(a, 'that turn is not allowed');
-      after = plan;
-      again = (again || plan.captured.length > 0) && !isWon(plan.tokens[s.turn]);
+      const m = moves.find((x) => encodeNaija(x) === a);
+      if (!m) throw new IllegalAction(a, 'that die cannot be played there');
+      const { hit, ...to } = step(s, s, m)!;
+      now = { ...s, ...to, used: s.dice.map((_, d) => !!s.used[d] || d === m.die), captured: s.captured || hit };
+      if (won(s, now.tokens, s.turn)) return { ...now, dice: null, used: [], sixes: 0 };
+      if (naijaMoves(now).length) return now; // the other die is still to play
     }
-    return { ...s, tokens: after.tokens, kills: after.kills, dice: null, again, sixes: again ? s.sixes : 0, turn: again ? s.turn : next };
+    // The roll is over: both dice played, or the one left cannot be. Only now is an earned roll given.
+    const again = isSix(s.dice) || now.captured;
+    return { ...now, dice: null, used: [], captured: false, again, sixes: again ? s.sixes : 0, turn: again ? s.turn : next };
   },
   outcome: (s): Outcome => {
-    const w = s.tokens.findIndex(isWon);
-    return w >= 0 ? { over: true, winners: [w], reason: 'all tokens home' } : { over: false, winners: [] };
+    const w = s.kills.findIndex((_, seat) => won(s, s.tokens, seat));
+    return w >= 0 ? { over: true, winners: [w], reason: 'all tokens finished' } : { over: false, winners: [] };
   },
   encode: (a) => a,
   decode: (t) => {
-    if (!/^(r|p|[ab][0-3]|a[0-3]b[0-3]|b[0-3]a[0-3])$/.test(t)) throw new IllegalAction(t, 'not a Naija Ludo action');
+    if (!/^(r|p|[ab][0-7])$/.test(t)) throw new IllegalAction(t, 'not a Naija Ludo action');
     return t;
   },
 };

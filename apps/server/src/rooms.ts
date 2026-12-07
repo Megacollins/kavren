@@ -6,7 +6,7 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import type { Server, Socket } from 'socket.io';
-import { IllegalAction, ratingKey } from '@kavren/engine';
+import { IllegalAction, naijaSide, ratingKey } from '@kavren/engine';
 import { ADAPTERS, adapterFor, type Adapter } from './games.ts';
 import { newId, type Game, type Store, type User } from './store.ts';
 
@@ -54,6 +54,7 @@ function seatLabels(r: Room): string[] {
   if (r.game === 'checkers') return (r.config.ruleset ?? 'english') === 'english' ? ['Red', 'White'] : ['White', 'Black'];
   if (r.game === 'ludo') {
     const n = r.config.players;
+    if (r.config.ruleset === 'naija') return Array.from({ length: n }, (_, seat) => naijaSide(n, seat));
     const c = n === 2 ? ['Red', 'Yellow'] : n === 3 ? ['Red', 'Green', 'Yellow'] : ['Red', 'Green', 'Yellow', 'Blue'];
     return c;
   }

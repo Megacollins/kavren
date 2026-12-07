@@ -2,7 +2,8 @@
 
 import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { chessBoard, die, engineFor, poolShoot } from '@kavren/engine';
+import { chessBoard, die, engineFor, naijaSide, poolShoot, tokenAt } from '@kavren/engine';
+import { NaijaPlayers, RING } from '@/components/play/naija-table';
 import { boardRules, gameTitle, movePath } from '@/lib/rulesets';
 import { RulesSheet } from '@/components/ruleset-picker';
 import { api } from '@/lib/api';
@@ -119,7 +120,7 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
   const s = states.list[at];
   const seatName = (seat: number) => {
     const pl = m!.players.find((x) => x.seat === seat);
-    const side = m.game === 'ludo' ? LUDO_NAME[s.colours?.[seat] as keyof typeof LUDO_NAME] : m.game === 'checkers' ? boardRules(s).side[seat] : SIDES[m.game]?.[seat];
+    const side = s.ruleset === 'naija' ? naijaSide(s.kills.length, seat) : m.game === 'ludo' ? LUDO_NAME[s.colours?.[seat] as keyof typeof LUDO_NAME] : m.game === 'checkers' ? boardRules(s).side[seat] : SIDES[m.game]?.[seat];
     return pl ? `${pl.name}${side ? ` (${side})` : ''}` : side ?? `Seat ${seat + 1}`;
   };
   const decision = at > 0 ? m.league?.decisions.find((d) => d.ply === at - 1) : undefined;
@@ -134,7 +135,12 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
       const who = seatName(states.list[at - 1].turn);
       if (last === 'r') return `${who} rolled ${naija ? (s.dice ?? s.lost.dice).join(' and ') + (s.dice ? '' : ': third in a row, turn lost') : die(m.seed, states.list[at - 1].rolls)}`;
       if (last === 'p') return `${who} had no move`;
-      if (naija) return `${who}: ${[...last.matchAll(/([ab])(\d)/g)].map((x) => `${states.list[at - 1].dice[x[1] === 'a' ? 0 : 1]} on token ${Number(x[2]) + 1}`).join(', ')}`;
+      if (naija) {
+        const b = states.list[at - 1];
+        const t = tokenAt(b, b.turn, Number(last[1]));
+        const took = s.capture !== b.capture;
+        return `${who}: ${b.dice[last[0] === 'a' ? 0 : 1]} on ${LUDO_NAME[b.colours[t.house] as keyof typeof LUDO_NAME]} ${t.token + 1}${took ? ', captures and goes home' : ''}`;
+      }
       return `${who} moved token ${Number(last.slice(1)) + 1}`;
     }
     if (m.game === 'pool') {
@@ -153,11 +159,12 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
   } else if (m.game === 'ludo')
     board = (
       <div>
-        <LudoBoard s={s} movable={[]} onToken={() => {}} />
+        <LudoBoard s={s} movable={[]} onToken={() => {}} teams={naija ? { owners: s.owners, names: s.kills.map((_: unknown, i: number) => m.players.find((x) => x.seat === i)?.name ?? naijaSide(s.kills.length, i)), rings: RING, dim: false } : undefined} />
         <div className="mt-3 flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 text-sm">
           <span>{toAct !== null ? <>{seatName(toAct)} to play</> : 'Finished'}</span>
-          {naija ? <span className="flex gap-2">{[0, 1].slice(0, s.rules.dice).map((d) => <Die key={d} value={(s.dice ?? s.lost?.dice)?.[d] ?? null} spin={s.dice ? s.rolls + d : 0} small />)}</span> : <Die value={s.roll} spin={s.roll !== null ? s.rolls : 0} small />}
+          {naija ? <span className="flex gap-2">{[0, 1].slice(0, s.rules.dice).map((d) => <span key={d} className={s.dice && s.used[d] ? 'opacity-30' : ''}><Die value={(s.dice ?? s.lost?.dice)?.[d] ?? null} spin={s.dice ? s.rolls + d : 0} small /></span>)}</span> : <Die value={s.roll} spin={s.roll !== null ? s.rolls : 0} small />}
         </div>
+        {naija && <div className="mt-3"><NaijaPlayers s={s} names={s.kills.map((_: unknown, i: number) => m.players.find((x) => x.seat === i)?.name ?? naijaSide(s.kills.length, i))} over={toAct === null} /></div>}
       </div>
     );
   else
@@ -177,7 +184,7 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
       <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{gameTitle(m.game, m.config)}</h1>
       <RulesSheet game={m.game} ruleset={m.config?.ruleset} rules={m.config?.rules} className="mt-2" />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className={m.game === 'pool' ? 'min-w-0' : 'mx-auto w-full min-w-0 max-w-[min(100%,calc(100dvh-9rem))]'}>{board}</div>
         <aside className="space-y-4">
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
@@ -206,9 +213,9 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
               </button>
             </div>
             <input type="range" min={0} max={total} value={at} onChange={(e) => go(Number(e.target.value))} aria-label="Position in the match" className="mt-4 w-full accent-[var(--color-brass)]" />
-            <p className="mt-1 flex justify-between font-mono text-[11px] text-muted" aria-live="polite">
+            <p className="mt-1 flex flex-wrap justify-between gap-x-3 font-mono text-[11px] text-muted" aria-live="polite">
               <span>step {at} of {total}</span>
-              <span className="truncate">{said}</span>
+              <span className="min-w-0 break-words">{said}</span>
             </p>
             <p className="mt-3 text-xs text-muted">Arrow keys step, Space plays and pauses.</p>
           </div>
