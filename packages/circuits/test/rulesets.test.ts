@@ -4,17 +4,23 @@ import assert from 'node:assert/strict';
 import { draughts, draughtsPosition, engineFor, hash32, ludoNaija, HOME, type NaijaState } from '@kavren/engine';
 import { PERSONALITIES, candidatesFor, checkersCandidates, decide, leagueRecord, ludoCandidates, replayHash, testMatch, turnOf, circuitFor, type Personality } from '../src/index.ts';
 
-const REGIONAL = [['checkers', 'international'], ['ludo', 'naija']] as const;
+const REGIONAL = [['checkers', 'nigerian'], ['checkers', 'international'], ['ludo', 'naija']] as const;
+/** Option sets to fuzz: the rated ones, and everything switched the other way. */
+const MIXES: Record<string, object[]> = {
+  nigerian: [{}, { menCaptureBackward: false, onePieceLoses: true }],
+  international: [{}],
+  naija: [{}, { dice: 1 }, { blockades: true, killToGoHome: true, threeSixes: false, mustCapture: true, captureGoesHome: true }, { dice: 1, blockades: true, killToGoHome: true, mustCapture: true }],
+};
 const roster = (game: string) => PERSONALITIES.filter((p) => p.game === game);
 
 /** Plays a circuit (null = uniformly random) in each seat; checks every candidate on the way. */
-async function game(g: 'checkers' | 'ludo', ruleset: string, seats: (Personality | null)[], seed: string) {
-  const config = { ruleset, players: 2 };
+async function game(g: 'checkers' | 'ludo', ruleset: string, seats: (Personality | null)[], seed: string, rules = {}, players = 2) {
+  const config = { ruleset, players, rules };
   const e = engineFor(g, config);
   let s = e.init(config, seed);
   let options = 0;
   for (let ply = 0; e.toAct(s) !== null; ply++) {
-    assert.ok(ply < 5000, 'game does not end');
+    assert.ok(ply < 20_000, 'game does not end');
     const t = turnOf(e, g, s);
     let a: string;
     if ('forced' in t) a = t.forced;
@@ -38,7 +44,11 @@ test('every published circuit plays legal games on the regional rulesets, within
   for (const [g, ruleset] of REGIONAL)
     for (const p of roster(g)) {
       const { c } = circuitFor(p);
-      for (let i = 0; i < 4; i++) await game(g, ruleset, [p, roster(g)[i % 3]], `legal-${i}`);
+      for (const rules of MIXES[ruleset])
+        for (let i = 0; i < 4; i++) {
+          const players = g === 'ludo' ? 2 + (i % 3) : 2;
+          await game(g, ruleset, Array.from({ length: players }, (_, k) => (k ? roster(g)[(i + k) % 3] : p)), `legal-${i}`, rules, players);
+        }
       const s = engineFor(g, { ruleset }).init({ ruleset, players: 2 }, 'x');
       const cands = g === 'ludo' ? candidatesFor('ludo', { ...s, dice: [6, 6] }) : candidatesFor('checkers', s);
       const d = await decide(p, cands, 'x', 0);
@@ -83,8 +93,8 @@ test('Naija Ludo candidates are whole turns, one per resulting position', () => 
   // 3 then 5, or 5 then 3, on one token reach the same square: one candidate.
   const c = ludoCandidates(st({ dice: [3, 5], tokens: [[10, HOME, HOME, HOME], [-1, -1, -1, -1]] }));
   assert.equal(c.length, 1);
-  // ...unless the order changes who is captured.
-  const hit = ludoCandidates(st({ dice: [3, 5], tokens: [[10, HOME, HOME, HOME], [39, -1, -1, -1]] }));
+  // ...unless the order changes who is captured (yellow stands on square 12).
+  const hit = ludoCandidates(st({ dice: [2, 5], tokens: [[10, HOME, HOME, HOME], [38, -1, -1, -1]] }));
   assert.deepEqual(hit.map((x) => x.features[1]).sort(), [0, 1]);
 });
 

@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { HOME, NAIJA_RATED, ludoNaija, type NaijaRules, type NaijaState } from '@kavren/engine';
+import { HOME, NAIJA_RATED, ludoNaija, naijaRules, type NaijaRules, type NaijaState } from '@kavren/engine';
 import { PERSONALITIES, decide, turnOf, type Decision } from '@kavren/circuits';
 import { newSeed, xLayerClient } from '@/lib/chain';
 import { useReportPlay } from '@/lib/league';
-import { HouseRules } from '../ruleset-picker';
+import { LocalOptions } from '../ruleset-picker';
 import { useCommunity, requestedOpponent } from './community';
 import { DecisionCard } from './decision-card';
 import { HEX, NAME } from './ludo-game';
@@ -22,7 +22,7 @@ export function NaijaGame({ picker }: { picker: React.ReactNode }) {
   const [s, setS] = useState<NaijaState>(() => fresh(2, NAIJA_RATED, 'pending'));
   const [decision, setDecision] = useState<Decision | null>(null);
   const [thinking, setThinking] = useState(false);
-  const [face, setFace] = useState<readonly [number, number] | null>(null); // the last roll stays visible after it is played
+  const [face, setFace] = useState<readonly number[] | null>(null); // the last roll stays visible after it is played
   const gen = useRef(0);
 
   const community = useCommunity('ludo');
@@ -108,11 +108,7 @@ export function NaijaGame({ picker }: { picker: React.ReactNode }) {
             <div className="mt-4"><SmallButton onClick={() => reset(players, rules)}>New game</SmallButton></div>
           </div>
           {personality && <DecisionCard p={personality} d={decision} thinking={thinking} wideLabels />}
-          <details className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
-            <summary className="cursor-pointer text-sm font-semibold">House rules</summary>
-            <div className="mt-3"><HouseRules value={rules} onChange={(r) => { setRules(r); reset(players, r); }} /></div>
-            <p className="mt-3 text-xs text-muted">Changing a rule starts a new game. Rated games online always use the standard set.</p>
-          </details>
+          <LocalOptions game="ludo" ruleset="naija" value={{ ...rules }} onChange={(v) => { const r = naijaRules(v); setRules(r); reset(players, r); }} />
         </>
       }
     />

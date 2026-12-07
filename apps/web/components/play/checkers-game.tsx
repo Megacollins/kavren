@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useCommunity, requestedOpponent } from './community';
-import { engineFor, type CheckersState, type DraughtsState } from '@kavren/engine';
+import { engineFor, type RuleValues, type CheckersState, type DraughtsState } from '@kavren/engine';
 import { boardRules, gameTitle, movePath, useRuleset } from '@/lib/rulesets';
-import { RulesetPicker } from '../ruleset-picker';
+import { LocalOptions, RulesetPicker } from '../ruleset-picker';
 import { CheckersBoardInteractive } from './boards';
 import { PERSONALITIES, checkersCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
@@ -22,6 +22,7 @@ export function CheckersGame() {
 
 function Game({ ruleset, picker }: { ruleset?: string; picker: React.ReactNode }) {
   const checkers = useMemo(() => engineFor('checkers', { ruleset }), [ruleset]);
+  const [options, setOptions] = useState<RuleValues>();
   const [opp, setOpp] = useState<Opponent>({ kind: 'circuit', key: roster[2].key });
   const [seed, setSeed] = useState('');
   const [s, setS] = useState<CheckersState | DraughtsState>(() => checkers.init({}, ''));
@@ -48,11 +49,11 @@ function Game({ ruleset, picker }: { ruleset?: string; picker: React.ReactNode }
   const reset = useCallback(() => {
     gen.current++;
     setSeed(newSeed());
-    setS(checkers.init({}, ''));
+    setS(checkers.init({ ruleset, rules: options }, ''));
     setLastPath([]);
     setDecision(null);
     setThinking(false);
-  }, [checkers]);
+  }, [checkers, ruleset, options]);
   useEffect(reset, [reset]);
 
   useEffect(() => {
@@ -118,11 +119,12 @@ function Game({ ruleset, picker }: { ruleset?: string; picker: React.ReactNode }
             <StatusLine tone={tone}>{status}</StatusLine>
             <p className="mt-1 text-xs text-muted">
               {opp.kind === 'circuit' ? `You play ${SIDE[0]} and move first.` : `${SIDE[0]} moves first. Pass the device after each move.`}
-              {mustCapture && !outcome.over && humanTurn ? (ruleset === 'international' ? ' You must capture, and take as many as you can.' : ' A capture is available, so you must take it.') : ''}
+              {mustCapture && !outcome.over && humanTurn ? ' A capture is available, so you must take it.' : ''}
             </p>
             <div className="mt-4"><SmallButton primary onClick={reset}>New game</SmallButton></div>
           </div>
           {personality && <DecisionCard p={personality} d={decision} thinking={thinking} />}
+          <LocalOptions game="checkers" ruleset={ruleset} value={options} onChange={setOptions} />
         </>
       }
     />

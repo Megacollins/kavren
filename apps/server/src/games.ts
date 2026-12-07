@@ -1,5 +1,5 @@
 // One adapter per game: how the server creates, advances, times and redacts a match.
-import { chess, checkers, ludo, pool, engineFor, naijaRules, rulesetOf, rulesetsOf, LIVE_RULESETS, type GameEngine } from '@kavren/engine';
+import { chess, checkers, ludo, pool, engineFor, rulesConfig, rulesetsOf, LIVE_RULESETS, type GameEngine } from '@kavren/engine';
 import type { Game } from './store.ts';
 
 export type Clock =
@@ -29,7 +29,7 @@ export const ADAPTERS: Record<Game, Adapter> = {
   checkers: {
     engine: checkers,
     seats: () => 2,
-    config: (raw) => ({ ruleset: rulesetOf('checkers', raw)!.id }),
+    config: (raw, rated) => rulesConfig('checkers', raw, rated),
     clock: { kind: 'game', baseMs: 10 * 60_000, incMs: 5_000 },
     view: (s) => s,
   },
@@ -43,11 +43,7 @@ export const ADAPTERS: Record<Game, Adapter> = {
   ludo: {
     engine: ludo,
     seats: (c) => c.players,
-    config: (raw, rated) => {
-      const ruleset = rulesetOf('ludo', raw)!.id;
-      const players = [2, 3, 4].includes(raw?.players) ? raw.players : 4;
-      return { players, ruleset, ...(ruleset === 'naija' ? { rules: naijaRules(rated ? undefined : raw?.rules) } : {}) };
-    },
+    config: (raw, rated) => ({ players: [2, 3, 4].includes(raw?.players) ? raw.players : 4, ...rulesConfig('ludo', raw, rated) }),
     clock: { kind: 'turn', limitMs: 30_000, onTimeout: 'auto' },
     // The dice come from the seed: players must never see it before the match ends.
     view: (s) => ({ ...s, seed: '' }),

@@ -132,7 +132,7 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
     if (m.game === 'chess') return chessBoard(s).history().slice(-1)[0] ?? last;
     if (m.game === 'ludo') {
       const who = seatName(states.list[at - 1].turn);
-      if (last === 'r') return `${who} rolled ${naija ? s.dice.join(' and ') : die(m.seed, states.list[at - 1].rolls)}`;
+      if (last === 'r') return `${who} rolled ${naija ? (s.dice ?? s.lost.dice).join(' and ') + (s.dice ? '' : ': third in a row, turn lost') : die(m.seed, states.list[at - 1].rolls)}`;
       if (last === 'p') return `${who} had no move`;
       if (naija) return `${who}: ${[...last.matchAll(/([ab])(\d)/g)].map((x) => `${states.list[at - 1].dice[x[1] === 'a' ? 0 : 1]} on token ${Number(x[2]) + 1}`).join(', ')}`;
       return `${who} moved token ${Number(last.slice(1)) + 1}`;
@@ -153,10 +153,10 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
   } else if (m.game === 'ludo')
     board = (
       <div>
-        <LudoBoard s={s} movable={[]} onToken={() => {}} stars={!naija || s.rules.safeSquares} />
+        <LudoBoard s={s} movable={[]} onToken={() => {}} />
         <div className="mt-3 flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 text-sm">
           <span>{toAct !== null ? <>{seatName(toAct)} to play</> : 'Finished'}</span>
-          {naija ? <span className="flex gap-2">{[0, 1].map((d) => <Die key={d} value={s.dice?.[d] ?? null} spin={s.dice ? s.rolls + d : 0} small />)}</span> : <Die value={s.roll} spin={s.roll !== null ? s.rolls : 0} small />}
+          {naija ? <span className="flex gap-2">{[0, 1].slice(0, s.rules.dice).map((d) => <Die key={d} value={(s.dice ?? s.lost?.dice)?.[d] ?? null} spin={s.dice ? s.rolls + d : 0} small />)}</span> : <Die value={s.roll} spin={s.roll !== null ? s.rolls : 0} small />}
         </div>
       </div>
     );
@@ -175,7 +175,7 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
       {m.league ? <Link href={`/league/${m.league.id}`} className="text-sm text-muted hover:text-bone">← {GAME_NAME[m.game]} League</Link> : <Link href="/profile" className="text-sm text-muted hover:text-bone">← Match history</Link>}
       <p className="eyebrow mt-6">Replay · {m.league ? `Circuit League, season ${m.league.season}` : m.rated ? 'rated match' : 'private room'} · {new Date(m.ended_at).toLocaleString()}</p>
       <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{gameTitle(m.game, m.config)}</h1>
-      <RulesSheet game={m.game} ruleset={m.config?.ruleset} className="mt-2" />
+      <RulesSheet game={m.game} ruleset={m.config?.ruleset} rules={m.config?.rules} className="mt-2" />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className={m.game === 'pool' ? 'min-w-0' : 'mx-auto w-full min-w-0 max-w-[min(100%,calc(100dvh-9rem))]'}>{board}</div>

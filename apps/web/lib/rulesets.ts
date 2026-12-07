@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import {
-  LIVE_RULESETS, NAIJA_RATED, checkersMoves, draughtsMoves, defaultRuleset, encodeCheckersMove, encodeDraughts, parseRatingKey, rulesetOf, rulesetsOf, sqName, sqIndex, squareNo, cellOf,
-  type CheckersMove, type CheckersState, type DraughtsState, type NaijaRules, type Ruleset,
+  LIVE_RULESETS, checkersMoves, draughtsMoves, defaultRuleset, encodeCheckersMove, encodeDraughts, parseRatingKey, rulesetOf, rulesetsOf, sqName, sqIndex, squareNo, cellOf,
+  type CheckersMove, type CheckersState, type DraughtsState, type Ruleset,
 } from '@kavren/engine';
 
 const GAME: Record<string, string> = { pool: '8-Ball Pool', chess: 'Chess', checkers: 'Checkers', ludo: 'Ludo' };
@@ -15,13 +15,13 @@ export function openRulesets(game: string): Ruleset[] {
   return list.length > 1 ? list : [];
 }
 
-/** "Ludo", or "Naija Ludo" for a regional ruleset. Accepts a game with its config, or a rating key. */
+/** "Ludo", or "Naija Ludo" and "Nigerian Draft" for a regional ruleset. Accepts a game with its config, or a rating key. */
 export function gameTitle(game: string, config?: { ruleset?: string } | null): string {
   const key = parseRatingKey(game);
   const r = config ? rulesetOf(game, config) : key.ruleset;
   const base = GAME[key.game] ?? key.game;
   if (!r || r.id === defaultRuleset(key.game)) return base;
-  return r.id === 'international' ? 'International Draughts' : `${r.name} ${base}`;
+  return r.game === 'checkers' ? r.name : `${r.name} ${base}`;
 }
 export const rulesetLabel = (r: Ruleset) => (r.region ? `${r.name} · ${r.region}` : r.name);
 
@@ -46,16 +46,6 @@ export function useRuleset(game: string): [string | undefined, (id: string) => v
   }, [game]);
   return [id, choose, ready];
 }
-
-/** House rules in words, for rooms and invites. */
-export function houseRules(r: NaijaRules): string[] {
-  return [
-    r.extraRoll === 'none' ? 'no extra rolls for sixes' : r.extraRoll === 'six' ? 'any 6 rolls again' : 'double 6 rolls again',
-    r.extraOnCapture ? 'a capture rolls again' : 'no extra roll for captures',
-    r.safeSquares ? 'safe squares on' : 'no safe squares',
-  ];
-}
-export { NAIJA_RATED };
 
 /** What the checkers board needs to know about either ruleset. */
 export function boardRules(s: CheckersState | DraughtsState) {

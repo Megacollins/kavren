@@ -51,7 +51,7 @@ const ad = (r: Room): Adapter => adapterFor(r.game, r.config);
 
 function seatLabels(r: Room): string[] {
   if (r.game === 'chess') return ['White', 'Black'];
-  if (r.game === 'checkers') return r.config.ruleset === 'international' ? ['White', 'Black'] : ['Red', 'White'];
+  if (r.game === 'checkers') return (r.config.ruleset ?? 'english') === 'english' ? ['Red', 'White'] : ['White', 'Black'];
   if (r.game === 'ludo') {
     const n = r.config.players;
     const c = n === 2 ? ['Red', 'Yellow'] : n === 3 ? ['Red', 'Green', 'Yellow'] : ['Red', 'Green', 'Yellow', 'Blue'];

@@ -65,7 +65,7 @@ function NaijaOnline({ snap, mySeat, send }: Props) {
   const mine = snap.status === 'playing' && snap.toAct === mySeat;
   const pass = mine && !!s.dice && ludoNaija.legalActions(s)[0] === 'p';
   // The last roll stays on the table after it is played.
-  const [face, setFace] = useState(s.dice);
+  const [face, setFace] = useState<readonly number[] | null>(s.dice);
   useEffect(() => { if (s.dice) setFace(s.dice); }, [s.dice]);
   useEffect(() => {
     if (!pass) return;

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCommunity, requestedOpponent } from './community';
-import { ludo, die, movableTokens, ludoAbsolute, LUDO_SAFE, HOME, type LudoState, type Colour } from '@kavren/engine';
+import { ludo, die, movableTokens, ludoAbsolute, LUDO_SAFE, HOME, LAP, naijaSquare, type LudoState, type Colour } from '@kavren/engine';
 import { PERSONALITIES, ludoCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
 import { useReportPlay } from '@/lib/league';
@@ -51,11 +51,11 @@ function tokenXY(colour: Colour, progress: number, i: number): [number, number] 
     const [x, y] = CENTRE[colour];
     return [x + ((i % 2) - 0.5) * 3, y + (Math.floor(i / 2) - 0.5) * 3];
   }
-  const [r, c] = progress <= 50 ? PATH[ludoAbsolute(colour, progress)!] : HOME_COL[colour][progress - 51];
+  const [r, c] = progress === LAP ? PATH[naijaSquare(colour, LAP)!] : progress <= 50 ? PATH[ludoAbsolute(colour, progress)!] : HOME_COL[colour][progress - 51];
   return [c * S + S / 2, r * S + S / 2];
 }
 
-export function Board({ s, movable, onToken, selected = null, stars = true }: { s: Pick<LudoState, 'colours' | 'tokens' | 'turn' | 'rolls'>; movable: number[]; onToken: (t: number) => void; selected?: number | null; stars?: boolean }) {
+export function Board({ s, movable, onToken, selected = null }: { s: Pick<LudoState, 'colours' | 'tokens' | 'turn' | 'rolls'>; movable: number[]; onToken: (t: number) => void; selected?: number | null }) {
   const c = 7.5 * S;
   // A token sent back to its yard flashes where it was hit.
   const prev = useRef(s);
@@ -68,7 +68,7 @@ export function Board({ s, movable, onToken, selected = null, stars = true }: { 
     s.tokens.forEach((row, seat) =>
       row.forEach((p, i) => {
         const was = before.tokens[seat]?.[i];
-        if (p === -1 && was !== undefined && was >= 0 && was < HOME) {
+        if (p === -1 && was !== undefined && was >= 0 && was !== HOME) {
           const [x, y] = tokenXY(s.colours[seat], was, i);
           found.push({ x, y, colour: s.colours[seat], n: s.rolls * 10 + seat * 4 + i });
         }
@@ -86,7 +86,7 @@ export function Board({ s, movable, onToken, selected = null, stars = true }: { 
   const tokens = s.colours.flatMap((colour, seat) =>
     s.tokens[seat].map((p, i) => {
       let [x, y] = tokenXY(colour, p, i);
-      if (p >= 0 && p < HOME) {
+      if (p >= 0 && p !== HOME) {
         const k = `${Math.round(x)},${Math.round(y)}`;
         const n = seen.get(k) ?? 0;
         seen.set(k, n + 1);
@@ -117,7 +117,7 @@ export function Board({ s, movable, onToken, selected = null, stars = true }: { 
         return (
           <g key={idx}>
             <rect x={col * S + 0.25} y={r * S + 0.25} width={S - 0.5} height={S - 0.5} rx="0.6" fill={start ? HEX[start] : '#ece7dc'} />
-            {stars && LUDO_SAFE.has(idx) && !start && <path d={star(col * S + S / 2, r * S + S / 2)} fill="#8f8d84" />}
+            {LUDO_SAFE.has(idx) && !start && <path d={star(col * S + S / 2, r * S + S / 2)} fill="#8f8d84" />}
           </g>
         );
       })}

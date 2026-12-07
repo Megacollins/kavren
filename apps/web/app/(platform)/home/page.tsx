@@ -15,8 +15,8 @@ import { ChessBoard } from '@/components/chess-board';
 import { LiveCompetition } from '@/components/live-competition';
 import { LeagueTeaser } from '@/components/league-teaser';
 import { GAME_NAME, Matches, type Profile } from '@/components/profile-parts';
-import { NAIJA_RATED, type NaijaRules } from '@kavren/engine';
-import { HouseRules, RulesetPicker } from '@/components/ruleset-picker';
+import { rulesetOf, type RuleValues } from '@kavren/engine';
+import { RuleOptions, RulesetPicker } from '@/components/ruleset-picker';
 import { gameTitle, openRulesets, useRuleset } from '@/lib/rulesets';
 import type { CommunityRow } from '@/components/play/community';
 import { Skeleton } from '@/components/ui';
@@ -24,7 +24,7 @@ import { Skeleton } from '@/components/ui';
 const GAMES = [
   { id: 'pool', name: '8-Ball Pool', note: '2 players · 3D table' },
   { id: 'chess', name: 'Chess', note: '2 players · clocks' },
-  { id: 'checkers', name: 'Checkers', note: '2 players · English or 10×10' },
+  { id: 'checkers', name: 'Checkers', note: '2 players · English or Nigerian Draft' },
   { id: 'ludo', name: 'Ludo', note: '2 to 4 players · Classic or Naija' },
 ] as const;
 type GameId = (typeof GAMES)[number]['id'];
@@ -167,8 +167,8 @@ function OnlinePanel() {
   const [game, setGame] = useState<GameId>('chess');
   const [players, setPlayers] = useState(4);
   const [ruleset, setRuleset] = useRuleset(game);
-  const [house, setHouse] = useState<NaijaRules>(NAIJA_RATED);
-  const naija = game === 'ludo' && ruleset === 'naija';
+  const [options, setOptions] = useState<Record<string, RuleValues>>({}); // by ruleset
+  const custom = (rulesetOf(game, { ruleset })?.options.length ?? 0) > 0;
   const title = gameTitle(game, { ruleset });
   const [busy, setBusy] = useState<'' | 'queue' | 'create'>('');
 
@@ -228,7 +228,7 @@ function OnlinePanel() {
     setErr('');
     setBusy('create');
     try {
-      const r = await emitAck<{ code: string }>(getSocket(token!), 'room:create', { game, config: { players: game === 'ludo' ? players : 2, ruleset, ...(naija ? { rules: house } : {}) } });
+      const r = await emitAck<{ code: string }>(getSocket(token!), 'room:create', { game, config: { players: game === 'ludo' ? players : 2, ruleset, ...(custom ? { rules: options[ruleset!] } : {}) } });
       router.push(`/room/${r.code}`);
     } catch (e) {
       setErr((e as Error).message);
@@ -288,7 +288,12 @@ function OnlinePanel() {
               </select>
             </label>
           )}
-          {naija && <div className="mt-4"><HouseRules value={house} onChange={setHouse} /></div>}
+          {custom && (
+            <details className="mt-4 rounded-lg border border-line px-3 py-2">
+              <summary className="cursor-pointer text-sm font-semibold">Optional rules</summary>
+              <div className="mt-3"><RuleOptions game={game} ruleset={ruleset} value={options[ruleset!]} onChange={(v) => setOptions((o) => ({ ...o, [ruleset!]: v }))} /></div>
+            </details>
+          )}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button type="button" onClick={create} disabled={busy !== ''} className="rounded-full border border-line-strong px-4 py-2 text-sm font-semibold hover:border-bone-2 disabled:opacity-50">
               {busy === 'create' ? 'Opening…' : 'Create room'}

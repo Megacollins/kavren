@@ -5,11 +5,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { encodePlan, naijaPlans, naijaStep, type NaijaState, type NaijaStep } from '@kavren/engine';
-import { Board, Die } from './ludo-game';
+import { Board, Die, NAME } from './ludo-game';
 
 const same = (a: NaijaStep, b: NaijaStep) => a.die === b.die && a.token === b.token;
 
-export function NaijaTable({ s, canAct, onAction, dice, children }: { s: NaijaState; canAct: boolean; onAction: (a: string) => void; dice?: readonly [number, number] | null; children?: React.ReactNode }) {
+export function NaijaTable({ s, canAct, onAction, dice, children }: { s: NaijaState; canAct: boolean; onAction: (a: string) => void; dice?: readonly number[] | null; children?: React.ReactNode }) {
   const [first, setFirst] = useState<NaijaStep | null>(null);
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => {
@@ -21,7 +21,7 @@ export function NaijaTable({ s, canAct, onAction, dice, children }: { s: NaijaSt
   const open = first ? plans.filter((p) => p.steps.length === 2 && same(p.steps[0], first)) : plans;
   const n = first ? 1 : 0;
   const tokens = [...new Set(open.map((p) => p.steps[n].token))];
-  const shown = first && s.dice ? { ...s, tokens: naijaStep(s, s.tokens, first)!.tokens } : s;
+  const shown = first && s.dice ? { ...s, tokens: naijaStep(s, s, first)!.tokens } : s;
 
   /** The dice this token can use now (a double is offered once), and the best way to use both on it. */
   const optionsFor = (t: number) => {
@@ -42,22 +42,24 @@ export function NaijaTable({ s, canAct, onAction, dice, children }: { s: NaijaSt
     setSel(sel === t ? null : t);
   }
 
-  const face = dice ?? s.dice;
+  const face = s.lost && !s.dice ? s.lost.dice : dice ?? s.dice;
+  const two = s.rules.dice === 2;
   const opts = sel !== null ? optionsFor(sel) : null;
   const left = first && s.dice ? s.dice[first.die === 0 ? 1 : 0] : null;
-  const hint = !canAct ? '' : !s.dice ? 'Roll the dice.' : !plans.length ? 'No token can use these dice.' : first ? `Now play the ${left}.` : sel === null ? 'Tap a token, then choose a die.' : '';
+  const lost = s.lost && !s.dice ? `Three ${two ? 'double ' : ''}sixes: ${NAME[s.colours[s.lost.seat]]}'s turn ended. ` : '';
+  const hint = lost + (!canAct ? '' : !s.dice ? (s.again ? 'Roll again.' : two ? 'Roll the dice.' : 'Roll the die.') : !plans.length ? 'No move with that roll.' : first ? `Now play the ${left}.` : sel !== null ? '' : two ? 'Tap a token, then choose a die.' : 'Tap a token to move it.');
   const btn = 'rounded-full px-4 py-2.5 text-sm font-semibold';
   return (
     <div>
       <div className="relative">
-        <Board s={shown} movable={canAct ? tokens : []} selected={sel} stars={s.rules.safeSquares} onToken={tap} />
+        <Board s={shown} movable={canAct ? tokens : []} selected={sel} onToken={tap} />
         {children}
       </div>
       <div className="mt-3 rounded-[var(--radius-card)] border border-line bg-surface p-3">
         <div className="flex items-center gap-3">
           <div className="flex gap-2" role="group" aria-label="Dice">
-            {([0, 1] as const).map((d) => (
-              <span key={d} className={first?.die === d ? 'opacity-35' : ''}><Die value={face ? face[d] : null} spin={s.dice ? s.rolls + d : 0} small /></span>
+            {([0, 1] as const).slice(0, s.rules.dice).map((d) => (
+              <span key={d} className={first?.die === d ? 'opacity-35' : ''}><Die value={face?.[d] ?? null} spin={s.dice ? s.rolls + d : 0} small /></span>
             ))}
           </div>
           <p role="status" className="min-w-0 flex-1 text-sm text-bone-2">{hint}</p>

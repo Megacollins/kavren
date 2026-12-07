@@ -1,7 +1,7 @@
 // Article numbers refer to the FMJD's Annex 1, "Official FMJD rules for international draughts" (2024 edition).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { draughts, draughtsMoves, draughtsPosition as pos, afterDraughts, cellOf, squareNo, engineFor, ratingKey, replay, hash32, isKing, checkersOwner, type DraughtsState } from '../src/index.ts';
+import { INTERNATIONAL, draughts, draughtsMoves, draughtsPosition as pos, afterDraughts, cellOf, squareNo, engineFor, ratingKey, replay, hash32, isKing, checkersOwner, type DraughtsState } from '../src/index.ts';
 
 const legal = (s: DraughtsState) => draughts.legalActions(s);
 const play = (s: DraughtsState, ...moves: string[]) => moves.reduce((x, m) => draughts.apply(x, draughts.decode(m)), s);
@@ -21,7 +21,7 @@ test('board: 50 dark squares numbered from the top left, long diagonal 5-46, 20 
 
 test('move generation matches the published counts from the start position', () => {
   const perft = (board: any, turn: 0 | 1, d: number): number => {
-    const ms = draughtsMoves({ board, turn });
+    const ms = draughtsMoves({ board, turn, rules: INTERNATIONAL });
     return d === 1 ? ms.length : ms.reduce((n, m) => n + perft(afterDraughts(board, m), turn === 0 ? 1 : 0, d - 1), 0);
   };
   const b = draughts.init({}, '').board;

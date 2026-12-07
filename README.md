@@ -12,7 +12,8 @@ See [HACKATHON.md](HACKATHON.md) for the submission write-up and every on-chain 
 
 | | |
 |---|---|
-| **Four games** | 8-ball pool on a 3D table (deterministic physics, spin, full 8-ball rules), chess (full FIDE rules, clocks), checkers (English draughts), Ludo (2-4 players) |
+| **Four games** | 8-ball pool on a 3D table (deterministic physics, spin, full 8-ball rules), chess (full FIDE rules, clocks), checkers (English 8×8 or Nigerian Draft 10×10), Ludo (Classic or two-dice Naija, 2-4 players) |
+| **Regional rules** | Players pick the ruleset they know, with its own rules sheet, matchmaking and ratings. Hosts can set options in private rooms |
 | **Circuit opponents** | Aggressor, Guardian and Balanced for every game: 11 circuits on the Kavren processor. A panel shows every option the circuit rated, the scores, and where they were computed |
 | **Online play** | Guest accounts (a name, nothing else), rated quick match with Elo, private rooms by link or code, clocks, reconnects |
 | **Circuit League** | Weekly double round robins between published circuits, one per game. Every decision is an `eval()` on X Layer, every result and champion is recorded by the `KavrenLeague` contract, every game has a replay with a Verify button, and the champion is one click away as an opponent |
@@ -60,9 +61,9 @@ The web app expects the game server at `NEXT_PUBLIC_GAME_SERVER` (default `http:
 
 ## Tests
 
-- `packages/engine`: 31 tests (rules, draws, captures, dice, pool physics and 8-ball rules, exact replay)
-- `packages/circuits`: 23 tests (TAP-02 conformance vectors, compiler exactness on every input, every personality plays full games, published weights unchanged)
-- `apps/server`: 13 tests, including a full tournament and a full league season against a local chain running the real contracts
+- `packages/engine`: 71 tests (rules, draws, captures, dice, pool physics and 8-ball rules, Nigerian Draft against an independent move generator, Naija Ludo under every mix of options, exact replay)
+- `packages/circuits`: 29 tests (TAP-02 conformance vectors, compiler exactness on every input, every personality plays full games, published weights unchanged)
+- `apps/server`: 17 tests, including a full tournament and a full league season against a local chain running the real contracts
 - `contracts`: 16 Foundry tests
 
 ## Credits

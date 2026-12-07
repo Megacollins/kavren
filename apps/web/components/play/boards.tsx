@@ -107,8 +107,8 @@ const PAINT = {
 };
 
 /** Red and white on the 8x8 board; white (moving first) and black on the 10x10 one. */
-export function Man({ seat, king, international = false }: { seat: number; king: boolean; international?: boolean }) {
-  const { top, rim, ring, crown } = PAINT[international ? (seat === 0 ? 'white' : 'black') : seat === 0 ? 'red' : 'white'];
+export function Man({ seat, king, tenByTen = false }: { seat: number; king: boolean; tenByTen?: boolean }) {
+  const { top, rim, ring, crown } = PAINT[tenByTen ? (seat === 0 ? 'white' : 'black') : seat === 0 ? 'red' : 'white'];
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
       <circle cx="50" cy="55" r="40" fill={rim} />
@@ -124,7 +124,7 @@ export function CheckersBoardInteractive({ state, canMove, onMove, lastPath = []
   // Captures that start and end on the same squares but take different pieces: the player picks the route.
   const [routes, setRoutes] = useState<CheckersMove[]>([]);
   const { size, side, encode, square } = boardRules(state);
-  const international = size === 10;
+  const tenByTen = size === 10;
   const moves = useMemo(() => (canMove ? boardRules(state).moves() : []), [state, canMove]);
   useEffect(() => { setSel(null); setRoutes([]); }, [state]);
   // Brief effects for the move that just happened: captured pieces fade out, a new king pops.
@@ -187,7 +187,7 @@ export function CheckersBoardInteractive({ state, canMove, onMove, lastPath = []
 
   return (
     <div className="relative">
-    <div className="grid aspect-square w-full overflow-hidden rounded-[10px] ring-1 ring-black/40" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${size}, minmax(0, 1fr))` }} role="grid" aria-label={international ? 'Draughts board' : 'Checkers board'}>
+    <div className="grid aspect-square w-full overflow-hidden rounded-[10px] ring-1 ring-black/40" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${size}, minmax(0, 1fr))` }} role="grid" aria-label={tenByTen ? '10×10 draughts board' : 'Checkers board'}>
       {(flip ? [...cells].reverse() : cells).map((i) => {
         const cell = state.board[i];
         const r = Math.floor(i / size), c = i % size;
@@ -206,9 +206,9 @@ export function CheckersBoardInteractive({ state, canMove, onMove, lastPath = []
           >
             {(lastPath.includes(i) || sel === i) && <span className="absolute inset-0" style={{ background: sel === i ? 'rgb(212 162 76 / .5)' : 'rgb(212 162 76 / .25)' }} />}
             {movable.has(i) && sel === null && mustCapture && <span className="absolute inset-[6%] rounded-full ring-2 ring-brass/80" />}
-            {seat !== null && <span key={fx.crowned === i ? `c${fx.n}` : 'p'} className={`absolute inset-[9%] ${fx.crowned === i ? 'animate-[kv-crown_700ms_ease-out]' : ''}`}><Man seat={seat} king={isKing(cell)} international={international} /></span>}
+            {seat !== null && <span key={fx.crowned === i ? `c${fx.n}` : 'p'} className={`absolute inset-[9%] ${fx.crowned === i ? 'animate-[kv-crown_700ms_ease-out]' : ''}`}><Man seat={seat} king={isKing(cell)} tenByTen={tenByTen} /></span>}
             {fx.captured.filter((c) => c.i === i).map((c) => (
-              <span key={`x${fx.n}`} aria-hidden="true" className="pointer-events-none absolute inset-[9%] animate-[kv-capture_850ms_ease-in_forwards]"><Man seat={c.seat} king={c.king} international={international} /></span>
+              <span key={`x${fx.n}`} aria-hidden="true" className="pointer-events-none absolute inset-[9%] animate-[kv-capture_850ms_ease-in_forwards]"><Man seat={c.seat} king={c.king} tenByTen={tenByTen} /></span>
             ))}
             {isTarget && <span className="pointer-events-none absolute left-1/2 top-1/2 h-[26%] w-[26%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass/80" />}
           </button>

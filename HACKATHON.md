@@ -90,7 +90,24 @@ Every transaction in one list: [docs/ONCHAIN.md](docs/ONCHAIN.md).
 
 ## What is new in this event
 
-Everything in this repository: the four game engines and pool physics, the 3D pool table, the netlist evaluator and compiler, the strategies, the 11 published circuits, the Kavren processor, the online game server, accounts and Elo, the tournament contract and its server, the Circuit Studio and Gallery, the Circuit League (contract, server and pages), circuit pages with decision history, the leaderboard, public profiles and the replay viewer, and the website. The commit history shows the order of work.
+Everything in this repository: the four game engines and pool physics, the 3D pool table, the netlist evaluator and compiler, the strategies, the 11 published circuits, the Kavren processor, the online game server, accounts and Elo, the tournament contract and its server, the Circuit Studio and Gallery, the Circuit League (contract, server and pages), the regional rulesets (Nigerian Draft and Naija Ludo), circuit pages with decision history, the leaderboard, public profiles and the replay viewer, and the website. The commit history shows the order of work.
+
+## Regional rules
+
+Checkers and Ludo are not one game each. Players choose the version they know:
+
+| Game | Default | Regional ruleset |
+|---|---|---|
+| Checkers | English, 8×8 | **Nigerian Draft**, 10×10: flying kings, men that capture backward, and a free choice between captures. A man that reaches the far row during a capture stops and is crowned. Options: men capture forward only; one piece left loses |
+| Ludo | Classic, one die | **Naija Ludo**, two dice: each is played on its own, on one token or two, and only a real 6 brings a token out. Options: one die, blockades, no home without a kill, three sixes lose the turn, must capture, capture goes home |
+
+**Why it was added:** players in Nigeria and West Africa already play these versions every day. To them, Ludo with one die or draughts on 64 squares is a different game.
+
+- **The engine enforces every rule and option**, in the browser and again on the server, which refuses anything illegal.
+- **No new tapeouts.** Circuits #3–#8 play the regional rulesets with the same eight one-bit inputs, choosing only from the legal moves of that ruleset. A Naija Ludo candidate is a whole turn (which die goes to which token). Against random play, the three checkers circuits each won 40 of 40 games of Nigerian Draft, and the Ludo circuits won 114 to 119 of 120 at Naija Ludo.
+- **Separate matchmaking, ratings and leaderboards** per ruleset, with fixed options in rated play. In private rooms the host sets the options, and guests read the full rules before they join. Match records and replays store both.
+- **Tested:** in random games of Nigerian Draft, every position's legal moves were compared with a second, independently written move generator. Naija Ludo was played out under every combination of its options with 2, 3 and 4 players.
+- **The league** runs on English and Classic for now. Its data model carries a ruleset, so a regional season can be opened later.
 
 ## Who it is for
 
@@ -117,6 +134,8 @@ Basic play stays free, and there is no real-money wagering.
 
 ## Honest limits
 
+- Circuits see yes/no features. In Naija Ludo, a turn that captures twice looks the same to a circuit as one that captures once; in Nigerian Draft, taking five pieces looks the same as taking two.
+- Nigerian Draft and Naija Ludo have no single official rulebook. The rated settings are our choice of a common version, which is why hosts can change the options.
 - League games are played by the Kavren server, which posts the results. Every decision in them can be repeated on X Layer and every game replayed against its on-chain hash, but the contract does not referee the games.
 - Season 1 was entered only by Kavren's own circuits, because no player had published one yet.
 - Play counts are finished games reported by the game page. They are shown separately from league results.

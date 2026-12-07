@@ -173,51 +173,88 @@ test('a guest who leaves before the start frees the seat', async () => {
   await ca.next((s) => s.code === code && s.seats[1] === null); // cleared by the next sweep
 });
 
-test('rulesets: separate queues, ratings and leaderboards; the ruleset is stored with the match', async () => {
+const RATED_NAIJA = { dice: 2, blockades: false, killToGoHome: false, threeSixes: true, mustCapture: false, captureGoesHome: false };
+
+test('rulesets: separate queues, ratings and leaderboards; the ruleset and options are stored with the match', async () => {
   const [a, b, c] = await Promise.all(['Ngozi', 'Tunde', 'Classic Carl'].map(guest));
   const [ca, cb, cc] = await Promise.all([a, b, c].map((x) => client(x.token)));
   assert.equal((await emit(cc, 'queue:join', { game: 'ludo' })).matched, false);
-  assert.equal((await emit(ca, 'queue:join', { game: 'ludo', ruleset: 'naija' })).matched, false); // never paired with classic
+  assert.equal((await emit(ca, 'queue:join', { game: 'ludo', ruleset: 'naija', rules: { dice: 1 } })).matched, false); // never paired with classic
   const m = await emit(cb, 'queue:join', { game: 'ludo', ruleset: 'naija' });
   assert.equal(m.matched, true);
   const s = await ca.next((x) => x.code === m.code && x.status === 'playing');
   assert.equal(s.config.ruleset, 'naija');
-  assert.deepEqual(s.config.rules, { extraRoll: 'double-six', extraOnCapture: false, safeSquares: false });
-  assert.equal(s.state.ruleset, 'naija');
+  assert.deepEqual(s.config.rules, RATED_NAIJA); // rated options are fixed, whatever was sent
   assert.equal(s.state.seed, ''); // dice stay secret
-  assert.equal((await emit(ca, 'game:action', { code: m.code, action: 'r', seq: s.seq })).error, undefined);
-  const rolled = await cb.next((x) => x.code === m.code && x.seq > s.seq);
-  assert.ok(rolled.lastAction === 'r');
   ca.emit('game:resign', { code: m.code });
   const end = await cb.next((x) => x.code === m.code && x.result?.ratingDelta);
   const board = async (k: string) => (await (await fetch(`${base}/api/leaderboard/${k}`)).json()).map((r: any) => r.name);
   assert.deepEqual(await board('ludo:naija'), ['Tunde', 'Ngozi']);
   assert.ok(!(await board('ludo')).includes('Tunde'));
   const rec = await (await fetch(`${base}/api/matches/${end.matchId}`)).json();
-  assert.equal(rec.config.ruleset, 'naija');
+  assert.deepEqual([rec.config.ruleset, rec.config.rules], ['naija', RATED_NAIJA]);
   cc.emit('queue:leave');
 });
 
-test('private rooms carry the ruleset and house rules; unknown or closed rulesets are refused', async () => {
-  const a = await guest('Host three');
-  const b = await guest('Guest three');
-  const ca = await client(a.token);
-  const cb = await client(b.token);
-  const naija = await emit(ca, 'room:create', { game: 'ludo', config: { players: 2, ruleset: 'naija', rules: { extraRoll: 'six', safeSquares: true, extraOnCapture: 'maybe' } } });
-  const j = await emit(cb, 'room:join', { code: naija.code });
-  assert.deepEqual(j.snapshot.config, { players: 2, ruleset: 'naija', rules: { extraRoll: 'six', extraOnCapture: false, safeSquares: true } });
-  const intl = await emit(ca, 'room:create', { game: 'checkers', config: { ruleset: 'international' } });
-  const k = await emit(cb, 'room:join', { code: intl.code });
-  assert.equal(k.snapshot.state.board.length, 100);
-  assert.deepEqual(k.snapshot.seatLabels, ['White', 'Black']);
-  assert.match((await emit(cb, 'game:action', { code: intl.code, action: '20-25', seq: k.snapshot.seq })).error, /turn/i);
-  assert.equal((await emit(ca, 'game:action', { code: intl.code, action: '32-28', seq: k.snapshot.seq })).error, undefined);
+test('a guest can read the rules before taking a seat', async () => {
+  const [a, b] = await Promise.all(['Peek host', 'Peek guest'].map(guest));
+  const [ca, cb] = await Promise.all([a, b].map((x) => client(x.token)));
+  const { code } = await emit(ca, 'room:create', { game: 'checkers', config: { ruleset: 'nigerian', rules: { onePieceLoses: true } } });
+  const p = await emit(cb, 'room:peek', { code });
+  assert.equal(p.seated, false);
+  assert.equal(p.snapshot.status, 'lobby');
+  assert.equal(p.snapshot.seats[1], null);
+  assert.deepEqual(p.snapshot.config, { ruleset: 'nigerian', rules: { menCaptureBackward: true, onePieceLoses: true } });
+  assert.equal((await emit(cb, 'room:join', { code })).snapshot.status, 'playing');
+  assert.equal((await emit(cb, 'room:peek', { code })).seated, true);
+});
+
+test('regional matches: both clients see the same states, illegal and out-of-turn moves are refused, reconnecting restores everything', async () => {
+  const { engineFor, hash32 } = await import('@kavren/engine');
+  for (const [game, config, bad] of [
+    ['checkers', { ruleset: 'nigerian', rules: { menCaptureBackward: false, onePieceLoses: true } }, ['32-23', '20-25', 'c3-d4', 'r']],
+    ['ludo', { ruleset: 'naija', players: 2, rules: { dice: 1, blockades: true, killToGoHome: true, mustCapture: true } }, ['a0', 'p', 'm0', 'b0a0']],
+    ['ludo', { ruleset: 'naija', players: 2, rules: { captureGoesHome: true } }, ['a0b0', 'p', '32-28']],
+  ] as const) {
+    const [a, b] = await Promise.all([`A ${game}`, `B ${game}`].map(guest));
+    const c = await Promise.all([a, b].map((x) => client(x.token)));
+    const { code } = await emit(c[0], 'room:create', { game, config });
+    let snap = (await emit(c[1], 'room:join', { code })).snapshot;
+    assert.equal(snap.status, 'playing');
+    const e = engineFor(game, snap.config);
+    for (const action of bad) assert.ok((await emit(c[0], 'game:action', { code, action, seq: snap.seq })).error, `${action} accepted`);
+    assert.ok((await emit(c[1], 'game:action', { code, action: e.encode(e.legalActions(snap.state)[0]), seq: snap.seq })).error, 'wrong player accepted');
+    for (let n = 0; n < 60 && snap.status === 'playing'; n++) {
+      const l = e.legalActions(snap.state).map((x: any) => e.encode(x));
+      const seq = snap.seq;
+      const r = await emit(c[snap.toAct], 'game:action', { code, action: l[hash32(`${game}${n}`) % l.length], seq });
+      assert.equal(r.error, undefined);
+      const [x, y] = await Promise.all(c.map((s) => s.next((z) => z.code === code && z.seq > seq)));
+      assert.deepEqual(x.state, y.state);
+      snap = x;
+      if (n === 30 && snap.status === 'playing') {
+        c[1].disconnect();
+        c[1] = await client(b.token);
+        const back = (await emit(c[1], 'room:join', { code })).snapshot;
+        assert.deepEqual([back.state, back.config], [snap.state, snap.config]);
+        assert.equal(back.config.ruleset, config.ruleset);
+        for (const [k, v] of Object.entries(config.rules)) assert.equal(back.config.rules[k], v);
+        snap = back;
+      }
+    }
+    c[0].emit('game:resign', { code });
+  }
+});
+
+test('unknown or closed rulesets are refused; no ruleset means the default', async () => {
+  const ca = await client((await guest('Flag')).token);
   assert.match((await emit(ca, 'room:create', { game: 'ludo', config: { ruleset: 'english' } })).error, /unknown ruleset/);
   process.env.RULESETS_ALL = '0';
-  const { LIVE_RULESETS } = await import('@kavren/engine');
-  if (!LIVE_RULESETS.includes('international')) assert.match((await emit(ca, 'queue:join', { game: 'checkers', ruleset: 'international' })).error, /not open yet/);
+  assert.match((await emit(ca, 'queue:join', { game: 'checkers', ruleset: 'international' })).error, /not open yet/);
   process.env.RULESETS_ALL = '1';
-  assert.equal((await emit(ca, 'room:create', { game: 'checkers' })).error, undefined); // no ruleset = the default
+  const { code } = await emit(ca, 'room:create', { game: 'checkers' });
+  const { snapshot } = await emit(ca, 'room:join', { code });
+  assert.deepEqual([snapshot.config, snapshot.seatLabels], [{ ruleset: 'english' }, ['Red', 'White']]);
 });
 
 test('pool shots are simulated by the server', async () => {

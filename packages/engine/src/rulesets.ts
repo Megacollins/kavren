@@ -4,12 +4,22 @@
 import type { GameEngine, GameId } from './core.ts';
 import { chess } from './chess.ts';
 import { checkers } from './checkers.ts';
-import { draughts } from './draughts.ts';
+import { DRAFT_RATED, draftOptions, draughts, nigerianDraft } from './draughts.ts';
 import { ludo } from './ludo.ts';
-import { ludoNaija } from './ludo-naija.ts';
+import { ludoNaija, NAIJA_RATED, naijaRules } from './ludo-naija.ts';
 import { pool } from './pool.ts';
 
-export type RulesetId = 'english' | 'international' | 'classic' | 'naija';
+export type RulesetId = 'english' | 'nigerian' | 'international' | 'classic' | 'naija';
+
+export type RuleValues = Record<string, boolean | number>;
+/** A setting the host of an unrated match can change. */
+export interface RuleOption {
+  key: string;
+  label: string;
+  help: string;
+  /** For a setting that is not on/off. */
+  choices?: { value: number; label: string }[];
+}
 
 export interface Ruleset {
   id: RulesetId;
@@ -17,14 +27,21 @@ export interface Ruleset {
   name: string;
   region?: string;
   line: string; // one-line description
-  rules: string[]; // the "How it plays" sheet
+  /** The "How it plays" sheet, for the given options (cleaned; rated values when absent). */
+  rules: (options: RuleValues) => string[];
+  options: RuleOption[];
+  rated: RuleValues; // the fixed options of rated play
+  clean: (raw?: any) => RuleValues;
   engine: GameEngine<any, any, any>;
 }
 
+const NONE = { options: [], rated: {}, clean: () => ({}) };
+const yes = (on: unknown, text: string) => (on ? [text] : []);
+
 export const RULESETS: Ruleset[] = [
   {
-    id: 'english', game: 'checkers', name: 'English', line: '8×8 board, 12 pieces each. Kings move one square.', engine: checkers,
-    rules: [
+    ...NONE, id: 'english', game: 'checkers', name: 'English', line: '8×8 board, 12 pieces each. Kings move one square.', engine: checkers,
+    rules: () => [
       'Red moves first. Men move one square diagonally forward and capture forward.',
       'If you can capture, you must. Keep jumping while you can; with several captures, pick any.',
       'A man that reaches the far row becomes a king and the move ends. Kings move and capture one square in any diagonal direction.',
@@ -32,19 +49,35 @@ export const RULESETS: Ruleset[] = [
     ],
   },
   {
-    id: 'international', game: 'checkers', name: 'International', region: 'Nigeria, West Africa', line: '10×10 board, 20 pieces each. Kings fly, and you must take the most.', engine: draughts,
-    rules: [
-      'White moves first. Men move one square diagonally forward, but capture forward and backward.',
-      'If you can capture, you must, and you must choose the capture that takes the most pieces. Men and kings count the same.',
+    id: 'nigerian', game: 'checkers', name: 'Nigerian Draft', region: 'Nigeria', line: '10×10 board, 20 pieces each. Flying kings, and you choose your capture.', engine: nigerianDraft,
+    rated: { ...DRAFT_RATED }, clean: (raw) => ({ ...draftOptions(raw) }),
+    options: [
+      { key: 'menCaptureBackward', label: 'Men capture backward', help: 'Ordinary pieces can capture backward as well as forward. They still move only forward.' },
+      { key: 'onePieceLoses', label: 'One piece left loses', help: 'A player reduced to a single piece loses at once.' },
+    ],
+    rules: (o) => [
+      'White moves first. Men move one square diagonally forward.',
+      o.menCaptureBackward ? 'Men capture forward and backward.' : 'Men capture forward only.',
+      'If you can capture, you must, and you keep going until that piece has nothing left to take. With several captures, choose any: you do not have to take the most.',
       'Kings fly: they move any distance along an open diagonal, capture from afar, and land on any free square behind the piece.',
       'Captured pieces stay on the board until the move ends, and cannot be jumped twice.',
-      'A man becomes a king only if its move ends on the far row. Passing through during a capture does not count.',
-      'You win when your opponent has no pieces or no move. Draws: a position three times, 25 king-only moves each without a capture, or too many moves against a lone king (16 each with three pieces, 5 with one or two, or 5 if it holds the long diagonal).',
+      'A man that reaches the far row becomes a king. If it gets there during a capture, it stops and is crowned.',
+      `You win when your opponent has no pieces or no legal move${o.onePieceLoses ? ', or is left with one piece' : ''}. It is a draw if a position repeats three times, or after 25 moves each with only kings moving and no capture.`,
     ],
   },
   {
-    id: 'classic', game: 'ludo', name: 'Classic', line: 'One die. Safe squares, and a six rolls again.', engine: ludo,
-    rules: [
+    ...NONE, id: 'international', game: 'checkers', name: 'International', line: '10×10 board. Flying kings, and you must take the most.', engine: draughts,
+    rules: () => [
+      'White moves first. Men move one square diagonally forward, but capture forward and backward.',
+      'If you can capture, you must, and you must choose the capture that takes the most pieces. Men and kings count the same.',
+      'Kings fly: they move any distance along an open diagonal, capture from afar, and land on any free square behind the piece.',
+      'A man becomes a king only if its move ends on the far row.',
+      'You win when your opponent has no pieces or no move.',
+    ],
+  },
+  {
+    ...NONE, id: 'classic', game: 'ludo', name: 'Classic', line: 'One die. A 6, a capture or a token home rolls again.', engine: ludo,
+    rules: () => [
       'Roll one die and move one token. A 6 brings a token out of the yard.',
       'A 6, a capture, or bringing a token home earns another roll. Three 6s in a row lose the turn.',
       'Landing on an opponent sends it back to its yard, except on start and star squares, which are safe.',
@@ -52,15 +85,36 @@ export const RULESETS: Ruleset[] = [
     ],
   },
   {
-    id: 'naija', game: 'ludo', name: 'Naija', region: 'Nigeria', line: 'Two dice. Split them between tokens or stack them on one.', engine: ludoNaija,
-    rules: [
-      'Roll two dice. Each die is played on its own: use both on one token, or one each on two tokens, in either order.',
-      'A token leaves the yard only with a real 6 on one die. 4 and 2 do not make a 6.',
-      'You must use both dice if you can. If only one can be played, play that one. If neither can, the turn passes.',
-      'Landing on an opponent sends it back to its yard.',
-      'You need the exact number on a die to reach home. First to bring all four tokens home wins.',
-      'Rated games: double 6 rolls again, a capture does not, and no square is safe. Private rooms can change these.',
+    id: 'naija', game: 'ludo', name: 'Naija', region: 'Nigeria', line: 'Two dice. Split them between tokens, or play both on one.', engine: ludoNaija,
+    rated: { ...NAIJA_RATED }, clean: (raw) => ({ ...naijaRules(raw) }),
+    options: [
+      { key: 'dice', label: 'Dice', help: 'Two dice are played separately. One die plays like Classic, with the options below.', choices: [{ value: 2, label: '2 dice' }, { value: 1, label: '1 die' }] },
+      { key: 'blockades', label: 'Blockades', help: 'Two of your tokens on one square cannot be passed or landed on by opponents.' },
+      { key: 'killToGoHome', label: 'No home without a kill', help: 'Your tokens cannot enter the home column until you have captured. Until then they go round again.' },
+      { key: 'threeSixes', label: 'Three sixes lose the turn', help: 'The third six in a row ends the turn and is not played. With two dice, that means three double 6s.' },
+      { key: 'mustCapture', label: 'Must capture', help: 'If you can capture, you have to.' },
+      { key: 'captureGoesHome', label: 'Capture goes home', help: 'A token that captures goes straight home.' },
     ],
+    rules: (o) => {
+      const six = o.dice === 1 ? '6' : 'double 6';
+      return [
+        ...(o.dice === 1
+          ? ['Roll one die and move one token. A 6 brings a token out.']
+          : [
+              'Roll two dice. Each is played on its own: both on one token, or one each on two tokens, in either order.',
+              'A token comes out only with a real 6 on one die. 4 and 2 do not make a 6.',
+              'You must use both dice if you can. If only one can be played, play that one. If neither can, the turn passes.',
+            ]),
+        `${o.dice === 1 ? 'A 6' : 'Double 6'} rolls again, and so does a capture.`,
+        ...yes(o.threeSixes, `Three ${six}s in a row end the turn, and the third is not played.`),
+        'Landing on an opponent sends it back to its yard. Start and star squares are safe.',
+        ...yes(o.captureGoesHome, 'A token that captures goes straight home.'),
+        ...yes(o.mustCapture, 'If you can capture, you have to.'),
+        ...yes(o.blockades, 'Two tokens of one colour on a square are a blockade: opponents cannot pass or land there.'),
+        ...yes(o.killToGoHome, 'No home without a kill: until you have captured, your tokens pass the home column and go round again.'),
+        'You need the exact number on a die to reach home. First to bring all four tokens home wins.',
+      ];
+    },
   },
 ];
 
@@ -68,7 +122,7 @@ export const RULESETS: Ruleset[] = [
  * Feature flag: rulesets players can choose. A ruleset is added here once its tests pass and its screens are checked.
  * Matches already played on a ruleset replay whether or not it is listed.
  */
-export const LIVE_RULESETS: RulesetId[] = ['english', 'classic'];
+export const LIVE_RULESETS: RulesetId[] = ['english', 'nigerian', 'classic', 'naija'];
 
 const DEFAULTS: Partial<Record<GameId, RulesetId>> = { checkers: 'english', ludo: 'classic' };
 const PLAIN: Partial<Record<GameId, GameEngine<any, any, any>>> = { chess, pool };
@@ -96,4 +150,16 @@ export function ratingKey(game: string, config?: { ruleset?: string } | null): s
 export function parseRatingKey(key: string): { game: string; ruleset: Ruleset | null } {
   const [game, id] = key.split(':');
   return { game, ruleset: rulesetOf(game, { ruleset: id }) };
+}
+
+/** A clean config for a new match: its ruleset, and that ruleset's options (always the fixed set when rated). */
+export function rulesConfig(game: string, raw: any, rated = false): { ruleset?: RulesetId; rules?: RuleValues } {
+  const r = rulesetOf(game, raw);
+  if (!r) return {};
+  return { ruleset: r.id, ...(r.options.length ? { rules: r.clean(rated ? undefined : raw?.rules) } : {}) };
+}
+/** Every rule of a match, options included, as players see it before it starts. */
+export function rulesOf(game: string, config?: { ruleset?: string; rules?: any } | null): string[] {
+  const r = rulesetOf(game, config);
+  return r ? r.rules(r.clean(config?.rules)) : [];
 }

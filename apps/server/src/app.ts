@@ -267,6 +267,12 @@ export async function startServer(port = Number(process.env.PORT ?? 3241)) {
       lobby.broadcast(room);
       ok(ack, { code: room.code });
     });
+    // Look at a room without taking a seat, so a guest can read its rules first.
+    socket.on('room:peek', (p, ack) => {
+      const room = lobby.rooms.get(String(p?.code ?? '').toUpperCase());
+      if (!room) return fail(ack, 'That room does not exist or has closed.');
+      ok(ack, { seated: room.seats.some((s) => s?.user.id === user.id), snapshot: lobby.snapshot(room) });
+    });
     socket.on('room:join', (p, ack) => {
       const room = lobby.rooms.get(String(p?.code ?? '').toUpperCase());
       if (!room) return fail(ack, 'That room does not exist or has closed.');

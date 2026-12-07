@@ -8,9 +8,8 @@ import { getSocket, emitAck } from '@/lib/socket';
 import { OnlineBoard } from '@/components/online/boards';
 import type { Snapshot } from '@/components/online/types';
 import { rulesetOf } from '@kavren/engine';
-import { gameTitle, houseRules, openRulesets, rulesetLabel } from '@/lib/rulesets';
-import { RulesSheet } from '@/components/ruleset-picker';
-
+import { gameTitle } from '@/lib/rulesets';
+import { RuleList, RulesSheet } from '@/components/ruleset-picker';
 
 function fmt(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -21,24 +20,41 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
   const { code } = use(params);
   const { ready, user, token, ask } = useAccount();
   const [snap, setSnap] = useState<Snapshot | null>(null);
+  const [preview, setPreview] = useState<Snapshot | null>(null); // a room with a choice of rules, before taking a seat
+  const agreed = useRef(false);
   const [err, setErr] = useState('');
   const [conn, setConn] = useState<'connecting' | 'online' | 'offline'>('connecting');
   const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState(false);
   const toast = useToast();
   const pending = useRef(false);
+  const joinNow = useRef(() => {});
 
   useEffect(() => {
     if (!token) return;
     const s = getSocket(token);
     const onUpdate = (x: Snapshot) => x.code === code && setSnap(x);
-    const join = () =>
+    const sit = () =>
       emitAck<{ snapshot: Snapshot; seat: number }>(s, 'room:join', { code })
         .then((r) => {
+          setPreview(null);
           setSnap(r.snapshot);
           setErr(r.seat < 0 && r.snapshot.status === 'lobby' ? 'This room is full.' : '');
         })
         .catch((e) => setErr(e.message));
+    // Where a game has more than one set of rules, a guest reads them before taking a seat.
+    const join = () =>
+      agreed.current
+        ? sit()
+        : emitAck<{ snapshot: Snapshot; seated: boolean }>(s, 'room:peek', { code })
+            .then((r) => {
+              const x = r.snapshot;
+              if (r.seated || x.status !== 'lobby' || x.tournament || !rulesetOf(x.game, x.config) || x.seats.every(Boolean)) return sit();
+              setErr('');
+              setPreview(x);
+            })
+            .catch((e) => setErr(e.message));
+    joinNow.current = () => { agreed.current = true; sit(); };
     const up = () => { setConn('online'); join(); };
     const down = () => setConn('offline');
     s.on('room:update', onUpdate);
@@ -82,6 +98,20 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
         <button type="button" onClick={ask} className="mt-6 rounded-full bg-brass px-6 py-3 font-semibold text-ink">Pick a name</button>
       </section>
     );
+  if (!snap && preview)
+    return (
+      <section className="mx-auto max-w-xl px-4 py-12 sm:px-6">
+        <p className="eyebrow">Room {code} · invited by {preview.seats.find((x) => x?.id === preview.host)?.name ?? 'a friend'}</p>
+        <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{gameTitle(preview.game, preview.config)}</h1>
+        <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-6">
+          <p className="font-semibold">Rules for this game</p>
+          <div className="mt-3"><RuleList game={preview.game} config={preview.config} /></div>
+        </div>
+        <button type="button" onClick={() => joinNow.current()} className="mt-6 w-full rounded-full bg-brass px-6 py-3.5 font-semibold text-ink hover:bg-brass-bright">Join game</button>
+        {err && <p role="alert" className="mt-3 text-sm text-ember">{err}</p>}
+        <p className="mt-3 text-center text-xs text-muted">The game starts when everyone has joined.</p>
+      </section>
+    );
   if (!snap)
     return (
       <section className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
@@ -96,7 +126,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
   const invite = `Play ${gameTitle(snap.game, snap.config)} with me on Kavren. Tap to join, no app needed:`;
   const away = snap.status === 'lobby' && snap.seats.every(Boolean) ? snap.seats.filter((x) => x && !x.connected).map((x) => x!.name) : [];
   const toAct = snap.toAct;
-  const rules = openRulesets(snap.game).length || snap.config?.rules ? rulesetOf(snap.game, snap.config) : null;
+  const rules = rulesetOf(snap.game, snap.config);
   const live = snap.clock.ms.map((ms, i) => (snap.status === 'playing' && (snap.clock.kind === 'turn' || i === toAct) ? ms - (now - snap.clock.at) : ms));
 
   return (
@@ -106,10 +136,10 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
           <p className="eyebrow">{snap.tournament ? `Tournament #${snap.tournament.tournamentId}` : snap.rated ? 'Rated match' : 'Private room'} · {snap.code}</p>
           <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{gameTitle(snap.game, snap.config)}</h1>
           {rules && (
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-bone-2">
-              <span>{rulesetLabel(rules)} rules{snap.config.rules && `: ${houseRules(snap.config.rules).join(', ')}`}</span>
-              <RulesSheet game={snap.game} ruleset={rules.id} />
-            </p>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-bone-2">
+              <span>{rules.line}</span>
+              <RulesSheet game={snap.game} ruleset={rules.id} rules={rules.clean(snap.config?.rules)} />
+            </div>
           )}
         </div>
         {conn === 'offline' && <p role="status" className="rounded-full border border-ember/50 bg-ember/10 px-3 py-1 text-sm">Reconnecting… your seat is held.</p>}
@@ -147,7 +177,15 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
             {away.length > 0 && <p role="status" className="mt-3 text-sm text-brass">Waiting for {away.join(' and ')} to come back to this page.</p>}
             <p className="mt-3 text-sm text-muted">Or share the code <span className="font-mono tracking-[0.2em] text-bone">{snap.code}</span></p>
           </div>
-          <Seats snap={snap} live={live} />
+          <div className="space-y-6">
+            <Seats snap={snap} live={live} />
+            {rules && (
+              <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+                <p className="mb-3 font-semibold">Rules for this game</p>
+                <RuleList game={snap.game} config={snap.config} />
+              </div>
+            )}
+          </div>
         </div>
       )}
 

@@ -29,7 +29,7 @@ const GAMES = [
   {
     id: 'checkers',
     name: 'Checkers',
-    blurb: 'English on 8×8, or International on 10×10 with flying kings. Forced captures and sharp tactics either way.',
+    blurb: 'English on 8×8, or Nigerian Draft on 10×10 with flying kings. Forced captures and sharp tactics either way.',
     modes: ['Online', 'Private room', 'vs Circuit', 'Same device'],
     players: '2 players',
   },
@@ -45,11 +45,11 @@ const GAMES = [
 const REGIONAL = [
   {
     name: 'Naija Ludo', region: 'Nigeria', href: '/play/ludo?rules=naija',
-    points: ['Two dice. Split them between tokens, or stack both on one.', 'Only a real 6 brings a token out. 4 and 2 do not count.', 'Set your own house rules in a private room.'],
+    points: ['Two dice. Split them between tokens, or play both on one.', 'Only a real 6 brings a token out. 4 and 2 do not count.', 'Play your house rules in a private room: blockades, no home without a kill, capture goes home, and more.'],
   },
   {
-    name: 'International Draughts', region: 'Nigeria, West Africa', href: '/play/checkers?rules=international',
-    points: ['10×10 board with 20 pieces each.', 'Flying kings, and men that capture backwards.', 'You must take the most pieces. Official FMJD rules.'],
+    name: 'Nigerian Draft', region: 'Nigeria', href: '/play/checkers?rules=nigerian',
+    points: ['10×10 board with 20 pieces each.', 'Flying kings, and men that capture backward.', 'You must capture, but you choose which capture.'],
   },
 ] as const;
 
