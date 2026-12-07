@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useCommunity, requestedOpponent } from './community';
-import { checkers, checkersMoves, encodeCheckersMove, type CheckersState } from '@kavren/engine';
-import { CheckersBoardInteractive, CHECKERS_SIDE as SIDE } from './boards';
+import { engineFor, type CheckersState, type DraughtsState } from '@kavren/engine';
+import { boardRules, gameTitle, movePath, useRuleset } from '@/lib/rulesets';
+import { RulesetPicker } from '../ruleset-picker';
+import { CheckersBoardInteractive } from './boards';
 import { PERSONALITIES, checkersCandidates, decide, type Decision } from '@kavren/circuits';
 import { DecisionCard } from './decision-card';
 import { useReportPlay } from '@/lib/league';
@@ -13,9 +15,16 @@ import { newSeed, xLayerClient } from '@/lib/chain';
 const roster = PERSONALITIES.filter((p) => p.game === 'checkers');
 
 export function CheckersGame() {
+  const [rules, setRules, ready] = useRuleset('checkers');
+  if (!ready) return <GameLayout title="Checkers" board={<div className="aspect-square w-full rounded-[10px] bg-surface ring-1 ring-line" />} side={null} />;
+  return <Game key={rules} ruleset={rules} picker={<RulesetPicker game="checkers" value={rules} onChange={setRules} stack />} />;
+}
+
+function Game({ ruleset, picker }: { ruleset?: string; picker: React.ReactNode }) {
+  const checkers = useMemo(() => engineFor('checkers', { ruleset }), [ruleset]);
   const [opp, setOpp] = useState<Opponent>({ kind: 'circuit', key: roster[2].key });
   const [seed, setSeed] = useState('');
-  const [s, setS] = useState<CheckersState>(() => checkers.init({}, ''));
+  const [s, setS] = useState<CheckersState | DraughtsState>(() => checkers.init({}, ''));
   const [lastPath, setLastPath] = useState<number[]>([]);
   const [decision, setDecision] = useState<Decision | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -28,11 +37,12 @@ export function CheckersGame() {
     const want = requestedOpponent();
     if (want && [...roster, ...community].some((p) => p.key === want)) setOpp({ kind: 'circuit', key: want });
   }, [community]);
+  const SIDE = boardRules(s).side;
   const outcome = checkers.outcome(s);
   useReportPlay(personality, personality && outcome.over ? (!outcome.winners.length ? 'draw' : outcome.winners[0] === 0 ? 'win' : 'loss') : null, seed);
   const toAct = checkers.toAct(s);
   const humanTurn = toAct !== null && (opp.kind === 'friend' || toAct === 0) && !thinking;
-  const moves = useMemo(() => checkersMoves(s), [s]);
+  const moves = useMemo(() => boardRules(s).moves(), [s]);
   const mustCapture = moves.some((m) => m.captures.length > 0);
 
   const reset = useCallback(() => {
@@ -42,7 +52,7 @@ export function CheckersGame() {
     setLastPath([]);
     setDecision(null);
     setThinking(false);
-  }, []);
+  }, [checkers]);
   useEffect(reset, [reset]);
 
   useEffect(() => {
@@ -53,14 +63,13 @@ export function CheckersGame() {
       decide(personality, checkersCandidates(s), seed, s.history.length, xLayerClient()).then((d) => {
         if (gen.current !== my) return;
         setDecision(d);
-        const m = checkersMoves(s).find((x) => encodeCheckersMove(x) === d.action)!;
-        setLastPath(m.path);
+        setLastPath(movePath(d.action));
         setS((cur) => checkers.apply(cur, d.action));
         setThinking(false);
       });
     }, 450);
     return () => clearTimeout(t);
-  }, [s, toAct, personality, seed]);
+  }, [s, toAct, personality, seed, checkers]);
 
   let status: string;
   let tone: 'neutral' | 'win' | 'loss' | 'turn' = 'turn';
@@ -98,17 +107,18 @@ export function CheckersGame() {
 
   return (
     <GameLayout
-      title="Checkers"
+      title={gameTitle('checkers', { ruleset })}
       online="checkers"
       board={board}
       side={
         <>
+          {picker}
           <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={all} />
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
             <StatusLine tone={tone}>{status}</StatusLine>
             <p className="mt-1 text-xs text-muted">
-              {opp.kind === 'circuit' ? 'You play Red and move first.' : 'Red moves first. Pass the device after each move.'}
-              {mustCapture && !outcome.over && humanTurn ? ' A capture is available, so you must take it.' : ''}
+              {opp.kind === 'circuit' ? `You play ${SIDE[0]} and move first.` : `${SIDE[0]} moves first. Pass the device after each move.`}
+              {mustCapture && !outcome.over && humanTurn ? (ruleset === 'international' ? ' You must capture, and take as many as you can.' : ' A capture is available, so you must take it.') : ''}
             </p>
             <div className="mt-4"><SmallButton primary onClick={reset}>New game</SmallButton></div>
           </div>

@@ -50,7 +50,7 @@ export class Store {
     if (!u) return null;
     const ratings = await this.db.query('select game, rating, games, wins, losses, draws from ratings where user_id = $1 order by game', [id]);
     const matches = await this.db.query(
-      `select id, game, rated, players, winners, reason, ended_at from matches
+      `select id, game, config, rated, players, winners, reason, ended_at from matches
        where players @> $1::jsonb order by ended_at desc limit 30`,
       [JSON.stringify([{ userId: id }])],
     );

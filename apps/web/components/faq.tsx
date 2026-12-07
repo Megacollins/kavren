@@ -22,8 +22,16 @@ const QA = [
     a: 'The published circuit is a token in your wallet on X Layer. Whoever holds it is its owner. The circuit itself, its logic, is public and can be run by anyone.',
   },
   {
+    q: 'Which rules do you use for checkers and Ludo?',
+    a: 'You choose. Checkers comes as English (8×8) or International draughts (10×10, the game played across Nigeria and West Africa), with flying kings and the rule that you must take the most pieces, following the official FMJD rules. Ludo comes as Classic, with one die, or Naija, with two dice you can split between tokens. Each has a “How it plays” sheet, and its own matchmaking and ratings.',
+  },
+  {
+    q: 'Can we play Naija Ludo with our own house rules?',
+    a: 'Yes, in private rooms and on one device. Choose whether double 6, any 6 or nothing rolls again, whether a capture does, and whether start and star squares are safe. Rated games use one fixed set: double 6 rolls again, captures do not, and no square is safe.',
+  },
+  {
     q: 'How does multiplayer work?',
-    a: 'Quick match pairs you with the next player looking for the same game, and those games are rated. Private rooms give you a link or code to share with friends. If you drop, you can rejoin the same match from where it stopped; a player gone for 90 seconds loses.',
+    a: 'Quick match pairs you with the next player looking for the same game and rules, and those games are rated. Private rooms give you a link or code to share with friends. If you drop, you can rejoin the same match from where it stopped; a player gone for 90 seconds loses.',
   },
   {
     q: 'How do tournaments work?',

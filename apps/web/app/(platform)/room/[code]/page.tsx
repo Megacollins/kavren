@@ -7,8 +7,10 @@ import { useToast } from '@/components/toast';
 import { getSocket, emitAck } from '@/lib/socket';
 import { OnlineBoard } from '@/components/online/boards';
 import type { Snapshot } from '@/components/online/types';
+import { rulesetOf } from '@kavren/engine';
+import { gameTitle, houseRules, openRulesets, rulesetLabel } from '@/lib/rulesets';
+import { RulesSheet } from '@/components/ruleset-picker';
 
-const GAME_NAME: Record<string, string> = { pool: '8-Ball Pool', chess: 'Chess', checkers: 'Checkers', ludo: 'Ludo' };
 
 function fmt(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -91,9 +93,10 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
 
   const mySeat = snap.seats.findIndex((x) => x?.id === user.id);
   const link = typeof window !== 'undefined' ? `${window.location.origin}/room/${snap.code}` : '';
-  const invite = `Play ${GAME_NAME[snap.game]} with me on Kavren. Tap to join, no app needed:`;
+  const invite = `Play ${gameTitle(snap.game, snap.config)} with me on Kavren. Tap to join, no app needed:`;
   const away = snap.status === 'lobby' && snap.seats.every(Boolean) ? snap.seats.filter((x) => x && !x.connected).map((x) => x!.name) : [];
   const toAct = snap.toAct;
+  const rules = openRulesets(snap.game).length || snap.config?.rules ? rulesetOf(snap.game, snap.config) : null;
   const live = snap.clock.ms.map((ms, i) => (snap.status === 'playing' && (snap.clock.kind === 'turn' || i === toAct) ? ms - (now - snap.clock.at) : ms));
 
   return (
@@ -101,7 +104,13 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <p className="eyebrow">{snap.tournament ? `Tournament #${snap.tournament.tournamentId}` : snap.rated ? 'Rated match' : 'Private room'} · {snap.code}</p>
-          <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{GAME_NAME[snap.game]}</h1>
+          <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{gameTitle(snap.game, snap.config)}</h1>
+          {rules && (
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-bone-2">
+              <span>{rulesetLabel(rules)} rules{snap.config.rules && `: ${houseRules(snap.config.rules).join(', ')}`}</span>
+              <RulesSheet game={snap.game} ruleset={rules.id} />
+            </p>
+          )}
         </div>
         {conn === 'offline' && <p role="status" className="rounded-full border border-ember/50 bg-ember/10 px-3 py-1 text-sm">Reconnecting… your seat is held.</p>}
       </div>
@@ -209,7 +218,7 @@ function Result({ snap, mySeat, userId }: { snap: Snapshot; mySeat: number; user
         {snap.tournament ? (
           <Link href={`/tournaments/${snap.tournament.tournamentId}`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Back to the bracket</Link>
         ) : (
-          <Link href={`/home?game=${snap.game}#online`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Play again</Link>
+          <Link href={`/home?game=${snap.game}${snap.config?.ruleset ? `&rules=${snap.config.ruleset}` : ''}#online`} className="rounded-full bg-brass px-4 py-2 text-sm font-semibold text-ink">Play again</Link>
         )}
         <Link href={`/replay/${snap.matchId}`} className="rounded-full border border-line-strong px-4 py-2 text-sm">Watch replay</Link>
         <Link href="/profile" className="rounded-full border border-line-strong px-4 py-2 text-sm">Your history</Link>

@@ -8,6 +8,9 @@ import { DecisionCard } from './decision-card';
 import { useReportPlay } from '@/lib/league';
 import { GameLayout, OpponentPicker, SmallButton, StatusLine, GameOverPanel, type Opponent } from './shell';
 import { newSeed, xLayerClient } from '@/lib/chain';
+import { useRuleset } from '@/lib/rulesets';
+import { RulesetPicker } from '../ruleset-picker';
+import { NaijaGame } from './naija-game';
 
 const roster = PERSONALITIES.filter((p) => p.game === 'ludo');
 const S = 6; // svg units per cell (15 x 15 cells, viewBox 90)
@@ -52,7 +55,7 @@ function tokenXY(colour: Colour, progress: number, i: number): [number, number] 
   return [c * S + S / 2, r * S + S / 2];
 }
 
-export function Board({ s, movable, onToken }: { s: LudoState; movable: number[]; onToken: (t: number) => void }) {
+export function Board({ s, movable, onToken, selected = null, stars = true }: { s: Pick<LudoState, 'colours' | 'tokens' | 'turn' | 'rolls'>; movable: number[]; onToken: (t: number) => void; selected?: number | null; stars?: boolean }) {
   const c = 7.5 * S;
   // A token sent back to its yard flashes where it was hit.
   const prev = useRef(s);
@@ -114,7 +117,7 @@ export function Board({ s, movable, onToken }: { s: LudoState; movable: number[]
         return (
           <g key={idx}>
             <rect x={col * S + 0.25} y={r * S + 0.25} width={S - 0.5} height={S - 0.5} rx="0.6" fill={start ? HEX[start] : '#ece7dc'} />
-            {LUDO_SAFE.has(idx) && !start && <path d={star(col * S + S / 2, r * S + S / 2)} fill="#8f8d84" />}
+            {stars && LUDO_SAFE.has(idx) && !start && <path d={star(col * S + S / 2, r * S + S / 2)} fill="#8f8d84" />}
           </g>
         );
       })}
@@ -139,6 +142,7 @@ export function Board({ s, movable, onToken }: { s: LudoState; movable: number[]
             className="outline-none [&:focus-visible>circle:first-child]:stroke-brass"
           >
             {can && <circle r="4.6" fill="none" stroke="#e6b964" strokeWidth=".9"><animate attributeName="r" values="4.2;5;4.2" dur="1.2s" repeatCount="indefinite" /></circle>}
+            {can && selected === t.i && <circle r="4" fill="#e6b964" />}
             <circle cy=".5" r="2.9" fill="#0b0d0c" opacity=".3" />
             <circle r="2.9" fill={HEX[t.colour]} stroke="#0b0d0c" strokeOpacity=".45" strokeWidth=".5" />
             <circle r="1.2" fill="#ece7dc" opacity=".55" />
@@ -184,6 +188,13 @@ export function Die({ value, spin, small = false }: { value: number | null; spin
 }
 
 export function LudoGame() {
+  const [rules, setRules, ready] = useRuleset('ludo');
+  const picker = <RulesetPicker game="ludo" value={rules} onChange={setRules} stack />;
+  if (!ready) return <GameLayout title="Ludo" board={<div className="aspect-square w-full rounded-[10px] bg-surface ring-1 ring-line" />} side={null} />;
+  return rules === 'naija' ? <NaijaGame picker={picker} /> : <ClassicLudo picker={picker} />;
+}
+
+function ClassicLudo({ picker }: { picker: React.ReactNode }) {
   const [opp, setOpp] = useState<Opponent>({ kind: 'circuit', key: roster[2].key });
   const [players, setPlayers] = useState<2 | 4>(4);
   const [s, setS] = useState<LudoState>(() => ludo.init({ players: 4 }, 'pending'));
@@ -313,6 +324,7 @@ export function LudoGame() {
       }
       side={
         <>
+          {picker}
           <OpponentPicker value={opp} onChange={(o) => { setOpp(o); reset(); }} personalities={all} friendLabel="Friends on this device" />
           <div className="flex gap-2" role="group" aria-label="Number of players">
             {[2, 4].map((n) => (

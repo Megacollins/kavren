@@ -3,15 +3,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { chess, checkers, ludo, pool, type GameId } from '@kavren/engine';
-import { FEATURE_GUIDE, templatesFor, makePersonality, stats, testMatch, candidatesFor, decide, type Personality, type TestResult } from '@kavren/circuits';
+import { engineFor, ratingKey } from '@kavren/engine';
+import { RulesetPicker } from '@/components/ruleset-picker';
+import { openRulesets, useRuleset } from '@/lib/rulesets';
+import { turnOf, FEATURE_GUIDE, templatesFor, makePersonality, stats, testMatch, candidatesFor, decide, type Personality, type TestResult } from '@kavren/circuits';
 import { PublishPanel } from '@/components/studio/publish';
 
 const GAMES: [GameId, string][] = [['chess', 'Chess'], ['checkers', 'Checkers'], ['ludo', 'Ludo'], ['pool', '8-Ball Pool']];
 const TEST_GAMES: Record<GameId, number> = { chess: 10, checkers: 20, ludo: 20, pool: 6 };
 
 /** A few positions from the middle of real games, made by letting two templates play from a seed. */
-async function samplePositions(game: GameId, a: Personality, b: Personality): Promise<any[]> {
+async function samplePositions(game: GameId, a: Personality, b: Personality, ruleset?: string): Promise<any[]> {
   const out: any[] = [];
+  if (ratingKey(game, { ruleset }) !== game) {
+    const config = { ruleset, players: 2 };
+    const e = engineFor(game, config);
+    for (let k = 0; k < 4; k++) {
+      const seed = `studio-sample-${game}-${k}`;
+      let s = e.init(config, seed);
+      for (let i = 0; i < 600 && e.toAct(s) !== null; i++) {
+        const t = turnOf(e, game, s);
+        if ('candidates' in t && i > [6, 14, 22, 30][k]) { out.push(s); break; }
+        s = e.apply(s, e.decode('forced' in t ? t.forced : (await decide(e.toAct(s) === 0 ? a : b, t.candidates, seed, i)).action));
+      }
+    }
+    return out;
+  }
   for (let k = 0; k < 4; k++) {
     const seed = `studio-sample-${game}-${k}`;
     const stopAt = [6, 12, 18, 24][k];
@@ -46,6 +63,7 @@ export default function StudioPage() {
   const [base, setBase] = useState<string>(templates[0].key);
   const [weights, setWeights] = useState<number[]>(templates[0].scorer.weights.slice());
   const [name, setName] = useState('');
+  const [rules, setRules] = useRuleset(game);
   const [samples, setSamples] = useState<any[] | null>(null);
   const [result, setResult] = useState<(TestResult & { vs: string }) | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
@@ -75,11 +93,19 @@ export default function StudioPage() {
     setBase((remix ? [...t].sort((x, y) => dist(x) - dist(y))[0] : t[0]).key);
     setWeights(remix ?? t[0].scorer.weights.slice());
     setResult(null);
-    setSamples(null);
-    let live = true;
-    samplePositions(game, t[0], t[t.length - 1]).then((x) => live && setSamples(x)).catch(() => live && setSamples([]));
-    return () => { live = false; };
   }, [game]);
+
+  // The same circuit can be tested on any ruleset of its game.
+  useEffect(() => {
+    run.current++;
+    setProgress(null);
+    setResult(null);
+    setSamples(null);
+    const t = templatesFor(game);
+    let live = true;
+    samplePositions(game, t[0], t[t.length - 1], rules).then((x) => live && setSamples(x)).catch(() => live && setSamples([]));
+    return () => { live = false; };
+  }, [game, rules]);
 
   function pickTemplate(key: string) {
     const t = templates.find((x) => x.key === key)!;
@@ -96,7 +122,7 @@ export default function StudioPage() {
     await new Promise((r) => setTimeout(r, 30));
     const r = await testMatch(game, mine, template, n, `studio:${weights.join(',')}`, (i) => {
       if (run.current === my) setProgress(`Playing game ${i + 2} of ${n}…`);
-    });
+    }, rules);
     if (run.current !== my) return;
     setProgress(null);
     setResult({ ...r, vs: template.name });
@@ -165,6 +191,7 @@ export default function StudioPage() {
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
             <p className="eyebrow">4 · Test it</p>
             <p className="mt-2 text-sm text-bone-2">Plays {TEST_GAMES[game]} games against {template.name} in your browser, alternating who starts.</p>
+            {openRulesets(game).length > 0 && <div className="mt-4"><RulesetPicker game={game} value={rules} onChange={setRules} stack /><p className="mt-2 text-xs text-muted">The circuit is the same on every ruleset: the rules change what it sees, not what you publish.</p></div>}
             <button type="button" onClick={runTest} disabled={!!progress} className="mt-4 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold hover:border-bone-2 disabled:opacity-50">
               {progress ?? `Test against ${template.name}`}
             </button>

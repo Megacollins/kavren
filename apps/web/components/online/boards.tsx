@@ -5,9 +5,11 @@
 // deterministic) to animate it, and checks the result against the server's state.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ludo, movableTokens, poolShoot, poolTargets, canPlace, encodePool, HEAD_STRING_X, TABLE, BALL_R, type PoolState } from '@kavren/engine';
+import { ludo, ludoNaija, type NaijaState, movableTokens, poolShoot, poolTargets, canPlace, encodePool, HEAD_STRING_X, TABLE, BALL_R, type PoolState } from '@kavren/engine';
 import { ChessBoardInteractive, CheckersBoardInteractive } from '../play/boards';
 import { Board as LudoBoard, Die } from '../play/ludo-game';
+import { NaijaTable } from '../play/naija-table';
+import { movePath } from '@/lib/rulesets';
 import { traceGuide, SpinPicker } from '../play/pool/pool-game';
 import type { Playback } from '../play/pool/scene';
 import type { Snapshot } from './types';
@@ -23,7 +25,7 @@ interface Props {
 export function OnlineBoard(p: Props) {
   if (p.snap.game === 'chess') return <ChessOnline {...p} />;
   if (p.snap.game === 'checkers') return <CheckersOnline {...p} />;
-  if (p.snap.game === 'ludo') return <LudoOnline {...p} />;
+  if (p.snap.game === 'ludo') return p.snap.state.ruleset === 'naija' ? <NaijaOnline {...p} /> : <LudoOnline {...p} />;
   return <PoolOnline {...p} />;
 }
 
@@ -49,11 +51,32 @@ function ChessOnline({ snap, mySeat, send }: Props) {
 
 function CheckersOnline({ snap, mySeat, send }: Props) {
   const canMove = snap.status === 'playing' && snap.toAct === mySeat;
-  const last = snap.lastAction ? snap.lastAction.split(/[-x]/).map((n) => (8 - Number(n.slice(1))) * 8 + 'abcdefgh'.indexOf(n[0])) : [];
+  const last = movePath(snap.lastAction);
   return (
     <div className="mx-auto max-w-[min(100%,calc(100dvh-10rem))]">
       <CheckersBoardInteractive state={snap.state} canMove={canMove} onMove={(a) => send(a)} lastPath={last} flip={mySeat === 1} />
       <TurnNote snap={snap} mySeat={mySeat} />
+    </div>
+  );
+}
+
+function NaijaOnline({ snap, mySeat, send }: Props) {
+  const s = snap.state as NaijaState;
+  const mine = snap.status === 'playing' && snap.toAct === mySeat;
+  const pass = mine && !!s.dice && ludoNaija.legalActions(s)[0] === 'p';
+  // The last roll stays on the table after it is played.
+  const [face, setFace] = useState(s.dice);
+  useEffect(() => { if (s.dice) setFace(s.dice); }, [s.dice]);
+  useEffect(() => {
+    if (!pass) return;
+    const t = setTimeout(() => send('p'), 1300);
+    return () => clearTimeout(t);
+  }, [pass, send]);
+  return (
+    <div className="mx-auto max-w-[min(100%,calc(100dvh-10rem))]">
+      <NaijaTable s={s} canAct={mine} onAction={send} dice={s.dice ?? face} />
+      <TurnNote snap={snap} mySeat={mySeat} />
+      <p className="mt-2 text-xs text-muted">Dice are rolled by the server from a seed committed at the start and revealed at the end. A turn left for 45 s is played automatically.</p>
     </div>
   );
 }

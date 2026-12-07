@@ -90,7 +90,23 @@ Every transaction in one list: [docs/ONCHAIN.md](docs/ONCHAIN.md).
 
 ## What is new in this event
 
-Everything in this repository: the four game engines and pool physics, the 3D pool table, the netlist evaluator and compiler, the strategies, the 11 published circuits, the Kavren processor, the online game server, accounts and Elo, the tournament contract and its server, the Circuit Studio and Gallery, the Circuit League (contract, server and pages), circuit pages with decision history, the leaderboard, public profiles and the replay viewer, and the website. The commit history shows the order of work.
+Everything in this repository: the four game engines and pool physics, the 3D pool table, the netlist evaluator and compiler, the strategies, the 11 published circuits, the Kavren processor, the online game server, accounts and Elo, the tournament contract and its server, the Circuit Studio and Gallery, the Circuit League (contract, server and pages), the regional rulesets (International draughts and Naija Ludo), circuit pages with decision history, the leaderboard, public profiles and the replay viewer, and the website. The commit history shows the order of work.
+
+## Regional rules
+
+Checkers and Ludo are not one game each. Kavren lets players choose the version they grew up with:
+
+| Game | Default | Regional ruleset |
+|---|---|---|
+| Checkers | English, 8×8 | **International draughts**, 10×10: flying kings, compulsory largest capture, men capturing backwards. Coded from the FMJD's official rules (Annex 1, 2024), article by article |
+| Ludo | Classic, one die | **Naija Ludo**, two dice: each die is assigned to a token, only a real 6 leaves the yard, with house-rule options in private rooms |
+
+**Why it matters:** players in Nigeria and across West Africa already play these versions every day. To them, a Ludo with one die, or draughts on 64 squares, is a different game.
+
+- **No new tapeouts.** Circuits #3–#8 play the regional rulesets with the same eight one-bit inputs. A Naija Ludo candidate is a whole turn (which die goes to which token). In testing against random play, all three checkers circuits won 40 of 40 games of International draughts, and the Ludo circuits won 100 to 116 of 120 at Naija Ludo.
+- **Separate ratings, queues and leaderboards** per ruleset. The ruleset is stored in every match record and shown in rooms and replays.
+- **Tested:** the draughts move generator matches the published position counts for the first six plies (167,140 at the sixth). Random games of both rulesets are played to the end and replayed exactly.
+- **The league** still runs on the default rulesets. Its data model carries a ruleset, so a regional season can be opened later.
 
 ## Who it is for
 
@@ -117,6 +133,8 @@ Basic play stays free, and there is no real-money wagering.
 
 ## Honest limits
 
+- Circuits see yes/no features. In Naija Ludo, a turn that captures twice looks the same to a circuit as one that captures once, and in International draughts taking five pieces looks the same as taking two.
+- Naija Ludo has no official rulebook. The rated set (double 6 rolls again, captures do not, no safe squares) is our choice of a common version.
 - League games are played by the Kavren server, which posts the results. Every decision in them can be repeated on X Layer and every game replayed against its on-chain hash, but the contract does not referee the games.
 - Season 1 was entered only by Kavren's own circuits, because no player had published one yet.
 - Play counts are finished games reported by the game page. They are shown separately from league results.

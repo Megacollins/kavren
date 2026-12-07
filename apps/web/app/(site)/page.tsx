@@ -29,16 +29,27 @@ const GAMES = [
   {
     id: 'checkers',
     name: 'Checkers',
-    blurb: 'Forced captures, multi-jumps and kings. Short games, sharp tactics.',
+    blurb: 'English on 8×8, or International on 10×10 with flying kings. Forced captures and sharp tactics either way.',
     modes: ['Online', 'Private room', 'vs Circuit', 'Same device'],
     players: '2 players',
   },
   {
     id: 'ludo',
     name: 'Ludo',
-    blurb: 'Four colours, one die, and every decision about which token to move.',
+    blurb: 'Classic with one die, or Naija with two you can split between tokens. Every roll is a decision.',
     modes: ['Online', 'Private room', 'vs Circuits', 'Same device'],
     players: '2–4 players',
+  },
+] as const;
+
+const REGIONAL = [
+  {
+    name: 'Naija Ludo', region: 'Nigeria', href: '/play/ludo?rules=naija',
+    points: ['Two dice. Split them between tokens, or stack both on one.', 'Only a real 6 brings a token out. 4 and 2 do not count.', 'Set your own house rules in a private room.'],
+  },
+  {
+    name: 'International Draughts', region: 'Nigeria, West Africa', href: '/play/checkers?rules=international',
+    points: ['10×10 board with 20 pieces each.', 'Flying kings, and men that capture backwards.', 'You must take the most pieces. Official FMJD rules.'],
   },
 ] as const;
 
@@ -126,6 +137,25 @@ export default function Home() {
               <article key={g.id} className="flex flex-col bg-surface">
                 <GameCopy g={g} compact />
               </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* REGIONAL RULES */}
+      <section id="rules" className="border-t border-line">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <SectionHead eyebrow="Regional rules" title="Play it your way">
+            The same game is not played the same way everywhere. Pick the version you grew up with; each has its own matches and ratings.
+          </SectionHead>
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {REGIONAL.map((r) => (
+              <div key={r.href} className="flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-6">
+                <p className="eyebrow">{r.region}</p>
+                <h3 className="display mt-2 text-2xl">{r.name}</h3>
+                <ul className="mt-4 space-y-2 text-sm text-bone-2">{r.points.map((p) => <li key={p} className="flex gap-3"><Dot />{p}</li>)}</ul>
+                <Link href={r.href} className="mt-6 text-sm font-semibold text-brass hover:text-brass-bright">Play {r.name} →</Link>
+              </div>
             ))}
           </div>
         </div>

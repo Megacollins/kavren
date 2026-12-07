@@ -15,14 +15,17 @@ import { ChessBoard } from '@/components/chess-board';
 import { LiveCompetition } from '@/components/live-competition';
 import { LeagueTeaser } from '@/components/league-teaser';
 import { GAME_NAME, Matches, type Profile } from '@/components/profile-parts';
+import { NAIJA_RATED, type NaijaRules } from '@kavren/engine';
+import { HouseRules, RulesetPicker } from '@/components/ruleset-picker';
+import { gameTitle, openRulesets, useRuleset } from '@/lib/rulesets';
 import type { CommunityRow } from '@/components/play/community';
 import { Skeleton } from '@/components/ui';
 
 const GAMES = [
   { id: 'pool', name: '8-Ball Pool', note: '2 players · 3D table' },
   { id: 'chess', name: 'Chess', note: '2 players · clocks' },
-  { id: 'checkers', name: 'Checkers', note: '2 players · English draughts' },
-  { id: 'ludo', name: 'Ludo', note: '2 or 4 players' },
+  { id: 'checkers', name: 'Checkers', note: '2 players · English or 10×10' },
+  { id: 'ludo', name: 'Ludo', note: '2 to 4 players · Classic or Naija' },
 ] as const;
 type GameId = (typeof GAMES)[number]['id'];
 
@@ -90,7 +93,7 @@ export default function Lobby() {
             {me.ratings.map((r) => (
               <li key={r.game}>
                 <span className="flex items-baseline gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-sm">
-                  <span className="text-bone-2">{GAME_NAME[r.game]}</span>
+                  <span className="text-bone-2">{gameTitle(r.game)}</span>
                   <span className="font-mono text-bone">{r.rating}</span>
                 </span>
               </li>
@@ -163,6 +166,10 @@ function OnlinePanel() {
   const router = useRouter();
   const [game, setGame] = useState<GameId>('chess');
   const [players, setPlayers] = useState(4);
+  const [ruleset, setRuleset] = useRuleset(game);
+  const [house, setHouse] = useState<NaijaRules>(NAIJA_RATED);
+  const naija = game === 'ludo' && ruleset === 'naija';
+  const title = gameTitle(game, { ruleset });
   const [busy, setBusy] = useState<'' | 'queue' | 'create'>('');
 
   // /home?game=pool#online (from a finished game or room) preselects that game.
@@ -205,7 +212,7 @@ function OnlinePanel() {
     setErr('');
     setBusy('queue');
     try {
-      const r = await emitAck<{ matched: boolean; code: string | null }>(getSocket(token!), 'queue:join', { game });
+      const r = await emitAck<{ matched: boolean; code: string | null }>(getSocket(token!), 'queue:join', { game, ruleset });
       if (r.matched && r.code) router.push(`/room/${r.code}`);
     } catch (e) {
       setErr((e as Error).message);
@@ -221,7 +228,7 @@ function OnlinePanel() {
     setErr('');
     setBusy('create');
     try {
-      const r = await emitAck<{ code: string }>(getSocket(token!), 'room:create', { game, config: { players: game === 'ludo' ? players : 2 } });
+      const r = await emitAck<{ code: string }>(getSocket(token!), 'room:create', { game, config: { players: game === 'ludo' ? players : 2, ruleset, ...(naija ? { rules: house } : {}) } });
       router.push(`/room/${r.code}`);
     } catch (e) {
       setErr((e as Error).message);
@@ -254,18 +261,19 @@ function OnlinePanel() {
           </button>
         ))}
       </div>
+      {openRulesets(game).length > 0 && <div className="mt-5"><RulesetPicker game={game} value={ruleset} onChange={setRuleset} disabled={busy === 'queue'} /></div>}
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-line bg-raised p-4">
           <p className="font-semibold">Quick match</p>
-          <p className="mt-1 text-sm text-bone-2">Rated. Paired with the next player who wants the same game{game === 'ludo' ? ' (two-player Ludo)' : ''}.</p>
+          <p className="mt-1 text-sm text-bone-2">Rated. Paired with the next player who wants the same game{openRulesets(game).length ? ' and rules' : ''}{game === 'ludo' ? ', two players' : ''}.</p>
           {busy === 'queue' ? (
             <div className="mt-4 flex flex-wrap items-center gap-3" aria-live="polite">
-              <span className="inline-flex items-center gap-2 text-sm text-bone"><span className="h-2 w-2 animate-pulse rounded-full bg-brass" aria-hidden="true" />Looking for a {GAME_NAME[game]} opponent…</span>
+              <span className="inline-flex items-center gap-2 text-sm text-bone"><span className="h-2 w-2 animate-pulse rounded-full bg-brass" aria-hidden="true" />Looking for a {title} opponent…</span>
               <button type="button" onClick={cancel} className="rounded-full border border-line-strong px-4 py-1.5 text-sm">Cancel</button>
             </div>
           ) : (
             <button type="button" onClick={quick} disabled={busy !== ''} className="mt-4 rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brass-bright disabled:opacity-50">
-              Quick match · {GAME_NAME[game]}
+              Quick match · {title}
             </button>
           )}
         </div>
@@ -280,6 +288,7 @@ function OnlinePanel() {
               </select>
             </label>
           )}
+          {naija && <div className="mt-4"><HouseRules value={house} onChange={setHouse} /></div>}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button type="button" onClick={create} disabled={busy !== ''} className="rounded-full border border-line-strong px-4 py-2 text-sm font-semibold hover:border-bone-2 disabled:opacity-50">
               {busy === 'create' ? 'Opening…' : 'Create room'}

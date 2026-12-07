@@ -2,12 +2,14 @@
 
 import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { chess, chessBoard, checkers, ludo, pool, die, checkersMoves, encodeCheckersMove, poolShoot, type GameEngine } from '@kavren/engine';
+import { chessBoard, die, engineFor, poolShoot } from '@kavren/engine';
+import { boardRules, gameTitle, movePath } from '@/lib/rulesets';
+import { RulesSheet } from '@/components/ruleset-picker';
 import { api } from '@/lib/api';
 import { ChessBoardInteractive, CheckersBoardInteractive } from '@/components/play/boards';
 import { Board as LudoBoard, Die, NAME as LUDO_NAME } from '@/components/play/ludo-game';
 import { GAME_NAME } from '@/components/profile-parts';
-import { candidatesFor, KAVREN_PROCESSOR, LEAGUE_CONFIG, type LeagueDecision } from '@kavren/circuits';
+import { candidatesFor, KAVREN_PROCESSOR, leagueConfig, type LeagueDecision } from '@kavren/circuits';
 import { VerifyScores } from '@/components/verify';
 import { EXPLORER, short } from '@/lib/league';
 import { EmptyState, ErrorState, LinkButton, Loading } from '@/components/ui';
@@ -15,8 +17,7 @@ import { PoolScene } from '@/components/play/pool/lazy-scene';
 import type { Playback } from '@/components/play/pool/scene';
 
 
-const ENGINES: Record<string, GameEngine<any, any, any>> = { chess, checkers, ludo, pool };
-const SIDES: Record<string, string[]> = { chess: ['White', 'Black'], checkers: ['Red', 'White'], pool: ['Player 1', 'Player 2'] };
+const SIDES: Record<string, string[]> = { chess: ['White', 'Black'], pool: ['Player 1', 'Player 2'] };
 
 interface Match {
   id: string; game: string; config: any; rated: boolean; seed: string; seed_hash: string;
@@ -30,7 +31,7 @@ async function fetchMatch(id: string): Promise<Match> {
   if (!/^L\d+-/.test(id)) return api<Match>(`/api/matches/${encodeURIComponent(id)}`);
   const m = await api<any>(`/api/leagues/matches/${encodeURIComponent(id)}`);
   return {
-    id: m.id, game: m.game, config: LEAGUE_CONFIG[m.game as keyof typeof LEAGUE_CONFIG], rated: false, seed: m.seed, seed_hash: '', actions: m.actions, winners: m.winners, reason: m.reason,
+    id: m.id, game: m.game, config: leagueConfig(m.game, m.ruleset), rated: false, seed: m.seed, seed_hash: '', actions: m.actions, winners: m.winners, reason: m.reason,
     started_at: m.played_at, ended_at: m.played_at,
     players: m.circuits.map((c: number, seat: number) => ({ userId: `circuit-${c}-${seat}`, name: `${m.names[seat]} #${c}`, seat, href: `/circuits/${c}` })),
     league: { id: m.league_id, season: m.season, decisions: m.decisions, hash: m.replay_hash, tx: m.record_tx },
@@ -56,7 +57,7 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
   // Rebuild every position from the seed and the recorded actions, exactly as the server did.
   const states = useMemo(() => {
     if (!m) return null;
-    const engine = ENGINES[m.game];
+    const engine = engineFor(m.game, m.config);
     const out = [engine.init(m.config, m.seed)];
     try {
       for (const a of m.actions) out.push(engine.apply(out[out.length - 1], engine.decode(a)));
@@ -118,11 +119,12 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
   const s = states.list[at];
   const seatName = (seat: number) => {
     const pl = m!.players.find((x) => x.seat === seat);
-    const side = m.game === 'ludo' ? LUDO_NAME[s.colours?.[seat] as keyof typeof LUDO_NAME] : SIDES[m.game]?.[seat];
+    const side = m.game === 'ludo' ? LUDO_NAME[s.colours?.[seat] as keyof typeof LUDO_NAME] : m.game === 'checkers' ? boardRules(s).side[seat] : SIDES[m.game]?.[seat];
     return pl ? `${pl.name}${side ? ` (${side})` : ''}` : side ?? `Seat ${seat + 1}`;
   };
   const decision = at > 0 ? m.league?.decisions.find((d) => d.ply === at - 1) : undefined;
-  const toAct = ENGINES[m.game].toAct(s);
+  const toAct = engineFor(m.game, m.config).toAct(s);
+  const naija = s.ruleset === 'naija';
   const last = at > 0 ? m.actions[at - 1] : null;
   // The last action in words, not wire format.
   const said = (() => {
@@ -130,8 +132,9 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
     if (m.game === 'chess') return chessBoard(s).history().slice(-1)[0] ?? last;
     if (m.game === 'ludo') {
       const who = seatName(states.list[at - 1].turn);
-      if (last === 'r') return `${who} rolled ${die(m.seed, states.list[at - 1].rolls)}`;
+      if (last === 'r') return `${who} rolled ${naija ? s.dice.join(' and ') : die(m.seed, states.list[at - 1].rolls)}`;
       if (last === 'p') return `${who} had no move`;
+      if (naija) return `${who}: ${[...last.matchAll(/([ab])(\d)/g)].map((x) => `${states.list[at - 1].dice[x[1] === 'a' ? 0 : 1]} on token ${Number(x[2]) + 1}`).join(', ')}`;
       return `${who} moved token ${Number(last.slice(1)) + 1}`;
     }
     if (m.game === 'pool') {
@@ -146,15 +149,14 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
   let board: React.ReactNode;
   if (m.game === 'chess') board = <ChessBoardInteractive state={s} canMove={false} onMove={() => {}} />;
   else if (m.game === 'checkers') {
-    const mv = at > 0 ? checkersMoves(states.list[at - 1]).find((x) => encodeCheckersMove(x) === last) : undefined;
-    board = <CheckersBoardInteractive state={s} canMove={false} onMove={() => {}} lastPath={mv?.path ?? []} />;
+    board = <CheckersBoardInteractive state={s} canMove={false} onMove={() => {}} lastPath={movePath(last)} />;
   } else if (m.game === 'ludo')
     board = (
       <div>
-        <LudoBoard s={s} movable={[]} onToken={() => {}} />
+        <LudoBoard s={s} movable={[]} onToken={() => {}} stars={!naija || s.rules.safeSquares} />
         <div className="mt-3 flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 text-sm">
           <span>{toAct !== null ? <>{seatName(toAct)} to play</> : 'Finished'}</span>
-          <Die value={s.roll} spin={s.roll !== null ? s.rolls : 0} small />
+          {naija ? <span className="flex gap-2">{[0, 1].map((d) => <Die key={d} value={s.dice?.[d] ?? null} spin={s.dice ? s.rolls + d : 0} small />)}</span> : <Die value={s.roll} spin={s.roll !== null ? s.rolls : 0} small />}
         </div>
       </div>
     );
@@ -172,7 +174,8 @@ export default function ReplayPage({ params }: { params: Promise<{ id: string }>
     <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
       {m.league ? <Link href={`/league/${m.league.id}`} className="text-sm text-muted hover:text-bone">← {GAME_NAME[m.game]} League</Link> : <Link href="/profile" className="text-sm text-muted hover:text-bone">← Match history</Link>}
       <p className="eyebrow mt-6">Replay · {m.league ? `Circuit League, season ${m.league.season}` : m.rated ? 'rated match' : 'private room'} · {new Date(m.ended_at).toLocaleString()}</p>
-      <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{GAME_NAME[m.game]}</h1>
+      <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{gameTitle(m.game, m.config)}</h1>
+      <RulesSheet game={m.game} ruleset={m.config?.ruleset} className="mt-2" />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className={m.game === 'pool' ? 'min-w-0' : 'mx-auto w-full min-w-0 max-w-[min(100%,calc(100dvh-9rem))]'}>{board}</div>
