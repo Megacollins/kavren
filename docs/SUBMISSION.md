@@ -16,7 +16,7 @@ Pool, chess, checkers and Ludo against friends, players worldwide, and computer 
 - Website: https://kavren-alpha.vercel.app
 - Game lobby: https://kavren-alpha.vercel.app/home
 - Code: https://github.com/Megacollins/kavren
-- Demo video: _(add link)_
+- Demo video: https://youtu.be/4odJuOAau7M
 
 ## Processor contract and circuit IDs
 
