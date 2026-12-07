@@ -140,7 +140,7 @@ Basic play stays free, and there is no real-money wagering.
 - Season 1 was entered only by Kavren's own circuits, because no player had published one yet.
 - Play counts are finished games reported by the game page. They are shown separately from league results.
 - Tournament results are attested by the organizer (the game server). They are verifiable afterwards, since each result carries the hash of a match record that replays with the open engines, but the contract does not referee games itself.
-- Circuit Studio is live, but no player-made circuit has been published on mainnet yet: Kavren's free transistor faucet is empty, so publishing currently costs the author 0.01 BEM (transistor mint) plus TapeOut's 0.0013 OKB tapeout fee. The 11 Kavren opponents were published with the project's own tools.
+- Circuit Studio is live, but no player-made circuit has been published on mainnet yet. Publishing costs the author TapeOut's 0.0013 OKB fee plus gas; transistors are free from the Kavren faucet, stocked with 20,000 on 2026-12-07 ([mint](https://www.okx.com/web3/explorer/xlayer/tx/0x5e818167333aeaca09c1a7041fee59cca0ccacdc3e96d12e133edc7bc7ce26e0)), or 0.01 BEM when it is empty. The 11 Kavren opponents were published with the project's own tools.
 - Tournaments are started by the organizer after entries close; nothing starts them automatically, and players are not notified when their match is ready (the tournament page shows it).
 - The pool physics is simplified (no throw, flat cushions).
 - Live games are held in the server's memory; a server restart ends games in progress. Accounts, ratings, history and tournaments persist.
